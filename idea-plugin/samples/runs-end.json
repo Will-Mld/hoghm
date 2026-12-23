@@ -1,0 +1,47 @@
+[
+ {
+  "run": "run-untested",
+  "runDir": "C:\\work\\game/project/.hoghm/run-untested",
+  "title": "Fix the levels",
+  "hidden": false,
+  "status": "DONE",
+  "statusWord": "done, not tested",
+  "end": "untested",
+  "controller": "gone",
+  "created": "2026-12-20T20:32:00.751+00:00",
+  "updated": "2026-12-20T20:32:00.977+00:00",
+  "forMain": 0,
+  "problem": null,
+  "needsAir": false
+ },
+ {
+  "run": "run-bad",
+  "runDir": "C:\\work\\game/project/.hoghm/run-bad",
+  "title": "Review the score",
+  "hidden": false,
+  "status": "DONE",
+  "statusWord": "done, but the last check said no",
+  "end": "bad",
+  "controller": "gone",
+  "created": "2026-12-20T20:31:59.336+00:00",
+  "updated": "2026-12-20T20:31:59.629+00:00",
+  "forMain": 0,
+  "problem": null,
+  "needsAir": false
+ },
+ {
+  "run": "run-good",
+  "runDir": "C:\\work\\game/project/.hoghm/run-good",
+  "title": "Check the game",
+  "hidden": false,
+  "status": "DONE",
+  "statusWord": "done",
+  "end": "good",
+  "controller": "gone",
+  "created": "2026-12-20T20:31:57.940+00:00",
+  "updated": "2026-12-20T20:31:58.225+00:00",
+  "forMain": 0,
+  "problem": null,
+  "needsAir": false
+ }
+]

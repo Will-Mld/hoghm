@@ -1,0 +1,7 @@
+{
+ "about": "An experienced lead who hears what the agents of a run write to each other, and which step went wrong. It sends advice when somebody is about to go wrong. It decides nothing.",
+ "listens": true,
+ "agent": {"agent": "claude", "model": "claude-opus-5-5", "effort": "medium"},
+ "instructions": ["agents/supervisor.md"],
+ "minutes": 10
+}

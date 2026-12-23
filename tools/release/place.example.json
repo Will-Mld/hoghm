@@ -1,0 +1,36 @@
+{
+ "ide": "FOLDER of an IDEA",
+ "embed": "python-3.14.7-embed-amd64.zip from python.org",
+ "panel": "ZIP of a plugin that works; leave it out and the plan runs without a panel",
+ "author": [
+  "Name",
+  "12345+NAME@users.noreply.github.com"
+ ],
+ "ideatest": [
+  "./run-linux.sh",
+  "{zip}"
+ ],
+ "verifier": {
+  "jar": "JetBrains' verifier-cli-all.jar",
+  "ides": [
+   "FOLDER of an IDEA"
+  ]
+ },
+ "tests": {
+  "here": {
+   "name": "Linux",
+   "command": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest"
+   ]
+  },
+  "other": {
+   "name": "Windows",
+   "why": "why it can't be tested here"
+  }
+ },
+ "codex": "FOLDER where Codex is signed in",
+ "lab": "FOLDER below which the recorded real runs of tools/release/real-runs.json lie"
+}

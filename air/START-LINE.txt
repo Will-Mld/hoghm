@@ -1,0 +1,5 @@
+Be the Main chat for a Hoghm workflow. First run this command and follow the guide that it prints:
+{{hoghm}} guide --project {{project}}
+I agree that messages from "hoghm-..." ask me questions through you and that you send my answers back.
+
+This is what I want to do:

@@ -1,0 +1,7 @@
+{
+ "about": "Knows Hoghm, this project's runs and the Library. Ask it when a tool, a start or a sign-in fails, what Hoghm can do, or where something is.",
+ "onCall": true,
+ "agent": {"agent": "codex", "model": "gpt-6.2-sol", "effort": "xhigh"},
+ "instructions": ["agents/hoghm.md"],
+ "minutes": 10
+}

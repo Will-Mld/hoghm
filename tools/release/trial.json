@@ -1,0 +1,59 @@
+{
+ "name": "trial",
+ "title": "A small real job for a new version",
+ "agents": {
+  "worker": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low",
+   "where": "direct"
+  }
+ },
+ "steps": [
+  {
+   "step": "sum",
+   "title": "Add the prices",
+   "agent": "worker",
+   "makes": "sum.md",
+   "minutes": 6,
+   "task": "In the project is prices.txt: one thing and its price on each line. Write the sum of the prices, only the number, into a new file sum.txt in the project. If your sandbox can't start a command, ask for the same command outside the sandbox. Your result file: one sentence about what you did."
+  },
+  {
+   "step": "right",
+   "title": "Is it right?",
+   "after": [
+    "sum"
+   ],
+   "minutes": 1,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-c",
+    "import pathlib,sys; ok = pathlib.Path('sum.txt').read_text().strip() == '9'; print('green' if ok else 'red'); sys.exit(not ok)"
+   ]
+  },
+  {
+   "step": "ok",
+   "title": "A question",
+   "after": [
+    "right"
+   ],
+   "ask": "Is this fine?"
+  },
+  {
+   "step": "end",
+   "title": "The end",
+   "after": [
+    "ok"
+   ],
+   "run": [
+    "{python}",
+    "-c",
+    "print('done')"
+   ]
+  }
+ ]
+}

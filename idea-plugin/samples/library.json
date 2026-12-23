@@ -1,0 +1,183 @@
+{
+ "pages": [
+  {
+   "name": "control",
+   "about": "Control: what the user can do with a run",
+   "path": "C:/Users/you/.hoghm/guide/pages/control.md",
+   "file": "C:/Users/you/.hoghm/guide/pages/control.md",
+   "source": "hoghm"
+  },
+  {
+   "name": "helpers",
+   "about": "Helpers: agents without a step",
+   "path": "C:/Users/you/.hoghm/guide/pages/helpers.md",
+   "file": "C:/Users/you/.hoghm/guide/pages/helpers.md",
+   "source": "hoghm"
+  },
+  {
+   "name": "limits",
+   "about": "What Hoghm can't do",
+   "path": "C:/Users/you/.hoghm/guide/pages/limits.md",
+   "file": "C:/Users/you/.hoghm/guide/pages/limits.md",
+   "source": "hoghm"
+  },
+  {
+   "name": "messages",
+   "about": "Messages",
+   "path": "C:/Users/you/.hoghm/guide/pages/messages.md",
+   "file": "C:/Users/you/.hoghm/guide/pages/messages.md",
+   "source": "hoghm"
+  },
+  {
+   "name": "sessions",
+   "about": "Sessions",
+   "path": "C:/Users/you/.hoghm/guide/pages/sessions.md",
+   "file": "C:/Users/you/.hoghm/guide/pages/sessions.md",
+   "source": "hoghm"
+  },
+  {
+   "name": "tools",
+   "about": "Tools",
+   "path": "C:/Users/you/.hoghm/guide/pages/tools.md",
+   "file": "C:/Users/you/.hoghm/guide/pages/tools.md",
+   "source": "hoghm"
+  }
+ ],
+ "rules": [
+  {
+   "name": "team-rules",
+   "about": "How our team names files",
+   "path": "C:/Users/you/.hoghm/library/rules/team-rules.md",
+   "file": "C:/Users/you/.hoghm/library/rules/team-rules.md",
+   "source": "hoghm"
+  },
+  {
+   "name": "gates",
+   "about": "When we ask the user",
+   "path": "C:/Users/you/.hoghm/library/rules/gates.md",
+   "file": "C:/Users/you/.hoghm/library/rules/gates.md",
+   "source": "hoghm"
+  }
+ ],
+ "examples": [
+  {
+   "name": "build-and-prove",
+   "about": "A design that you OK first; then code and tests by two agents at the same time; a program and a fresh agent check it.",
+   "path": "C:/Users/you/.hoghm/app/0.6.0/library/examples/build-and-prove",
+   "file": "C:/Users/you/.hoghm/app/0.6.0/library/examples/build-and-prove/ABOUT.md",
+   "source": "hoghm",
+   "title": "Design, OK, build, prove",
+   "needs": "Claude Code (writer and judge), Codex (tester) and Python; about 15 minutes and some of your limits. Played: nothing.",
+   "workspace": "build-and-prove"
+  },
+  {
+   "name": "compare-two",
+   "about": "Two different models solve the same problem, each in its own folder; a judge compares them, you choose, and only the chosen one goes on.",
+   "path": "C:/Users/you/.hoghm/app/0.6.0/library/examples/compare-two",
+   "file": "C:/Users/you/.hoghm/app/0.6.0/library/examples/compare-two/ABOUT.md",
+   "source": "hoghm",
+   "title": "Two solutions, one choice",
+   "needs": "Claude Code (first solution and judge), Codex (second solution) and Python; about 15 minutes and some of your limits. Played: nothing.",
+   "workspace": "compare-two"
+  },
+  {
+   "name": "ignite-race",
+   "about": "An exact chain of commands that say yes or no, from the build to UAT; an agent works only when something is red.",
+   "path": "C:/Users/you/.hoghm/app/0.6.0/library/examples/ignite-race",
+   "file": "C:/Users/you/.hoghm/app/0.6.0/library/examples/ignite-race/ABOUT.md",
+   "source": "hoghm",
+   "title": "Ticket sale on Apache Ignite: test, repair, deploy to UAT",
+   "needs": "Linux with systemd, Java 17, Maven, Git and about 1 GB of disk; the network once, to fetch Ignite 2.17.0; Claude Code for the repairs. About 1 to 2 hours, most of it builds and tests.",
+   "workspace": "ignite-race"
+  },
+  {
+   "name": "investigate-then-plan",
+   "about": "Three questions at the same time, one result whose facts are checked, you choose the way, and the base of the next plan.",
+   "path": "C:/Users/you/.hoghm/app/0.6.0/library/examples/investigate-then-plan",
+   "file": "C:/Users/you/.hoghm/app/0.6.0/library/examples/investigate-then-plan/ABOUT.md",
+   "source": "hoghm",
+   "title": "Find out first, then plan",
+   "needs": "Codex (three finders), Claude Code (writer and judge) and Python; about 15 minutes and some of your limits. Played: nothing.",
+   "workspace": "investigate-then-plan"
+  },
+  {
+   "name": "review-and-repair",
+   "about": "Two readers look for mistakes at the same time, you choose, a writer repairs, the tests run, and a fresh reader checks it.",
+   "path": "C:/Users/you/.hoghm/app/0.6.0/library/examples/review-and-repair",
+   "file": "C:/Users/you/.hoghm/app/0.6.0/library/examples/review-and-repair/ABOUT.md",
+   "source": "hoghm",
+   "title": "Two reviews, you choose, one repair",
+   "needs": "Claude Code (writer and reader) and Python; about 10 minutes and a little of your limits. Played: nothing.",
+   "workspace": "review-and-repair"
+  }
+ ],
+ "agents": [
+  {
+   "name": "decisions",
+   "about": "Keeps what the user decided in this project's runs.",
+   "path": "C:/Users/you/.hoghm/library/agents/decisions.json",
+   "file": "C:/Users/you/.hoghm/library/agents/decisions.json",
+   "source": "hoghm",
+   "onCall": true,
+   "agent": "claude opus low",
+   "session": null,
+   "rules": "C:/Users/you/.hoghm/library/agents/decisions.md",
+   "state": "working"
+  },
+  {
+   "name": "hoghm",
+   "about": "Knows Hoghm, this project's runs and the Library. Ask it when something doesn't work.",
+   "path": "C:/Users/you/.hoghm/guide/agents/hoghm.json",
+   "file": "C:/Users/you/.hoghm/guide/agents/hoghm.json",
+   "source": "hoghm",
+   "onCall": true,
+   "agent": "codex gpt-6.2-sol xhigh",
+   "session": null,
+   "rules": "C:/Users/you/.hoghm/guide/agents/hoghm.md",
+   "state": "asleep"
+  },
+  {
+   "name": "reviewer",
+   "about": "Looks for mistakes.",
+   "path": "C:/Users/you/.hoghm/library/agents/reviewer.json",
+   "file": "C:/Users/you/.hoghm/library/agents/reviewer.json",
+   "source": "hoghm",
+   "onCall": false,
+   "agent": "codex gpt-6.1-terra low",
+   "session": "new",
+   "rules": "C:/Users/you/.hoghm/library/agents/reviewer.md",
+   "state": null
+  },
+  {
+   "name": "reviewer",
+   "about": "This project's own reviewer.",
+   "path": "D:/work/game/.hoghm/library/agents/reviewer.json",
+   "file": "D:/work/game/.hoghm/library/agents/reviewer.json",
+   "source": "project",
+   "onCall": false,
+   "agent": "codex gpt-6.1-terra low",
+   "session": null,
+   "rules": null,
+   "state": null
+  }
+ ],
+ "servers": [
+  {
+   "name": "idea",
+   "about": "IDEA's own tools for the open project. NOT SET UP on this PC yet.",
+   "path": "C:/Users/you/.hoghm/library/servers/idea.json",
+   "file": "C:/Users/you/.hoghm/library/servers/idea.json",
+   "source": "hoghm"
+  }
+ ],
+ "skills": [
+  {
+   "name": "hoghm",
+   "about": "Plan and run work with several agents in Hoghm.",
+   "path": "C:/Users/you/.hoghm/guide/skills/hoghm",
+   "file": "C:/Users/you/.hoghm/guide/skills/hoghm/SKILL.md",
+   "source": "hoghm"
+  }
+ ],
+ "packages": []
+}

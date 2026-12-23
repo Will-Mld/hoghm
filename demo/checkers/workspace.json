@@ -1,0 +1,7 @@
+{
+ "workspace": 1,
+ "name": "checkers",
+ "title": "Three agents play checkers",
+ "about": "White and Black play on a small board, a third agent is the arbiter, and a program knows the rules. You say who will win.",
+ "needs": "Played: nothing, no account, about one minute. With real agents: Codex, signed in; about 12 minutes and a little of your limits."
+}

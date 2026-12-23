@@ -1,0 +1,8 @@
+{
+ "about": "Keeps what the user decided in this project's runs: gate answers, answers to questions and proposals, again, by-hand, end. Ask it why something was decided, when, and in which run.",
+ "onCall": true,
+ "keeps": "decisions",
+ "agent": {"agent": "claude", "model": "opus", "effort": "low"},
+ "instructions": ["agents/decisions.md"],
+ "minutes": 5
+}

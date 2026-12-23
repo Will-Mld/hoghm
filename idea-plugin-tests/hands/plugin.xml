@@ -1,0 +1,11 @@
+<idea-plugin>
+  <id>dev.hoghm.hands</id>
+  <name>Hands (only for tests)</name>
+  <version>1</version>
+  <vendor>test</vendor>
+  <idea-version since-build="262"/>
+  <depends>com.intellij.modules.platform</depends>
+  <applicationListeners>
+    <listener class="dev.hoghm.hands.Hands" topic="com.intellij.ide.AppLifecycleListener"/>
+  </applicationListeners>
+</idea-plugin>

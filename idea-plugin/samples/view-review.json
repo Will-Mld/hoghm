@@ -1,0 +1,596 @@
+{
+ "viewVersion": 1,
+ "title": "Two agents review a small game, you decide what gets fixed",
+ "status": "WAITING_FOR_MAIN",
+ "statusWord": "waits for your OK",
+ "end": null,
+ "width": 2168,
+ "height": 208,
+ "steps": [
+  {
+   "step": "start",
+   "title": "Start both reviews",
+   "kind": "fan-out",
+   "by": "starts steps together",
+   "phase": "review",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 8,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "codex-review",
+   "title": "Codex reviews the game",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "review",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": null,
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003138/project/.hoghm/demo-20261221-003138/out/codex-review-notes.md"
+   ],
+   "x": 284,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "gemini-review",
+   "title": "Gemini reviews the game",
+   "kind": "agent",
+   "by": "agy gemini-4-neon low",
+   "phase": "review",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": null,
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003138/project/.hoghm/demo-20261221-003138/out/gemini-review-notes.md"
+   ],
+   "x": 284,
+   "y": 115,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "both",
+   "title": "Both reviews are there",
+   "kind": "fan-in",
+   "by": "waits for all",
+   "phase": "review",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 560,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "merge",
+   "title": "Codex makes one list",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "decide",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": null,
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003138/project/.hoghm/demo-20261221-003138/out/merge-notes.md"
+   ],
+   "x": 836,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "choose",
+   "title": "You choose what to fix",
+   "kind": "gate",
+   "by": "Main decides",
+   "phase": "decide",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 1112,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "fix",
+   "title": "Gemini fixes the code",
+   "kind": "agent",
+   "by": "agy gemini-4-neon low",
+   "phase": "fix",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": null,
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003138/project/.hoghm/demo-20261221-003138/out/fix-notes.md"
+   ],
+   "x": 1388,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "tests",
+   "title": "Tests pass",
+   "kind": "deterministic-check",
+   "by": "run-tests",
+   "phase": "fix",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 1664,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "done",
+   "title": "Done",
+   "kind": "terminal",
+   "by": "end",
+   "phase": "fix",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 1940,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  }
+ ],
+ "edges": [
+  [
+   "start",
+   "codex-review"
+  ],
+  [
+   "start",
+   "gemini-review"
+  ],
+  [
+   "codex-review",
+   "both"
+  ],
+  [
+   "gemini-review",
+   "both"
+  ],
+  [
+   "both",
+   "merge"
+  ],
+  [
+   "merge",
+   "choose"
+  ],
+  [
+   "choose",
+   "fix"
+  ],
+  [
+   "fix",
+   "tests"
+  ],
+  [
+   "tests",
+   "done"
+  ]
+ ],
+ "lines": [
+  {
+   "from": "start",
+   "to": "codex-review",
+   "back": false,
+   "points": [
+    [
+     228,
+     104.0
+    ],
+    [
+     282,
+     56.0
+    ]
+   ]
+  },
+  {
+   "from": "start",
+   "to": "gemini-review",
+   "back": false,
+   "points": [
+    [
+     228,
+     104.0
+    ],
+    [
+     282,
+     152.0
+    ]
+   ]
+  },
+  {
+   "from": "codex-review",
+   "to": "both",
+   "back": false,
+   "points": [
+    [
+     504,
+     56.0
+    ],
+    [
+     558,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "gemini-review",
+   "to": "both",
+   "back": false,
+   "points": [
+    [
+     504,
+     152.0
+    ],
+    [
+     558,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "both",
+   "to": "merge",
+   "back": false,
+   "points": [
+    [
+     780,
+     104.0
+    ],
+    [
+     834,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "merge",
+   "to": "choose",
+   "back": false,
+   "points": [
+    [
+     1056,
+     104.0
+    ],
+    [
+     1110,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "choose",
+   "to": "fix",
+   "back": false,
+   "points": [
+    [
+     1332,
+     104.0
+    ],
+    [
+     1386,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "fix",
+   "to": "tests",
+   "back": false,
+   "points": [
+    [
+     1608,
+     104.0
+    ],
+    [
+     1662,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "tests",
+   "to": "done",
+   "back": false,
+   "points": [
+    [
+     1884,
+     104.0
+    ],
+    [
+     1938,
+     104.0
+    ]
+   ]
+  }
+ ],
+ "labels": [],
+ "conditions": [],
+ "loops": [],
+ "forMain": [
+  {
+   "plan": true,
+   "title": "Two agents review a small game, you decide what gets fixed",
+   "text": "Start this plan?",
+   "steps": [
+    {
+     "step": "codex-review",
+     "title": "Codex reviews the game",
+     "kind": "agent",
+     "by": "codex gpt-6.1-terra low",
+     "task": "Review the file game.py of this project. Look only for real mistakes: wrong results and crashes. Don't change any code.\nThe agent of the step 'gemini-review' reviews the same file at the same time.\nWhen you have your findings, send it your most important one as a question that does not block: does it agree? If it asks you something, answer in one or two sentences.\nThen write {{out:codex-review-notes}}: one short bullet line per finding (function, what goes wrong, with which input).",
+     "after": [],
+     "onlyIf": null,
+     "back": null
+    },
+    {
+     "step": "gemini-review",
+     "title": "Gemini reviews the game",
+     "kind": "agent",
+     "by": "agy gemini-4-neon low",
+     "task": "Review the file game.py of this project. Look only for real mistakes: wrong results and crashes. Don't change any code.\nThe agent of the step 'codex-review' reviews the same file at the same time.\nWhen you have your findings, send it your most important one as a question that does not block: does it agree? If it asks you something, answer in one or two sentences.\nThen write {{out:gemini-review-notes}}: one short bullet line per finding (function, what goes wrong, with which input).",
+     "after": [],
+     "onlyIf": null,
+     "back": null
+    },
+    {
+     "step": "merge",
+     "title": "Codex makes one list",
+     "kind": "agent",
+     "by": "codex gpt-6.1-terra low",
+     "task": "Read {{codex-review}} and {{gemini-review}}, and game.py.\nOne thing in game.py only Main can decide: are exactly 50 points enough for the next level? Ask Main this one short question and wait for the answer.\nThen write {{out:merge-notes}}: a numbered list without duplicates, at most 6 points, one line each: function, problem, suggested fix.",
+     "after": [
+      "codex-review",
+      "gemini-review"
+     ],
+     "onlyIf": null,
+     "back": null
+    },
+    {
+     "step": "choose",
+     "title": "You choose what to fix",
+     "kind": "gate",
+     "by": "you decide",
+     "task": "Which findings should be fixed?",
+     "after": [
+      "merge"
+     ],
+     "onlyIf": null,
+     "back": null
+    },
+    {
+     "step": "fix",
+     "title": "Gemini fixes the code",
+     "kind": "agent",
+     "by": "agy gemini-4-neon low",
+     "task": "Read {{merge}}. Main has chosen what to fix (see Main's answer below). Fix only that in game.py.\nFor every fix add one small test to tests/test_game.py. Keep the style of the code.\nYou can't run commands here; the workflow runs the tests after you.\nThen write {{out:fix-notes}}: one line per fix.",
+     "after": [
+      "choose"
+     ],
+     "onlyIf": null,
+     "back": null
+    },
+    {
+     "step": "tests",
+     "title": "Tests pass",
+     "kind": "deterministic-check",
+     "by": "a command",
+     "task": "python -B -m unittest discover -s tests",
+     "after": [
+      "fix"
+     ],
+     "onlyIf": null,
+     "back": null
+    }
+   ],
+   "decides": [
+    "You choose what to fix"
+   ],
+   "costs": "Your accounts are used: Codex (gpt-6.1-terra low) in 2 steps, Antigravity (Gemini) (gemini-4-neon low) in 2 steps.",
+   "changed": [],
+   "asker": {
+    "title": "Hoghm",
+    "place": null
+   },
+   "effects": [
+    {
+     "answer": "Start",
+     "text": "'Codex reviews the game' and 'Gemini reviews the game' start."
+    },
+    {
+     "answer": "Discard",
+     "text": "The plan is put away. Nothing has worked."
+    },
+    {
+     "answer": "Change it with Main",
+     "text": "You say what should be different; then the new plan waits here in place of this one."
+    }
+   ]
+  }
+ ],
+ "unclear": [],
+ "needsAir": false,
+ "air": null,
+ "stopReason": null,
+ "run": "demo-20261221-003138",
+ "runDir": "C:\\work\\game/.hoghm/demo/20261221-003138/project/.hoghm/demo-20261221-003138",
+ "project": "C:\\work\\game/.hoghm/demo/20261221-003138/project",
+ "created": "2026-12-20T20:31:38.532+00:00",
+ "updated": "2026-12-20T20:31:38.532+00:00",
+ "stateSeq": 1,
+ "testAgents": false,
+ "messages": []
+}

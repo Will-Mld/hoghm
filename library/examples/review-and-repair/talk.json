@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "Our invoices are sometimes wrong: once the VAT was off by a few cents, and an invoice of December could not be made at all. Please have the invoice program checked and repair what I choose."
+ },
+ {
+  "who": "main",
+  "text": "So the invoice program is checked, you see the mistakes, and only what you choose is repaired. Shall one reader look at everything, or two at different parts?"
+ },
+ {
+  "who": "you",
+  "text": "Two. One for the money, one for the rest."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: Two readers work at the same time, one on the money, one on dates, numbers and names. A writer makes one list of it, and you choose. The writer repairs that and adds tests, and the tests run. At the end a fresh reader looks whether exactly that was repaired, and sends it back if not. Shall I start?"
+ }
+]

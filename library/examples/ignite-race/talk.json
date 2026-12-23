@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "Our ticket sale runs inside Apache Ignite. With many buyers at the same time it sells more tickets than there are seats. Repair it, prove it with the race tests here, and bring it to UAT only after my OK. What was tested must be exactly what goes out."
+ },
+ {
+  "who": "main",
+  "text": "The way is fixed here: build, test, race, and only with your OK to UAT. Shall an agent work only when something is red?"
+ },
+ {
+  "who": "you",
+  "text": "Yes. And what goes out must be exactly what was tested."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: Commands build and test the module, start three servers and race 32 buyers, also with one server killed. If something is red, an agent repairs it and everything starts again from the build. When all is green: commit, your OK, push, deploy and the same race on UAT. If UAT is red, it gets the version before back, and the agent repairs again. Shall I start?"
+ }
+]

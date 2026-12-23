@@ -1,0 +1,12 @@
+{
+ "about": "Writes or repairs code and documents, and goes on in the same session, so it remembers why.",
+ "agent": {
+  "agent": "claude",
+  "model": "opus",
+  "effort": "low"
+ },
+ "session": "same",
+ "instructions": [
+  "agents/writer.md"
+ ]
+}

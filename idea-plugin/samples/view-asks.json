@@ -1,0 +1,223 @@
+{
+ "viewVersion": 1,
+ "run": "island-20261221-100000",
+ "title": "A game: the island",
+ "status": "WAITING_FOR_MAIN",
+ "statusWord": "waits for you",
+ "testAgents": false,
+ "end": null,
+ "steps": [
+  {
+   "step": "build",
+   "title": "Build the game",
+   "kind": "agent",
+   "by": "writer · Codex gpt-6.2-sol low",
+   "state": "DONE",
+   "word": "done",
+   "x": 10,
+   "y": 30,
+   "w": 150,
+   "h": 56,
+   "onlyIf": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:/srv/project/island/index.html"
+    }
+   ]
+  },
+  {
+   "step": "test",
+   "title": "Test it in the browser",
+   "kind": "agent",
+   "by": "reviewer · Codex gpt-6.1-terra low",
+   "state": "DONE",
+   "word": "FAIL",
+   "x": 200,
+   "y": 30,
+   "w": 150,
+   "h": 56,
+   "onlyIf": null,
+   "outcome": "FAIL"
+  },
+  {
+   "step": "look",
+   "title": "You look at the game",
+   "kind": "gate",
+   "by": "you",
+   "state": "OPEN",
+   "word": "waits for you",
+   "x": 390,
+   "y": 30,
+   "w": 150,
+   "h": 56,
+   "onlyIf": null
+  }
+ ],
+ "edges": [
+  [
+   "build",
+   "test"
+  ],
+  [
+   "test",
+   "look"
+  ]
+ ],
+ "width": 560,
+ "height": 110,
+ "forMain": [
+  {
+   "gate": "look",
+   "title": "You look at the game",
+   "round": 1,
+   "questions": [
+    {
+     "id": "which",
+     "text": "Which findings must be repaired?",
+     "choices": null,
+     "required": true,
+     "items": [
+      {
+       "id": "1",
+       "text": "The third thing can't be reached: a rock is in the way."
+      },
+      {
+       "id": "2",
+       "text": "The arrow keys also scroll the page."
+      },
+      {
+       "id": "3",
+       "text": "There is no message at the end."
+      }
+     ]
+    }
+   ],
+   "actions": [
+    "RESUME",
+    "REWORK",
+    "STOP"
+   ],
+   "files": [
+    {
+     "what": "result",
+     "path": "C:/srv/project/island/index.html"
+    }
+   ],
+   "starts": [],
+   "asker": {
+    "title": "You look at the game",
+    "place": "step 3 of 3"
+   },
+   "why": null,
+   "background": [
+    {
+     "title": "What the test has found",
+     "text": "## FAIL\n\n1. The third thing can't be reached: a rock is in the way.\n2. The arrow keys also scroll the page.\n3. There is no message at the end.",
+     "path": "C:/srv/project/.hoghm/runs/island-20261221-100000/steps/test/result.md",
+     "more": false
+    }
+   ],
+   "effects": [
+    {
+     "answer": "RESUME",
+     "text": "The game is taken as it is; the run is done then."
+    },
+    {
+     "answer": "REWORK",
+     "text": "“Build the game” works again with the ticked findings and your words."
+    },
+    {
+     "answer": "STOP",
+     "text": "The run ends for good; the results stay."
+    }
+   ]
+  },
+  {
+   "question": "m-7",
+   "step": "test",
+   "text": "Should the game also work on a phone?",
+   "blocking": true,
+   "asker": {
+    "title": "Test it in the browser",
+    "place": "step 2 of 3"
+   },
+   "why": "The task says “in the browser” but not which one.",
+   "background": [
+    {
+     "title": "The task",
+     "text": "Open the game and play it to the end.",
+     "path": null,
+     "more": false
+    }
+   ],
+   "effects": []
+  },
+  {
+   "failed": "build",
+   "title": "Build the game",
+   "error": "The agent ended without the file project/index.html.",
+   "attempts": 2,
+   "again": [
+    "Build the game"
+   ],
+   "asker": {
+    "title": "Build the game",
+    "place": "step 1 of 3"
+   },
+   "effects": [
+    {
+     "answer": "RETRY",
+     "text": "It works again, unchanged."
+    },
+    {
+     "answer": "AGAIN",
+     "text": "It works again with your words."
+    },
+    {
+     "answer": "BY-HAND",
+     "text": "You have made its files yourself; the run goes on."
+    },
+    {
+     "answer": "STOP",
+     "text": "The run ends for good."
+    }
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "id": "m-5",
+   "at": "2026-12-21T10:02:00Z",
+   "type": "RESULT",
+   "from": "build",
+   "to": "main",
+   "text": "The game is in project/index.html."
+  },
+  {
+   "id": "m-7",
+   "at": "2026-12-21T10:04:00Z",
+   "type": "QUESTION",
+   "from": "test",
+   "to": "main",
+   "text": "Should the game also work on a phone?",
+   "blocking": true,
+   "open": true
+  }
+ ],
+ "workspace": {
+  "folder": "C:/srv/project/.hoghm/workspaces/island",
+  "title": "A game: the island",
+  "task": "A small game in the browser: walk around an island and find three things.",
+  "talk": [
+   {
+    "who": "you",
+    "text": "I want a small game for my nephew: an island, and three things to find."
+   },
+   {
+    "who": "main",
+    "text": "Then one agent builds it and one tests it in the browser. You look at it before it is called done."
+   }
+  ]
+ }
+}

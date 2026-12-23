@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "Show me everything that a Hoghm plan can do, in one run that I can watch: many agents at the same time, decisions of programs, steps that are repeated, and agents that must talk to each other."
+ },
+ {
+  "who": "main",
+  "text": "This is a game, but it shows everything at once. Shall I let it run with real agents? It costs a part of your limits for each day."
+ },
+ {
+  "who": "you",
+  "text": "Yes, I want to see it."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: Each day six scouts solve puzzles at the same time, each with its own check that can send it back. A program decides the way, north or south, and the weather. Three agents must talk to find a code. A loop goes to the next day until there is enough gold, and you decide when the rounds are used up. Shall I start?"
+ }
+]

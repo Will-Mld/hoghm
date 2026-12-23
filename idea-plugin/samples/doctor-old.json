@@ -1,0 +1,14 @@
+[
+ {
+  "name": "Python",
+  "ok": true,
+  "text": "Python 3.14 is there.",
+  "fix": null
+ },
+ {
+  "name": "Old files",
+  "ok": false,
+  "text": "Hoghm 0.3 has left 14 program files in C:/srv/project/.hoghm/app (2 MB).",
+  "fix": "old-files"
+ }
+]

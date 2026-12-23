@@ -1,0 +1,7 @@
+#!/bin/sh
+# Nothing private goes into Git, whoever commits. Switched on once in each copy: git config core.hooksPath tools/release/hooks
+for p in python3 python py; do
+  if "$p" -c "import sys; sys.exit(sys.version_info < (3, 10))" 2>/dev/null; then exec "$p" -X utf8 -B tools/release/private.py; fi
+done
+echo "No Python 3.10 or newer: the check for private data can't run, so nothing is committed."
+exit 1

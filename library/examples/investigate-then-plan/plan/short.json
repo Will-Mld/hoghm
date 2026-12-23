@@ -1,0 +1,83 @@
+{
+ "name": "investigate",
+ "title": "Find out first, then plan",
+ "parallel": 3,
+ "agents": {
+  "finder": {
+   "card": "researcher"
+  },
+  "planner": {
+   "card": "writer"
+  },
+  "judge": {
+   "card": "reviewer"
+  }
+ },
+ "steps": [
+  {
+   "step": "look-code",
+   "title": "What is there",
+   "agent": "finder",
+   "task": "QUESTION: how does the part of the project work that has to do with the daily report (report.py) and the money of one day? Which files, who calls whom, what do the tests cover?"
+  },
+  {
+   "step": "look-trouble",
+   "title": "What goes wrong",
+   "agent": "finder",
+   "task": "QUESTION: what goes wrong with the daily report (report.py) and the money of one day today? Make it happen if you can; write down the exact steps and the output."
+  },
+  {
+   "step": "look-limits",
+   "title": "What must stay",
+   "agent": "finder",
+   "task": "QUESTION: what must a change of the daily report (report.py) and the money of one day not break? Rules in AGENTS.md or other documents, other programs that use it, files and data that exist already."
+  },
+  {
+   "step": "findings",
+   "title": "What we know",
+   "agent": "planner",
+   "after": [
+    "look-code",
+    "look-trouble",
+    "look-limits"
+   ],
+   "task": "Put the three results together: the facts with their sources, what they mean, what is still unknown, and two or three ways to go on with their price and risk. At most two pages."
+  },
+  {
+   "step": "doubt",
+   "title": "Is it true?",
+   "agent": "judge",
+   "after": [
+    "findings"
+   ],
+   "task": "Check the five most important facts of the findings at their sources, and whether a way to go on is missing. PASS: they hold. REWORK: name what is wrong.",
+   "back": {
+    "to": [
+     "findings"
+    ],
+    "atMost": 2
+   }
+  },
+  {
+   "step": "way",
+   "title": "Which way?",
+   "after": [
+    "doubt"
+   ],
+   "ask": "Which way do we take, and is something missing?",
+   "why": "The repair of the next plan follows the way that you choose."
+  },
+  {
+   "step": "next",
+   "title": "Phases and gates",
+   "agent": "planner",
+   "after": [
+    "way"
+   ],
+   "reads": [
+    "findings"
+   ],
+   "task": "Write the base of the next plan for the way that Main chose: the goal in one sentence; the phases, each with what it makes and how one sees that it is done; where the user must decide; what can run at the same time; what can go wrong and where the work then goes back to. No code and no JSON."
+  }
+ ]
+}

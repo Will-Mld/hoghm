@@ -1,0 +1,54 @@
+[
+ {
+  "id": "k-0000000000a0",
+  "at": "2026-01-05T10:05:00.000+00:00",
+  "helper": "hoghm",
+  "question": "status",
+  "text": "game-news-20260105-100000: WAITING FOR MAIN\n  done                 hoghm-start            starts steps together\n  done                 draft-1                codex gpt-6.1-terra low\n  done                 draft-2                codex gpt-6.1-terra low\n  done                 draft-3                codex gpt-6.1-terra low\n  done                 draft-4                codex gpt-6.1-terra low\n  done: FAIL           check-1                tool-check-1  (attempt 4)\n  done: FAIL           check-2                tool-check-2  (attempt 4)\n  done: FAIL           check-3                tool-check-3  (attempt 4)\n  done: FAIL           check-4                tool-check-4  (attempt 4)\n  asks Main            hoghm-loop-check-1     goes back at most 3 times\n  asks Main            hoghm-loop-check-2     goes back at most 3 times\n  asks Main            hoghm-loop-check-3     goes back at most 3 times\n  asks Main            hoghm-loop-check-4     goes back at most 3 times\n  waiting              newsletter             codex gpt-6.1-terra low\n\nMain must decide:\n  hoghm-loop-check-1: the check said FAIL four times. Accept it, allow more rounds, or stop?",
+  "problem": null,
+  "commands": []
+ },
+ {
+  "id": "k-0000000000a1",
+  "at": "2026-01-05T10:06:00.000+00:00",
+  "helper": "hoghm",
+  "question": "Why is the workflow standing, and what are my possibilities?",
+  "text": "The run waits for your decision at four gates. Every draft was checked four times, and each check said FAIL.\n\nYou can:\n- **RESUME**: take the draft as it is\n- **REWORK**: allow more rounds\n- **STOP**: end the run\n\nThe reason stands in `out/check-1.md`: the list of games is missing.",
+  "problem": null,
+  "commands": []
+ },
+ {
+  "id": "k-0000000000a2",
+  "at": "2026-01-05T10:07:00.000+00:00",
+  "helper": "hoghm",
+  "question": "Accept it for me and pause everything else.",
+  "text": "Only you can accept the failed checks. Choose **RESUME** at each gate in the panel. I can pause the run now.",
+  "problem": null,
+  "commands": [
+   {
+    "number": 1,
+    "line": "pause game-news-20260105-100000",
+    "state": "DONE",
+    "said": "Saved.",
+    "ref": "k-0000000000a2"
+   }
+  ]
+ },
+ {
+  "id": "k-0000000000a3",
+  "at": "2026-01-05T10:08:00.000+00:00",
+  "helper": "hoghm",
+  "question": "Stop this run completely, I have seen enough.",
+  "text": "",
+  "problem": null,
+  "commands": [
+   {
+    "number": 1,
+    "line": "stop game-news-20260105-100000",
+    "state": "ASKS",
+    "said": null,
+    "ref": "k-0000000000a3"
+   }
+  ]
+ }
+]

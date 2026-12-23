@@ -1,0 +1,5 @@
+#!/bin/sh
+for p in python3 python py; do
+  if "$p" -c "import sys; sys.exit(sys.version_info < (3, 10))" 2>/dev/null; then exec "$p" -X utf8 -B tools/release/private.py --text "$1"; fi
+done
+exit 1

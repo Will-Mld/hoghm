@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "roman.py can write a number as a Roman numeral. I also want the way back: XIV becomes 14. Small letters are fine too. Something that is no correct Roman numeral, such as IIII or IC, is refused with a clear message."
+ },
+ {
+  "who": "main",
+  "text": "Before anybody builds, I would let an agent write the design, and you say OK to it. How will we know that it is done?"
+ },
+ {
+  "who": "you",
+  "text": "By tests. And not only the word of the one who wrote it."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: A writer makes the design, and you say OK. Then the writer builds it, and at the same time another agent writes the tests from the design alone. The tests run, and a judge compares everything with the design; both can send the work back. At the end you decide whether to keep it. Shall I start?"
+ }
+]

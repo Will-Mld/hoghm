@@ -1,0 +1,657 @@
+{
+ "viewVersion": 1,
+ "title": "Two agents review a small game, you decide what gets fixed",
+ "status": "WAITING_FOR_MAIN",
+ "statusWord": "waits for Main",
+ "end": null,
+ "width": 2168,
+ "height": 208,
+ "steps": [
+  {
+   "step": "start",
+   "title": "Start both reviews",
+   "kind": "fan-out",
+   "by": "starts steps together",
+   "phase": "review",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-12-20T20:31:39.940+00:00",
+   "ended": "2026-12-20T20:31:39.940+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 8,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "codex-review",
+   "title": "Codex reviews the game",
+   "kind": "agent",
+   "by": "test agent",
+   "phase": "review",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-20T20:31:39.964+00:00",
+   "ended": "2026-12-20T20:31:53.142+00:00",
+   "error": null,
+   "progress": "reading game.py",
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": "new",
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/codex-review-notes.md"
+    },
+    {
+     "what": "task",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/logs/codex-review-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/logs/codex-review-1.log"
+    }
+   ],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/codex-review-notes.md"
+   ],
+   "x": 284,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "gemini-review",
+   "title": "Gemini reviews the game",
+   "kind": "agent",
+   "by": "test agent",
+   "phase": "review",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-20T20:31:39.971+00:00",
+   "ended": "2026-12-20T20:31:48.149+00:00",
+   "error": null,
+   "progress": "checking the score",
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": "new",
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/gemini-review-notes.md"
+    },
+    {
+     "what": "task",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/logs/gemini-review-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/logs/gemini-review-1.log"
+    }
+   ],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/gemini-review-notes.md"
+   ],
+   "x": 284,
+   "y": 115,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "both",
+   "title": "Both reviews are there",
+   "kind": "fan-in",
+   "by": "waits for all",
+   "phase": "review",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-12-20T20:31:53.150+00:00",
+   "ended": "2026-12-20T20:31:53.150+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 560,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "merge",
+   "title": "Codex makes one list",
+   "kind": "agent",
+   "by": "test agent",
+   "phase": "decide",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-20T20:31:53.158+00:00",
+   "ended": "2026-12-20T20:31:57.585+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": "new",
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/merge-notes.md"
+    },
+    {
+     "what": "task",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/logs/merge-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/logs/merge-1.log"
+    }
+   ],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/merge-notes.md"
+   ],
+   "x": 836,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "choose",
+   "title": "You choose what to fix",
+   "kind": "gate",
+   "by": "Main decides",
+   "phase": "decide",
+   "state": "OPEN",
+   "word": "asks Main",
+   "attempt": 0,
+   "started": "2026-12-20T20:31:57.592+00:00",
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 1112,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "fix",
+   "title": "Gemini fixes the code",
+   "kind": "agent",
+   "by": "test agent",
+   "phase": "fix",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": null,
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "makes": [
+    "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/fix-notes.md"
+   ],
+   "x": 1388,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "tests",
+   "title": "Tests pass",
+   "kind": "deterministic-check",
+   "by": "run-tests",
+   "phase": "fix",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 1664,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "done",
+   "title": "Done",
+   "kind": "terminal",
+   "by": "end",
+   "phase": "fix",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "bad": false,
+   "card": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "makes": [],
+   "x": 1940,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  }
+ ],
+ "edges": [
+  [
+   "start",
+   "codex-review"
+  ],
+  [
+   "start",
+   "gemini-review"
+  ],
+  [
+   "codex-review",
+   "both"
+  ],
+  [
+   "gemini-review",
+   "both"
+  ],
+  [
+   "both",
+   "merge"
+  ],
+  [
+   "merge",
+   "choose"
+  ],
+  [
+   "choose",
+   "fix"
+  ],
+  [
+   "fix",
+   "tests"
+  ],
+  [
+   "tests",
+   "done"
+  ]
+ ],
+ "lines": [
+  {
+   "from": "start",
+   "to": "codex-review",
+   "back": false,
+   "points": [
+    [
+     228,
+     104.0
+    ],
+    [
+     282,
+     56.0
+    ]
+   ]
+  },
+  {
+   "from": "start",
+   "to": "gemini-review",
+   "back": false,
+   "points": [
+    [
+     228,
+     104.0
+    ],
+    [
+     282,
+     152.0
+    ]
+   ]
+  },
+  {
+   "from": "codex-review",
+   "to": "both",
+   "back": false,
+   "points": [
+    [
+     504,
+     56.0
+    ],
+    [
+     558,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "gemini-review",
+   "to": "both",
+   "back": false,
+   "points": [
+    [
+     504,
+     152.0
+    ],
+    [
+     558,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "both",
+   "to": "merge",
+   "back": false,
+   "points": [
+    [
+     780,
+     104.0
+    ],
+    [
+     834,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "merge",
+   "to": "choose",
+   "back": false,
+   "points": [
+    [
+     1056,
+     104.0
+    ],
+    [
+     1110,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "choose",
+   "to": "fix",
+   "back": false,
+   "points": [
+    [
+     1332,
+     104.0
+    ],
+    [
+     1386,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "fix",
+   "to": "tests",
+   "back": false,
+   "points": [
+    [
+     1608,
+     104.0
+    ],
+    [
+     1662,
+     104.0
+    ]
+   ]
+  },
+  {
+   "from": "tests",
+   "to": "done",
+   "back": false,
+   "points": [
+    [
+     1884,
+     104.0
+    ],
+    [
+     1938,
+     104.0
+    ]
+   ]
+  }
+ ],
+ "labels": [],
+ "conditions": [],
+ "loops": [],
+ "forMain": [
+  {
+   "gate": "choose",
+   "title": "You choose what to fix",
+   "round": 1,
+   "starts": [
+    "Gemini fixes the code"
+   ],
+   "questions": [
+    {
+     "id": "which",
+     "text": "Which findings should be fixed?",
+     "choices": null,
+     "required": true,
+     "items": [
+      {
+       "id": "1",
+       "text": "with_bonus: adds the percent as points. Fix: points * (100 + percent) / 100"
+      },
+      {
+       "id": "2",
+       "text": "add_move: all games share one list. Fix: moves=None"
+      },
+      {
+       "id": "3",
+       "text": "average_points: crashes without a move. Fix: return 0"
+      },
+      {
+       "id": "4",
+       "text": "next_level: exactly 50 points. Fix: as Main said"
+      }
+     ]
+    }
+   ],
+   "actions": [
+    "RESUME",
+    "REWORK",
+    "STOP"
+   ],
+   "asker": {
+    "title": "You choose what to fix",
+    "place": "step 4 of 6"
+   },
+   "why": null,
+   "effects": [
+    {
+     "answer": "RESUME",
+     "text": "'Gemini fixes the code' starts."
+    },
+    {
+     "answer": "REWORK",
+     "text": "'Codex makes one list' works again with your words, and then everything after it."
+    },
+    {
+     "answer": "STOP",
+     "text": "The run ends for good. What is done stays, nothing more starts."
+    }
+   ],
+   "background": [
+    {
+     "title": "Codex makes one list",
+     "text": "1. with_bonus: adds the percent as points. Fix: points * (100 + percent) / 100\n2. add_move: all games share one list. Fix: moves=None\n3. average_points: crashes without a move. Fix: return 0\n4. next_level: exactly 50 points. Fix: as Main said\n",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/merge-notes.md",
+     "more": false
+    }
+   ],
+   "files": [
+    {
+     "what": "result",
+     "path": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139/out/merge-notes.md"
+    }
+   ]
+  }
+ ],
+ "unclear": [],
+ "needsAir": false,
+ "air": null,
+ "stopReason": null,
+ "run": "demo-20261221-003139",
+ "runDir": "C:\\work\\game/.hoghm/demo/20261221-003139/project/.hoghm/demo-20261221-003139",
+ "project": "C:\\work\\game/.hoghm/demo/20261221-003139/project",
+ "created": "2026-12-20T20:31:39.826+00:00",
+ "updated": "2026-12-20T20:31:57.592+00:00",
+ "stateSeq": 27,
+ "testAgents": true,
+ "messages": [
+  {
+   "id": "m12",
+   "at": "2026-12-20T20:31:46.122+00:00",
+   "type": "QUESTION",
+   "from": "codex-review",
+   "to": "gemini-review",
+   "replyTo": null,
+   "text": "with_bonus(200, 10) gives 210, not 220. Do you agree that this is wrong?",
+   "blocking": false,
+   "open": false,
+   "delivered": "new turn"
+  },
+  {
+   "id": "m14",
+   "at": "2026-12-20T20:31:48.140+00:00",
+   "type": "ANSWER",
+   "from": "gemini-review",
+   "to": "codex-review",
+   "replyTo": "m12",
+   "text": "Yes. The test misses it because it uses 100.",
+   "blocking": false,
+   "open": false,
+   "delivered": "new turn"
+  },
+  {
+   "id": "m22",
+   "at": "2026-12-20T20:31:55.254+00:00",
+   "type": "QUESTION",
+   "from": "merge",
+   "to": "main",
+   "replyTo": null,
+   "text": "Are exactly 50 points enough for the next level?",
+   "blocking": true,
+   "open": false,
+   "delivered": null
+  },
+  {
+   "id": "m24",
+   "at": "2026-12-20T20:31:55.569+00:00",
+   "type": "ANSWER",
+   "from": "main",
+   "to": "merge",
+   "replyTo": "m22",
+   "text": "Yes, from 50",
+   "blocking": false,
+   "open": false,
+   "delivered": "new turn"
+  }
+ ]
+}

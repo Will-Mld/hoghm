@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "On some days the till and our daily report don't show the same money, and the bookkeeper uses the report for the books. Find out why before anybody changes something. Then I want to decide how to repair it."
+ },
+ {
+  "who": "main",
+  "text": "Nobody knows yet what has to be done, so I would only find out first and change nothing. What must the repair not break?"
+ },
+ {
+  "who": "you",
+  "text": "The bookkeeper's program, and the file of the till must stay as it is."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: Three agents look at the same time: how the report works, what goes wrong, and what must stay. One puts it together, with facts and ways to go on, and a judge checks the facts at their sources. You choose the way, and the last step writes the base of the plan for the repair. Shall I start?"
+ }
+]

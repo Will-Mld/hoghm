@@ -1,0 +1,7 @@
+{
+ "workspace": 1,
+ "name": "investigate-then-plan",
+ "title": "Find out first, then plan",
+ "about": "Three questions at the same time, one result whose facts are checked, you choose the way, and the base of the next plan.",
+ "needs": "Codex (three finders), Claude Code (writer and judge) and Python; about 15 minutes and some of your limits. Played: nothing."
+}

@@ -1,0 +1,35 @@
+coffee beans;7.43
+green tea;3.88
+black tea;8.88
+chocolate bar;14.13
+dark chocolate;1.78
+milk chocolate;2.28
+honey;11.77
+maple syrup;2.72
+olive oil;8.28
+sunflower oil;12.73
+rice;1.98
+brown rice;11.19
+pasta;5.19
+spaghetti;1.56
+tomato sauce;2.56
+apple juice;9.68
+orange juice;9.36
+mineral water;2.23
+sparkling water;5.72
+bread;2.65
+whole grain bread;12.08
+butter;9.49
+cheese;2.01
+goat cheese;12.38
+yogurt;3.33
+strawberry jam;5.37
+peanut butter;13.71
+cornflakes;13.64
+oat flakes;12.73
+muesli;2.06
+cinnamon;12.61
+black pepper;12.79
+sea salt;8.92
+vanilla sugar;1.81
+cocoa powder;5.32

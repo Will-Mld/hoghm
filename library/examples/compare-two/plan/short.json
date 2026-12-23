@@ -1,0 +1,94 @@
+{
+ "name": "compare-two",
+ "title": "Two solutions, one choice",
+ "parallel": 2,
+ "agents": {
+  "first": {
+   "agent": "claude",
+   "model": "opus",
+   "effort": "low"
+  },
+  "second": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low",
+   "where": "direct"
+  },
+  "judge": {
+   "card": "reviewer"
+  }
+ },
+ "steps": [
+  {
+   "step": "first",
+   "title": "Solution A",
+   "agent": "first",
+   "task": "Customers can't find products when they type the name with a small mistake, such as 'chocolat' or 'cofee'. Write a search for products.txt that forgives such mistakes: python search.py WORD shows the three best products with their prices. Only Python's own library. Work only in the folder try/a (make it). Don't look into try/b. Write in your result file how it works, how to start it and where its limits are.",
+   "session": "maker-a"
+  },
+  {
+   "step": "second",
+   "title": "Solution B",
+   "agent": "second",
+   "task": "Customers can't find products when they type the name with a small mistake, such as 'chocolat' or 'cofee'. Write a search for products.txt that forgives such mistakes: python search.py WORD shows the three best products with their prices. Only Python's own library. Work only in the folder try/b (make it). Don't look into try/a. Write in your result file how it works, how to start it and where its limits are.",
+   "session": "maker-b"
+  },
+  {
+   "step": "judge",
+   "title": "Compare",
+   "agent": "judge",
+   "after": [
+    "first",
+    "second"
+   ],
+   "says": [
+    "A",
+    "B",
+    "neither"
+   ],
+   "task": "Compare try/a and try/b by these points, in this order: does it do what was wanted; how easily does it break; how easy is it to change later. A or B: this one is better. neither: both miss the goal; then say what a third try must do differently."
+  },
+  {
+   "step": "choose",
+   "title": "You choose",
+   "after": [
+    "judge"
+   ],
+   "ask": "Which solution do we take?",
+   "choices": [
+    "A",
+    "B",
+    "neither"
+   ],
+   "why": "Only the chosen solution is taken over; the other one stays in its folder."
+  },
+  {
+   "step": "use-a",
+   "title": "Take A over",
+   "agent": "first",
+   "session": "maker-a",
+   "after": [
+    "choose"
+   ],
+   "when": "choose is A",
+   "reads": [
+    "judge"
+   ],
+   "task": "Move the solution from try/a to search.py in the project. Take the good ideas of the other one that the comparison names. Leave try/a and try/b as they are."
+  },
+  {
+   "step": "use-b",
+   "title": "Take B over",
+   "agent": "second",
+   "session": "maker-b",
+   "after": [
+    "choose"
+   ],
+   "when": "choose is B",
+   "reads": [
+    "judge"
+   ],
+   "task": "Move the solution from try/b to search.py in the project. Take the good ideas of the other one that the comparison names. Leave try/a and try/b as they are."
+  }
+ ]
+}

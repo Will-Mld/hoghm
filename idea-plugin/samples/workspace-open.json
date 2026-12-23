@@ -1,0 +1,29 @@
+{
+ "group": true,
+ "folder": "C:/Users/you/IdeaProjects/game/.hoghm/work/puzzle",
+ "title": "Four agents and a coding puzzle",
+ "about": "One agent proposes puzzles as in a job interview and you choose. One solves it, one reviews the code while another one draws the answer, and the two talk about what they see.",
+ "needs": "Played: nothing, no account, less than a minute. With real agents: Codex, signed in; about 3 minutes and a little of your limits.",
+ "plan": "C:/Users/you/IdeaProjects/game/.hoghm/work/puzzle/plan/plan.scenario.json",
+ "project": "C:/Users/you/IdeaProjects/game/.hoghm/work/puzzle/project",
+ "task": "Give me a coding puzzle like the ones in job interviews. I choose which one. Then solve it, let somebody else review the code, and show me the answer as a picture.",
+ "talk": [
+  {
+   "who": "you",
+   "text": "Give me a coding puzzle like the ones in job interviews. I choose which one. Then solve it, let somebody else review the code, and show me the answer as a picture."
+  },
+  {
+   "who": "main",
+   "text": "Gladly. How many puzzles do you want to choose from? And shall the one who solves it also write the tests?"
+  },
+  {
+   "who": "you",
+   "text": "Three are enough. Yes, but the reviewer must not simply trust the tests."
+  },
+  {
+   "who": "main",
+   "text": "Then this is the plan: One agent proposes three puzzles, and you choose one. The second agent solves it and writes tests, and the tests run. Then two agents work at the same time: one reviews the code and can send it back, the other one draws the answer. They can ask each other. At the end a program makes the picture from the code itself. Shall I start?"
+  }
+ ],
+ "notes": []
+}

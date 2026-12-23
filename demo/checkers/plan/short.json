@@ -1,0 +1,165 @@
+{
+ "name": "checkers",
+ "title": "Three agents play checkers",
+ "parallel": 2,
+ "agents": {
+  "player": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  },
+  "arbiter": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  }
+ },
+ "steps": [
+  {
+   "step": "bet",
+   "title": "Who will win?",
+   "ask": "Who will win the game?",
+   "choices": [
+    "White",
+    "Black"
+   ],
+   "why": "It changes nothing in the game. At the end the arbiter tells you whether you were right."
+  },
+  {
+   "step": "board",
+   "title": "Set up the board",
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/checkers.py",
+    "start",
+    "{project}"
+   ]
+  },
+  {
+   "step": "white",
+   "title": "White moves",
+   "agent": "player",
+   "after": [
+    "bet",
+    "board"
+   ],
+   "reads": [
+    "board"
+   ],
+   "task": "You play checkers. You are White, the agent of the step 'black' is Black. Read game/BOARD.md of this project: the board, whose turn it is, and all moves so far.\nThe rules: men (w, b) move one square diagonally forward, White up and Black down. A piece captures by jumping over an opponent's piece next to it onto the empty square behind it, forward or backward. Who can capture must capture, and must go on capturing with the same piece while it can. A man that ends on the last row becomes a king (W, B); a king moves one square in all four directions. Who can't move has lost.\nChoose your best move by your own thought. Change no file of the project and don't start checkers.py: a program puts your move on the board.\nWrite two lines into your result file:\nMOVE: the squares, for example a2-b3; for a double jump all three, for example a1-c3-e5\nSAYS: one short friendly sentence to your opponent\nIf the move is sent back, read why and choose one of the moves that are allowed. If the board says that the game is over, write MOVE: none."
+  },
+  {
+   "step": "white-check",
+   "title": "White's move is checked",
+   "after": [
+    "white"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/checkers.py",
+    "move",
+    "{project}",
+    "White",
+    "{out}/white.md"
+   ],
+   "back": {
+    "to": [
+     "white"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "black",
+   "title": "Black moves",
+   "agent": "player",
+   "after": [
+    "white-check"
+   ],
+   "task": "You play checkers. You are Black, the agent of the step 'white' is White. Read game/BOARD.md of this project: the board, whose turn it is, and all moves so far.\nThe rules: men (w, b) move one square diagonally forward, White up and Black down. A piece captures by jumping over an opponent's piece next to it onto the empty square behind it, forward or backward. Who can capture must capture, and must go on capturing with the same piece while it can. A man that ends on the last row becomes a king (W, B); a king moves one square in all four directions. Who can't move has lost.\nChoose your best move by your own thought. Change no file of the project and don't start checkers.py: a program puts your move on the board.\nWrite two lines into your result file:\nMOVE: the squares, for example a2-b3; for a double jump all three, for example a1-c3-e5\nSAYS: one short friendly sentence to your opponent\nIf the move is sent back, read why and choose one of the moves that are allowed. If the board says that the game is over, write MOVE: none."
+  },
+  {
+   "step": "black-check",
+   "title": "Black's move is checked",
+   "after": [
+    "black"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/checkers.py",
+    "move",
+    "{project}",
+    "Black",
+    "{out}/black.md"
+   ],
+   "back": {
+    "to": [
+     "black"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "arbiter",
+   "title": "The arbiter looks",
+   "agent": "arbiter",
+   "session": "arbiter",
+   "after": [
+    "black-check"
+   ],
+   "reads": [
+    "white",
+    "black"
+   ],
+   "says": [
+    "over",
+    "next"
+   ],
+   "task": "You are the arbiter of a game of checkers between two agents, White and Black. Read game/BOARD.md of this project and what both players wrote. over: the board says that the game is over. next: it says whose turn is next, so another round is played. Go by the board only, not by what you expect. Below that word write one or two short sentences for a person who watches: what happened in this round, and who stands better. Change no file of the project.",
+   "back": {
+    "to": [
+     "white"
+    ],
+    "atMost": 12
+   }
+  },
+  {
+   "step": "report",
+   "title": "The arbiter's report",
+   "agent": "arbiter",
+   "session": "arbiter",
+   "after": [
+    "arbiter"
+   ],
+   "reads": [
+    "bet",
+    "arbiter"
+   ],
+   "task": "The game is over. Read game/BOARD.md. Write the report for the user. Its first line: WINNER: White, WINNER: Black or WINNER: Nobody, as the board says. Then, in at most six short sentences: how the game went, which move decided it, and whether the user was right about who wins. Change no file of the project."
+  },
+  {
+   "step": "final",
+   "title": "The final board",
+   "after": [
+    "report"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/checkers.py",
+    "final",
+    "{project}",
+    "{out}/report.md"
+   ],
+   "back": {
+    "to": [
+     "report"
+    ],
+    "atMost": 2
+   }
+  }
+ ]
+}

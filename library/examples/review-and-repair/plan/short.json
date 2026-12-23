@@ -1,0 +1,101 @@
+{
+ "name": "review-and-repair",
+ "title": "Two reviews, you choose, one repair",
+ "parallel": 2,
+ "agents": {
+  "reader": {
+   "card": "reviewer"
+  },
+  "writer": {
+   "card": "writer"
+  }
+ },
+ "steps": [
+  {
+   "step": "review-a",
+   "title": "Review the prices",
+   "agent": "reader",
+   "task": "Review invoice.py, only what has to do with money: the sums, the VAT, rounding. List real mistakes, one line each, with the line number and an input that shows the mistake. Change no code."
+  },
+  {
+   "step": "review-b",
+   "title": "Review the rest",
+   "agent": "reader",
+   "task": "Review invoice.py, but not the money: dates, invoice numbers, names, empty input. List real mistakes, one line each, with the line number and an input that shows the mistake. Change no code."
+  },
+  {
+   "step": "merge",
+   "title": "One list",
+   "agent": "writer",
+   "after": [
+    "review-a",
+    "review-b"
+   ],
+   "task": "Make one numbered list of the mistakes from both reviews, without doubles, the worst first. Look at the code for each one; leave out what is not true and say so below the list."
+  },
+  {
+   "step": "choose",
+   "title": "You choose",
+   "after": [
+    "merge"
+   ],
+   "ask": "Which findings should be repaired? All, or their numbers?",
+   "why": "Only what you choose is repaired. Something on the list may be what you want.",
+   "pick": "merge"
+  },
+  {
+   "step": "fix",
+   "title": "Repair",
+   "agent": "writer",
+   "after": [
+    "choose"
+   ],
+   "reads": [
+    "merge"
+   ],
+   "task": "Repair only what Main chose, in invoice.py. Add a test to tests/test_invoice.py for each repaired mistake."
+  },
+  {
+   "step": "tests",
+   "title": "The tests pass",
+   "after": [
+    "fix"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+   ],
+   "back": {
+    "to": [
+     "fix"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "check",
+   "title": "A fresh look",
+   "agent": "reader",
+   "after": [
+    "tests"
+   ],
+   "reads": [
+    "merge",
+    "choose",
+    "fix"
+   ],
+   "task": "Was exactly that repaired what Main chose, and is it right now? Look at invoice.py and its tests. PASS: yes. REWORK: something is missing, wrong, or was changed without need.",
+   "back": {
+    "to": [
+     "fix"
+    ],
+    "atMost": 2
+   }
+  }
+ ]
+}

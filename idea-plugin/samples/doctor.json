@@ -1,0 +1,7 @@
+[{"name": "Hoghm", "ok": true, "text": "version 0.3.0 in C:\\Users\\you\\AppData\\Local\\Hoghm\\app-0.3.0-12ab34cd", "fix": null},
+ {"name": "Python", "ok": true, "text": "3.14.7, C:\\Users\\you\\AppData\\Local\\Hoghm\\python-3.14.7\\python.exe", "fix": null},
+ {"name": "Project folder", "ok": true, "text": "can be written; 212 GB free", "fix": null},
+ {"name": "Agent programs", "ok": true, "text": "here: codex, claude; not here: agy, grok, copilot. Whether they are signed in shows: facts --try", "fix": null},
+ {"name": "Chats in Air", "ok": null, "text": "\"Codex + messages\" is not set up in Air; plans can still run without Air", "fix": "air-chat"},
+ {"name": "Helpers", "ok": false, "text": "still work with older program files", "fix": "helpers"},
+ {"name": "Runs", "ok": true, "text": "14, of them 3 hidden", "fix": null}]

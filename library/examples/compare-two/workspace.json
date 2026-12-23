@@ -1,0 +1,7 @@
+{
+ "workspace": 1,
+ "name": "compare-two",
+ "title": "Two solutions, one choice",
+ "about": "Two different models solve the same problem, each in its own folder; a judge compares them, you choose, and only the chosen one goes on.",
+ "needs": "Claude Code (first solution and judge), Codex (second solution) and Python; about 15 minutes and some of your limits. Played: nothing."
+}

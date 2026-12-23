@@ -1,0 +1,7 @@
+{
+ "workspace": 1,
+ "name": "puzzle",
+ "title": "Four agents and a coding puzzle",
+ "about": "One agent proposes puzzles as in a job interview and you choose. One solves it, one reviews the code while another one draws the answer, and the two talk about what they see.",
+ "needs": "Played: nothing, no account, less than a minute. With real agents: Codex, signed in; about 3 minutes and a little of your limits."
+}

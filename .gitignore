@@ -1,0 +1,10 @@
+__pycache__/
+idea-plugin/build/
+idea-plugin/dist/
+.release/
+.hoghm/
+.idea/
+idea-plugin-tests/evidence/
+demo/runs/
+/docs/
+*.iml

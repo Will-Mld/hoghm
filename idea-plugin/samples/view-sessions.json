@@ -1,0 +1,353 @@
+{
+ "viewVersion": 1,
+ "title": "Real check of sessions and helpers",
+ "status": "DONE",
+ "statusWord": "done",
+ "width": 1340,
+ "height": 150,
+ "steps": [
+  {
+   "step": "hoghm-start",
+   "title": "Start the plan",
+   "kind": "fan-out",
+   "by": "starts steps together",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-01-05T10:18:14.484+00:00",
+   "ended": "2026-01-05T10:18:14.484+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 8,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "write",
+   "title": "Write three lines",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 2,
+   "started": "2026-01-05T10:19:02.433+00:00",
+   "ended": "2026-01-05T10:19:23.013+00:00",
+   "error": null,
+   "progress": null,
+   "result": {
+    "status": "done",
+    "text": "Revised the result as requested by the judge."
+   },
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": "again",
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/out/write.md"
+    },
+    {
+     "what": "task",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/logs/write-2.prompt.md"
+    },
+    {
+     "what": "again",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/logs/write-2.again.md"
+    },
+    {
+     "what": "log",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/logs/write-2.log"
+    }
+   ],
+   "x": 284,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "judge",
+   "title": "Judge it",
+   "kind": "agent",
+   "by": "claude opus low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done: PASS",
+   "attempt": 2,
+   "started": "2026-01-05T10:19:23.021+00:00",
+   "ended": "2026-01-05T10:19:30.878+00:00",
+   "error": null,
+   "progress": "second round",
+   "result": {
+    "status": "done",
+    "text": "PASS: the fourth autumn line names a fruit (apple) and the author's number 7314 is in the file."
+   },
+   "outcome": "PASS",
+   "onlyIf": null,
+   "tools": [],
+   "skills": [],
+   "instructions": [],
+   "session": "same",
+   "sessionNow": "again",
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/out/judge.md"
+    },
+    {
+     "what": "task",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/logs/judge-2.prompt.md"
+    },
+    {
+     "what": "again",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/logs/judge-2.again.md"
+    },
+    {
+     "what": "log",
+     "path": "C:/demo/project/.hoghm/real-20260105-100000/logs/judge-2.log"
+    }
+   ],
+   "x": 560,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-loop-judge",
+   "title": "Repeat until judge is PASS",
+   "kind": "loop",
+   "by": "goes back at most 2 times",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-01-05T10:19:30.886+00:00",
+   "ended": "2026-01-05T10:19:30.886+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": 1,
+   "atMost": 2,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 836,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-end",
+   "title": "Plan complete",
+   "kind": "terminal",
+   "by": "end",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-01-05T10:19:30.893+00:00",
+   "ended": "2026-01-05T10:19:30.893+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 1112,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  }
+ ],
+ "edges": [
+  [
+   "hoghm-start",
+   "write"
+  ],
+  [
+   "write",
+   "judge"
+  ],
+  [
+   "judge",
+   "hoghm-loop-judge"
+  ],
+  [
+   "hoghm-loop-judge",
+   "hoghm-end"
+  ]
+ ],
+ "lines": [
+  {
+   "from": "hoghm-start",
+   "to": "write",
+   "back": false,
+   "points": [
+    [
+     228,
+     56.0
+    ],
+    [
+     282,
+     56.0
+    ]
+   ]
+  },
+  {
+   "from": "write",
+   "to": "judge",
+   "back": false,
+   "points": [
+    [
+     504,
+     56.0
+    ],
+    [
+     558,
+     56.0
+    ]
+   ]
+  },
+  {
+   "from": "judge",
+   "to": "hoghm-loop-judge",
+   "back": false,
+   "points": [
+    [
+     780,
+     56.0
+    ],
+    [
+     834,
+     56.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-loop-judge",
+   "to": "hoghm-end",
+   "back": false,
+   "points": [
+    [
+     1056,
+     56.0
+    ],
+    [
+     1110,
+     56.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-loop-judge",
+   "to": "write",
+   "back": true,
+   "points": [
+    [
+     946.0,
+     93.0
+    ],
+    [
+     946.0,
+     126
+    ],
+    [
+     394.0,
+     126
+    ],
+    [
+     394.0,
+     95.0
+    ]
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "step": "hoghm-loop-judge",
+   "x": 940.0,
+   "y": 121,
+   "text": "back until judge is PASS, at most 2 times",
+   "end": true
+  }
+ ],
+ "conditions": [],
+ "loops": [
+  {
+   "from": "hoghm-loop-judge",
+   "to": [
+    "write"
+   ],
+   "until": "judge is PASS",
+   "atMost": 2
+  }
+ ],
+ "forMain": [],
+ "needsAir": false,
+ "air": null,
+ "stopReason": null,
+ "run": "real-20260105-100000",
+ "runDir": "C:/demo/project/.hoghm/real-20260105-100000",
+ "project": "C:/demo/project",
+ "created": "2026-01-05T10:18:14.361+00:00",
+ "updated": "2026-01-05T10:19:30.900+00:00",
+ "stateSeq": 34,
+ "testAgents": false,
+ "messages": [
+  {
+   "id": "m8",
+   "at": "2026-01-05T10:18:25.326+00:00",
+   "type": "QUESTION",
+   "from": "write",
+   "to": "hoghm",
+   "replyTo": null,
+   "text": "What does the command by-hand do, and which page of the Library says it?",
+   "blocking": true,
+   "open": false,
+   "delivered": "to the helper"
+  },
+  {
+   "id": "m10",
+   "at": "2026-01-05T10:18:43.371+00:00",
+   "type": "ANSWER",
+   "from": "hoghm",
+   "to": "write",
+   "replyTo": "m8",
+   "text": "`by-hand` marks an agent’s step complete after the user puts the result file in the location specified by the step. The user runs `hoghm by-hand RUN STEP --words \"what was done\"`. Hoghm's page is [pages/control.md](C:/Users/you/.hoghm/guide/pages/control.md).",
+   "blocking": false,
+   "open": false,
+   "delivered": "new turn"
+  }
+ ]
+}

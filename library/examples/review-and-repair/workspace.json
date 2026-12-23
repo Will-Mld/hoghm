@@ -1,0 +1,7 @@
+{
+ "workspace": 1,
+ "name": "review-and-repair",
+ "title": "Two reviews, you choose, one repair",
+ "about": "Two readers look for mistakes at the same time, you choose, a writer repairs, the tests run, and a fresh reader checks it.",
+ "needs": "Claude Code (writer and reader) and Python; about 10 minutes and a little of your limits. Played: nothing."
+}

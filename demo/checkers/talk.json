@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "I want to watch a game of checkers: two agents play against each other, and a third one is the arbiter. Before it starts I say who will win."
+ },
+ {
+  "who": "main",
+  "text": "Then we need two players, an arbiter, and somebody who knows the rules for sure. Is a small board fine, so that the game doesn't take an hour? And may a program check the moves?"
+ },
+ {
+  "who": "you",
+  "text": "A small board is fine. The program checks the moves, and the arbiter tells me what happens."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: You say who will win. White moves, a program checks the move, then Black does the same. After each round the arbiter says in a sentence how it stands, and the next round begins. A move that isn't allowed goes back to its player. When the game is over, the arbiter tells you about it and whether you were right. Shall I start?"
+ }
+]

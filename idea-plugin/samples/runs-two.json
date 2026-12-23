@@ -1,0 +1,26 @@
+[
+ {
+  "run": "t-20261215-234358",
+  "runDir": "C:\\work\\game/.hoghm/t-20261215-234358",
+  "title": "Test plan",
+  "status": "WAITING_FOR_MAIN",
+  "statusWord": "waits for Main",
+  "controller": "gone",
+  "created": "2026-12-15T19:43:58.731+00:00",
+  "updated": "2026-12-15T19:43:59.109+00:00",
+  "forMain": 2,
+  "problem": null
+ },
+ {
+  "run": "demo-20261215-234335",
+  "runDir": "C:\\work\\game/.hoghm/demo/20261215-234335/project/.hoghm/demo-20261215-234335",
+  "title": "Two agents review a small game, you decide what gets fixed",
+  "status": "DONE",
+  "statusWord": "done",
+  "controller": "gone",
+  "created": "2026-12-15T19:43:35.804+00:00",
+  "updated": "2026-12-15T19:43:58.556+00:00",
+  "forMain": 0,
+  "problem": null
+ }
+]

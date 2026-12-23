@@ -1,0 +1,18 @@
+# What is right although it looks private: PATH | the piece of text | why. Only for made-up values, and only after somebody has looked.
+tests/test_package.py | /home/zorvak | made-up user
+tests/test_package.py | C:\\Users\\zorvak | made-up user
+tests/test_package.py | /mnt/c/Users/zorvak | made-up user
+tests/test_package.py | sk-test1234567890abcdefghijkl | made-up key
+tests/test_package.py | AKIAIOSFODNN7EXAMPLE | the example key of Amazon's own documents
+tests/test_package.py | ghp_a1B2c3D4e5F6g7H8i9J0k1L2m3 | made-up token
+tests/test_package.py | eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ0ZXN0In0.c2lnbmF0dXJlMTIz | made-up token
+tests/test_package.py | -----BEGIN RSA PRIVATE KEY----- | no key behind it
+tests/test_package.py | bob:s3cretpass@ | made-up password
+tests/test_package.py | 192.168.1.77 | made-up address
+tests/test_package.py | 10.0.0.5 | made-up address
+tests/test_package.py | 172.16.4.9 | made-up address
+tests/test_memory.py | -----BEGIN RSA PRIVATE KEY----- | no key behind it
+idea-plugin-tests/run-linux.sh | "$ENV"/home/.hoghm | a folder inside the test's own one
+tests/test_package.py | /mnt/d/work/proj | made-up folder
+tests/fake_codex.py | 258EAFA5-E914-47DA-95CA-C5AB0DC85B11 | the fixed number of every WebSocket (RFC 6455)
+README.md | molodchw@gmail.com | the developer's public contact in the repository's README, by the user's rule; the README is not in the plugin ZIP

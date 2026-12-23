@@ -1,0 +1,14 @@
+[
+ {
+  "run": "demo-20261215-234335",
+  "runDir": "C:\\work\\game/.hoghm/demo/20261215-234335/project/.hoghm/demo-20261215-234335",
+  "title": "Two agents review a small game, you decide what gets fixed",
+  "status": "WAITING_FOR_MAIN",
+  "statusWord": "waits for Main",
+  "controller": "alive",
+  "created": "2026-12-15T19:43:35.804+00:00",
+  "updated": "2026-12-15T19:43:51.488+00:00",
+  "forMain": 1,
+  "problem": null
+ }
+]

@@ -1,0 +1,7 @@
+{
+ "session": "01a00000-0000-7000-8000-000000000001",
+ "agent": "acp.dynamic.6163702e636f6465782d6d65737361676573",
+ "listed": true,
+ "old": false,
+ "said": "Hello! You want a coding puzzle like in a job interview, solved, reviewed by somebody else, and shown as a picture.\n\nThe plan:\n- One agent proposes three puzzles, and you choose one.\n- The second agent solves it and writes tests, and the tests run.\n- Then one agent reviews the code while another one draws the answer.\n- A program makes the picture from the code itself.\n\nShall I start?"
+}

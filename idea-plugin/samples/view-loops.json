@@ -1,0 +1,1036 @@
+{
+ "viewVersion": 1,
+ "title": "Review, choose, fix and check",
+ "status": "WAITING_FOR_MAIN",
+ "statusWord": "waits for Main",
+ "width": 3548,
+ "height": 400,
+ "steps": [
+  {
+   "step": "hoghm-start",
+   "title": "Start the plan",
+   "kind": "fan-out",
+   "by": "starts steps together",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-12-18T11:14:33.305+00:00",
+   "ended": "2026-12-18T11:14:33.305+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 8,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "look-loops",
+   "title": "Review the loops",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-18T11:14:33.312+00:00",
+   "ended": "2026-12-18T11:14:34.358+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "/demo/run/out/look-loops.md"
+    },
+    {
+     "what": "task",
+     "path": "/demo/run/logs/look-loops-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "/demo/run/logs/look-loops-1.log"
+    }
+   ],
+   "x": 284,
+   "y": 53,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "look-export",
+   "title": "Review export and import",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-18T11:14:33.322+00:00",
+   "ended": "2026-12-18T11:14:34.399+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "/demo/run/out/look-export.md"
+    },
+    {
+     "what": "task",
+     "path": "/demo/run/logs/look-export-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "/demo/run/logs/look-export-1.log"
+    }
+   ],
+   "x": 284,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "look-guide",
+   "title": "Review the guide",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-18T11:14:33.331+00:00",
+   "ended": "2026-12-18T11:14:34.390+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "/demo/run/out/look-guide.md"
+    },
+    {
+     "what": "task",
+     "path": "/demo/run/logs/look-guide-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "/demo/run/logs/look-guide-1.log"
+    }
+   ],
+   "x": 284,
+   "y": 245,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-join-judge",
+   "title": "Wait, then: Are there real mistakes?",
+   "kind": "fan-in",
+   "by": "waits for all",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-12-18T11:14:34.407+00:00",
+   "ended": "2026-12-18T11:14:34.407+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 560,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "judge",
+   "title": "Are there real mistakes?",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done: mistakes",
+   "attempt": 1,
+   "started": "2026-12-18T11:14:34.415+00:00",
+   "ended": "2026-12-18T11:14:35.470+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": "mistakes",
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "/demo/run/out/judge.md"
+    },
+    {
+     "what": "task",
+     "path": "/demo/run/logs/judge-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "/demo/run/logs/judge-1.log"
+    }
+   ],
+   "x": 836,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "praise",
+   "title": "Say why it is clean",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "SKIPPED",
+   "word": "skipped",
+   "attempt": 0,
+   "started": null,
+   "ended": "2026-12-18T11:14:35.483+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": "judge is clean",
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "x": 1112,
+   "y": 101,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "choose",
+   "title": "You choose",
+   "kind": "gate",
+   "by": "Main decides",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-12-18T11:14:35.494+00:00",
+   "ended": "2026-12-18T11:14:35.951+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": "judge is mistakes",
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 1112,
+   "y": 197,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "fix",
+   "title": "Fix them",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 4,
+   "started": "2026-12-18T11:14:39.355+00:00",
+   "ended": "2026-12-18T11:14:40.397+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "/demo/run/out/fix.md"
+    },
+    {
+     "what": "task",
+     "path": "/demo/run/logs/fix-4.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "/demo/run/logs/fix-4.log"
+    }
+   ],
+   "x": 1388,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "tests",
+   "title": "Tests pass",
+   "kind": "deterministic-check",
+   "by": "tool-tests",
+   "phase": "work",
+   "state": "DONE",
+   "word": "done: FAIL",
+   "attempt": 4,
+   "started": "2026-12-18T11:14:40.407+00:00",
+   "ended": "2026-12-18T11:14:40.465+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": "FAIL",
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [
+    {
+     "what": "log",
+     "path": "/demo/run/logs/tests-4.log"
+    },
+    {
+     "what": "output",
+     "path": "/demo/run/logs/tests-4.out.txt"
+    }
+   ],
+   "x": 1664,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-loop-tests",
+   "title": "Repeat until tests is PASS",
+   "kind": "loop",
+   "by": "goes back at most 3 times",
+   "phase": "work",
+   "state": "OPEN",
+   "word": "asks Main",
+   "attempt": 0,
+   "started": "2026-12-18T11:14:40.476+00:00",
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": 3,
+   "atMost": 3,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 1940,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "check",
+   "title": "Another agent checks",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "x": 2216,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-loop-check",
+   "title": "Repeat until check is PASS",
+   "kind": "loop",
+   "by": "goes back at most 3 times",
+   "phase": "work",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": 0,
+   "atMost": 3,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 2492,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-join-report",
+   "title": "Wait, then: Report",
+   "kind": "fan-in",
+   "by": "waits for all",
+   "phase": "work",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 2768,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "report",
+   "title": "Report",
+   "kind": "agent",
+   "by": "codex gpt-6.1-terra low",
+   "phase": "work",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": "direct",
+   "air": null,
+   "files": [],
+   "x": 3044,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "hoghm-end",
+   "title": "Plan complete",
+   "kind": "terminal",
+   "by": "end",
+   "phase": "work",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "outcome": null,
+   "onlyIf": null,
+   "tools": [],
+   "wentBack": null,
+   "atMost": null,
+   "where": null,
+   "air": null,
+   "files": [],
+   "x": 3320,
+   "y": 149,
+   "w": 220,
+   "h": 74
+  }
+ ],
+ "edges": [
+  [
+   "hoghm-start",
+   "look-loops"
+  ],
+  [
+   "hoghm-start",
+   "look-export"
+  ],
+  [
+   "hoghm-start",
+   "look-guide"
+  ],
+  [
+   "look-loops",
+   "hoghm-join-judge"
+  ],
+  [
+   "look-export",
+   "hoghm-join-judge"
+  ],
+  [
+   "look-guide",
+   "hoghm-join-judge"
+  ],
+  [
+   "hoghm-join-judge",
+   "judge"
+  ],
+  [
+   "judge",
+   "praise"
+  ],
+  [
+   "judge",
+   "choose"
+  ],
+  [
+   "judge",
+   "hoghm-join-report"
+  ],
+  [
+   "praise",
+   "hoghm-join-report"
+  ],
+  [
+   "choose",
+   "fix"
+  ],
+  [
+   "fix",
+   "tests"
+  ],
+  [
+   "tests",
+   "hoghm-loop-tests"
+  ],
+  [
+   "hoghm-loop-tests",
+   "check"
+  ],
+  [
+   "check",
+   "hoghm-loop-check"
+  ],
+  [
+   "hoghm-loop-check",
+   "hoghm-join-report"
+  ],
+  [
+   "hoghm-join-report",
+   "report"
+  ],
+  [
+   "report",
+   "hoghm-end"
+  ]
+ ],
+ "lines": [
+  {
+   "from": "hoghm-start",
+   "to": "look-loops",
+   "back": false,
+   "points": [
+    [
+     228,
+     186.0
+    ],
+    [
+     282,
+     90.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-start",
+   "to": "look-export",
+   "back": false,
+   "points": [
+    [
+     228,
+     186.0
+    ],
+    [
+     282,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-start",
+   "to": "look-guide",
+   "back": false,
+   "points": [
+    [
+     228,
+     186.0
+    ],
+    [
+     282,
+     282.0
+    ]
+   ]
+  },
+  {
+   "from": "look-loops",
+   "to": "hoghm-join-judge",
+   "back": false,
+   "points": [
+    [
+     504,
+     90.0
+    ],
+    [
+     558,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "look-export",
+   "to": "hoghm-join-judge",
+   "back": false,
+   "points": [
+    [
+     504,
+     186.0
+    ],
+    [
+     558,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "look-guide",
+   "to": "hoghm-join-judge",
+   "back": false,
+   "points": [
+    [
+     504,
+     282.0
+    ],
+    [
+     558,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-join-judge",
+   "to": "judge",
+   "back": false,
+   "points": [
+    [
+     780,
+     186.0
+    ],
+    [
+     834,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "judge",
+   "to": "praise",
+   "back": false,
+   "points": [
+    [
+     1056,
+     186.0
+    ],
+    [
+     1110,
+     138.0
+    ]
+   ]
+  },
+  {
+   "from": "judge",
+   "to": "choose",
+   "back": false,
+   "points": [
+    [
+     1056,
+     186.0
+    ],
+    [
+     1110,
+     234.0
+    ]
+   ]
+  },
+  {
+   "from": "judge",
+   "to": "hoghm-join-report",
+   "back": false,
+   "points": [
+    [
+     1056,
+     186.0
+    ],
+    [
+     1084.0,
+     186.0
+    ],
+    [
+     1084.0,
+     12
+    ],
+    [
+     2738.0,
+     12
+    ],
+    [
+     2738.0,
+     186.0
+    ],
+    [
+     2766,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "praise",
+   "to": "hoghm-join-report",
+   "back": false,
+   "points": [
+    [
+     1332,
+     138.0
+    ],
+    [
+     1360.0,
+     138.0
+    ],
+    [
+     1360.0,
+     24
+    ],
+    [
+     2738.0,
+     24
+    ],
+    [
+     2738.0,
+     186.0
+    ],
+    [
+     2766,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "choose",
+   "to": "fix",
+   "back": false,
+   "points": [
+    [
+     1332,
+     234.0
+    ],
+    [
+     1386,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "fix",
+   "to": "tests",
+   "back": false,
+   "points": [
+    [
+     1608,
+     186.0
+    ],
+    [
+     1662,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "tests",
+   "to": "hoghm-loop-tests",
+   "back": false,
+   "points": [
+    [
+     1884,
+     186.0
+    ],
+    [
+     1938,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-loop-tests",
+   "to": "check",
+   "back": false,
+   "points": [
+    [
+     2160,
+     186.0
+    ],
+    [
+     2214,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "check",
+   "to": "hoghm-loop-check",
+   "back": false,
+   "points": [
+    [
+     2436,
+     186.0
+    ],
+    [
+     2490,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-loop-check",
+   "to": "hoghm-join-report",
+   "back": false,
+   "points": [
+    [
+     2712,
+     186.0
+    ],
+    [
+     2766,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-join-report",
+   "to": "report",
+   "back": false,
+   "points": [
+    [
+     2988,
+     186.0
+    ],
+    [
+     3042,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "report",
+   "to": "hoghm-end",
+   "back": false,
+   "points": [
+    [
+     3264,
+     186.0
+    ],
+    [
+     3318,
+     186.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-loop-tests",
+   "to": "fix",
+   "back": true,
+   "points": [
+    [
+     2050.0,
+     223.0
+    ],
+    [
+     2050.0,
+     352
+    ],
+    [
+     1498.0,
+     352
+    ],
+    [
+     1498.0,
+     225.0
+    ]
+   ]
+  },
+  {
+   "from": "hoghm-loop-check",
+   "to": "fix",
+   "back": true,
+   "points": [
+    [
+     2602.0,
+     223.0
+    ],
+    [
+     2602.0,
+     376
+    ],
+    [
+     1498.0,
+     376
+    ],
+    [
+     1498.0,
+     225.0
+    ]
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "step": "praise",
+   "x": 1114,
+   "y": 96.0,
+   "text": "only if judge is clean",
+   "end": false
+  },
+  {
+   "step": "choose",
+   "x": 1114,
+   "y": 192.0,
+   "text": "only if judge is mistakes",
+   "end": false
+  },
+  {
+   "step": "hoghm-loop-tests",
+   "x": 2044.0,
+   "y": 347,
+   "text": "back until tests is PASS, at most 3 times",
+   "end": true
+  },
+  {
+   "step": "hoghm-loop-check",
+   "x": 2596.0,
+   "y": 371,
+   "text": "back until check is PASS, at most 3 times",
+   "end": true
+  }
+ ],
+ "conditions": [],
+ "loops": [
+  {
+   "from": "hoghm-loop-tests",
+   "to": [
+    "fix"
+   ],
+   "until": "tests is PASS",
+   "atMost": 3
+  },
+  {
+   "from": "hoghm-loop-check",
+   "to": [
+    "fix"
+   ],
+   "until": "check is PASS",
+   "atMost": 3
+  }
+ ],
+ "forMain": [
+  {
+   "gate": "hoghm-loop-tests",
+   "title": "Repeat until tests is PASS: 'Tests pass' says FAIL after 3 more rounds. Accept it as it is, allow more rounds, or stop?",
+   "round": 4,
+   "starts": [
+    "Another agent checks"
+   ],
+   "questions": [],
+   "actions": [
+    "RESUME",
+    "REWORK",
+    "STOP"
+   ],
+   "files": []
+  }
+ ],
+ "needsAir": false,
+ "air": null,
+ "stopReason": null,
+ "run": "run",
+ "runDir": "/demo/run",
+ "project": "/demo/project",
+ "created": "2026-12-18T11:14:33.190+00:00",
+ "updated": "2026-12-18T11:14:40.476+00:00",
+ "stateSeq": 48,
+ "testAgents": true,
+ "messages": []
+}

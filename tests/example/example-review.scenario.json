@@ -1,0 +1,312 @@
+{
+ "version": "0.1",
+ "scenarioId": "review-and-fix",
+ "title": "Two agents review a commit, one merges, Main decides, one fixes",
+ "source": {
+  "kind": "direct-graph",
+  "identity": "design-example-2026-12-15"
+ },
+ "parameters": {
+  "commit": "HEAD"
+ },
+ "roles": [
+  {
+   "roleId": "main",
+   "kind": "human-session"
+  },
+  {
+   "roleId": "codex-review",
+   "kind": "agent-cli",
+   "adapter": "codex",
+   "policyRef": "agents.codex-review"
+  },
+  {
+   "roleId": "gemini-review",
+   "kind": "agent-cli",
+   "adapter": "agy",
+   "policyRef": "agents.gemini-review"
+  },
+  {
+   "roleId": "merger",
+   "kind": "agent-cli",
+   "adapter": "codex",
+   "policyRef": "agents.merger"
+  },
+  {
+   "roleId": "fixer",
+   "kind": "agent-cli",
+   "adapter": "codex",
+   "policyRef": "agents.fixer"
+  }
+ ],
+ "policies": {
+  "maxParallel": 2,
+  "agents": {
+   "codex-review": {
+    "model": "gpt-6.1-terra",
+    "effort": "medium"
+   },
+   "gemini-review": {
+    "model": "gemini-4-neon",
+    "effort": "high"
+   },
+   "merger": {
+    "model": "gpt-6.1-sol",
+    "effort": "medium"
+   },
+   "fixer": {
+    "model": "gpt-6.1-terra",
+    "effort": "high"
+   }
+  }
+ },
+ "tools": [
+  {
+   "toolId": "run-tests",
+   "version": "1",
+   "effect": "workspace-write",
+   "command": [
+    "{python}",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+   ]
+  }
+ ],
+ "artifacts": [
+  {
+   "artifactId": "review-a",
+   "path": "steps/review-a.md",
+   "mediaType": "text/markdown"
+  },
+  {
+   "artifactId": "review-b",
+   "path": "steps/review-b.md",
+   "mediaType": "text/markdown"
+  },
+  {
+   "artifactId": "findings",
+   "path": "steps/findings.md",
+   "mediaType": "text/markdown"
+  },
+  {
+   "artifactId": "fix-summary",
+   "path": "steps/fix-summary.md",
+   "mediaType": "text/markdown"
+  }
+ ],
+ "pointers": [],
+ "ledgers": [],
+ "nodes": [
+  {
+   "nodeId": "split-review",
+   "kind": "fan-out",
+   "phase": "review",
+   "title": "Start both reviews"
+  },
+  {
+   "nodeId": "review-a",
+   "kind": "agent",
+   "phase": "review",
+   "title": "Codex reviews the commit",
+   "roleRef": "codex-review",
+   "promptTemplate": "prompts/review.md",
+   "outputs": [
+    "review-a"
+   ],
+   "budget": {
+    "timeoutSeconds": 1800,
+    "retries": 1
+   },
+   "inputs": [
+    {
+     "name": "commit",
+     "sourceType": "parameter",
+     "sourceRef": "commit"
+    }
+   ]
+  },
+  {
+   "nodeId": "review-b",
+   "kind": "agent",
+   "phase": "review",
+   "title": "Gemini reviews the commit",
+   "roleRef": "gemini-review",
+   "promptTemplate": "prompts/review.md",
+   "outputs": [
+    "review-b"
+   ],
+   "budget": {
+    "timeoutSeconds": 1800,
+    "retries": 1
+   },
+   "inputs": [
+    {
+     "name": "commit",
+     "sourceType": "parameter",
+     "sourceRef": "commit"
+    }
+   ]
+  },
+  {
+   "nodeId": "join-review",
+   "kind": "fan-in",
+   "phase": "review",
+   "title": "Both reviews are there"
+  },
+  {
+   "nodeId": "merge",
+   "kind": "agent",
+   "phase": "merge",
+   "title": "Merge the findings and check them in the code",
+   "roleRef": "merger",
+   "promptTemplate": "prompts/merge.md",
+   "outputs": [
+    "findings"
+   ],
+   "inputs": [
+    {
+     "name": "first",
+     "sourceType": "artifact",
+     "sourceRef": "review-a"
+    },
+    {
+     "name": "second",
+     "sourceType": "artifact",
+     "sourceRef": "review-b"
+    }
+   ]
+  },
+  {
+   "nodeId": "choose-fixes",
+   "kind": "gate",
+   "phase": "merge",
+   "title": "Main chooses what to fix",
+   "gateRef": "choose-fixes"
+  },
+  {
+   "nodeId": "fix",
+   "kind": "agent",
+   "phase": "fix",
+   "title": "Fix what Main chose",
+   "roleRef": "fixer",
+   "promptTemplate": "prompts/fix.md",
+   "outputs": [
+    "fix-summary"
+   ],
+   "acceptedInjectionTypes": [
+    "structured-input"
+   ],
+   "inputs": [
+    {
+     "name": "findings",
+     "sourceType": "artifact",
+     "sourceRef": "findings"
+    }
+   ]
+  },
+  {
+   "nodeId": "tests",
+   "kind": "deterministic-check",
+   "phase": "fix",
+   "title": "Tests pass",
+   "toolRef": "run-tests"
+  },
+  {
+   "nodeId": "done",
+   "kind": "terminal",
+   "phase": "fix",
+   "title": "Done"
+  }
+ ],
+ "edges": [
+  {
+   "edgeId": "e1",
+   "from": "split-review",
+   "to": "review-a",
+   "type": "control"
+  },
+  {
+   "edgeId": "e2",
+   "from": "split-review",
+   "to": "review-b",
+   "type": "control"
+  },
+  {
+   "edgeId": "e3",
+   "from": "review-a",
+   "to": "join-review",
+   "type": "join"
+  },
+  {
+   "edgeId": "e4",
+   "from": "review-b",
+   "to": "join-review",
+   "type": "join"
+  },
+  {
+   "edgeId": "e5",
+   "from": "join-review",
+   "to": "merge",
+   "type": "control-and-data"
+  },
+  {
+   "edgeId": "e6",
+   "from": "merge",
+   "to": "choose-fixes",
+   "type": "control"
+  },
+  {
+   "edgeId": "e7",
+   "from": "choose-fixes",
+   "to": "fix",
+   "type": "control-and-data"
+  },
+  {
+   "edgeId": "e8",
+   "from": "fix",
+   "to": "tests",
+   "type": "control"
+  },
+  {
+   "edgeId": "e9",
+   "from": "tests",
+   "to": "done",
+   "type": "control"
+  }
+ ],
+ "gates": [
+  {
+   "gateId": "choose-fixes",
+   "allowedControlActions": [
+    "RESUME",
+    "REWORK",
+    "STOP"
+   ],
+   "injectionTargets": [
+    "fix"
+   ],
+   "questions": [
+    {
+     "questionId": "which-fixes",
+     "prompt": "Which findings should be fixed?",
+     "answerMode": "free-form",
+     "required": true,
+     "bindings": [
+      {
+       "bindingId": "b1",
+       "targetId": "fix",
+       "useAs": "structured-input"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "entryNodeId": "split-review",
+ "terminalNodeIds": [
+  "done"
+ ]
+}

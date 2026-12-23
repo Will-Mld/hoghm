@@ -1,0 +1,465 @@
+{
+ "name": "island",
+ "title": "Four days on an island",
+ "parallel": 6,
+ "messages": 30,
+ "agents": {
+  "opus": {
+   "agent": "claude",
+   "model": "opus",
+   "effort": "low"
+  },
+  "terra": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low",
+   "where": "direct"
+  }
+ },
+ "steps": [
+  {
+   "step": "day",
+   "title": "The day begins",
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "day",
+    "{project}"
+   ]
+  },
+  {
+   "step": "scout-1",
+   "title": "Scout 1",
+   "agent": "opus",
+   "after": [
+    "day"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are scout 1. Your puzzle is in the file puzzles/scout-1.txt of the project. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, the controller gives you a report of the check: it may name rules of the island that change your result. Solve the puzzle again and apply every rule of the report."
+  },
+  {
+   "step": "scout-2",
+   "title": "Scout 2",
+   "agent": "opus",
+   "after": [
+    "day"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are scout 2. Your puzzle is in the file puzzles/scout-2.txt of the project. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, the controller gives you a report of the check: it may name rules of the island that change your result. Solve the puzzle again and apply every rule of the report."
+  },
+  {
+   "step": "scout-3",
+   "title": "Scout 3",
+   "agent": "terra",
+   "after": [
+    "day"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are scout 3. Your puzzle is in the file puzzles/scout-3.txt of the project. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, the controller gives you a report of the check: it may name rules of the island that change your result. Solve the puzzle again and apply every rule of the report."
+  },
+  {
+   "step": "scout-4",
+   "title": "Scout 4",
+   "agent": "terra",
+   "after": [
+    "day"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are scout 4. Your puzzle is in the file puzzles/scout-4.txt of the project. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, the controller gives you a report of the check: it may name rules of the island that change your result. Solve the puzzle again and apply every rule of the report."
+  },
+  {
+   "step": "scout-5",
+   "title": "Scout 5",
+   "agent": "terra",
+   "after": [
+    "day"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are scout 5. Your puzzle is in the file puzzles/scout-5.txt of the project. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, the controller gives you a report of the check: it may name rules of the island that change your result. Solve the puzzle again and apply every rule of the report."
+  },
+  {
+   "step": "scout-6",
+   "title": "Scout 6",
+   "agent": "terra",
+   "after": [
+    "day"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are scout 6. Your puzzle is in the file puzzles/scout-6.txt of the project. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, the controller gives you a report of the check: it may name rules of the island that change your result. Solve the puzzle again and apply every rule of the report."
+  },
+  {
+   "step": "check-1",
+   "title": "Check of scout 1",
+   "after": [
+    "scout-1"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "scout-1",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "scout-1"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "check-2",
+   "title": "Check of scout 2",
+   "after": [
+    "scout-2"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "scout-2",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "scout-2"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "check-3",
+   "title": "Check of scout 3",
+   "after": [
+    "scout-3"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "scout-3",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "scout-3"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "check-4",
+   "title": "Check of scout 4",
+   "after": [
+    "scout-4"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "scout-4",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "scout-4"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "check-5",
+   "title": "Check of scout 5",
+   "after": [
+    "scout-5"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "scout-5",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "scout-5"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "check-6",
+   "title": "Check of scout 6",
+   "after": [
+    "scout-6"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "scout-6",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "scout-6"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "compass",
+   "title": "Compass: north or south",
+   "after": [
+    "check-1",
+    "check-2",
+    "check-3",
+    "check-4",
+    "check-5",
+    "check-6"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "compass",
+    "{project}"
+   ],
+   "says": [
+    "north",
+    "south"
+   ]
+  },
+  {
+   "step": "weather",
+   "title": "Weather: calm or storm",
+   "after": [
+    "day"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "weather",
+    "{project}"
+   ],
+   "says": [
+    "calm",
+    "storm"
+   ]
+  },
+  {
+   "step": "bridge",
+   "title": "Bridge",
+   "agent": "terra",
+   "after": [
+    "compass"
+   ],
+   "when": "compass is north",
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the keeper of the bridge of the island. Your puzzle is in the file puzzles/bridge.txt of the project. It asks for the gold coins that you find. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, read the report that the controller names and apply every rule in it."
+  },
+  {
+   "step": "tower",
+   "title": "Tower",
+   "agent": "terra",
+   "after": [
+    "compass"
+   ],
+   "when": "compass is north",
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the keeper of the tower of the island. Your puzzle is in the file puzzles/tower.txt of the project. It asks for the gold coins that you find. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, read the report that the controller names and apply every rule in it."
+  },
+  {
+   "step": "mine",
+   "title": "Mine",
+   "agent": "terra",
+   "after": [
+    "compass"
+   ],
+   "when": "compass is north",
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the keeper of the mine of the island. Your puzzle is in the file puzzles/mine.txt of the project. It asks for the gold coins that you find. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, read the report that the controller names and apply every rule in it."
+  },
+  {
+   "step": "boat",
+   "title": "Boat",
+   "agent": "opus",
+   "after": [
+    "compass"
+   ],
+   "when": "compass is south",
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the ferryman of the island. Your puzzle is in the file puzzles/boat.txt of the project. It asks for the gold coins that you find. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, read the report that the controller names and apply every rule in it."
+  },
+  {
+   "step": "boat-check",
+   "title": "Check of the boat",
+   "after": [
+    "boat"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "check",
+    "{project}",
+    "boat",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "boat"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "dive",
+   "title": "Dive",
+   "agent": "opus",
+   "after": [
+    "boat-check"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the diver of the island. Your puzzle is in the file puzzles/dive.txt of the project. It asks for the gold coins that you find. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, read the report that the controller names and apply every rule in it."
+  },
+  {
+   "step": "shelter",
+   "title": "Shelter",
+   "agent": "terra",
+   "after": [
+    "weather"
+   ],
+   "when": "weather is storm",
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the keeper of the shelter of the island. Your puzzle is in the file puzzles/shelter.txt of the project. It asks for the gold coins that you find. Solve it and write your answer. Your result file must hold this on its first line: ANSWER: <the number>. After it you may write one line of how you got it. If this step is done again, read the report that the controller names and apply every rule in it."
+  },
+  {
+   "step": "camp",
+   "title": "Camp counts the gold",
+   "after": [
+    "bridge",
+    "tower",
+    "mine",
+    "dive",
+    "shelter",
+    "compass",
+    "weather"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "camp",
+    "{project}",
+    "{out}"
+   ]
+  },
+  {
+   "step": "council-a",
+   "title": "Council a",
+   "agent": "opus",
+   "after": [
+    "camp"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are council-a of the island's council of three: council-a, council-b and council-c. Each of you has one third of today's secret code, in the file puzzles/council-a.txt of the project. Open only your own file, never the files of the two others. You get the other two thirds from the others by messages, and they get yours from you: send your third with flow_send, type INFO, to each of the other two steps, in this form: COUNCIL PART council-a: <your third>. Then end your turn. The other thirds arrive as messages, by themselves. When you have both, write the whole code, the thirds in the order a, b, c, with nothing between them. Your result file must hold on its first line: CODE: <the whole code>. If this step is done again, send your third again: the old messages do not count."
+  },
+  {
+   "step": "council-b",
+   "title": "Council b",
+   "agent": "terra",
+   "after": [
+    "camp"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are council-b of the island's council of three: council-a, council-b and council-c. Each of you has one third of today's secret code, in the file puzzles/council-b.txt of the project. Open only your own file, never the files of the two others. You get the other two thirds from the others by messages, and they get yours from you: send your third with flow_send, type INFO, to each of the other two steps, in this form: COUNCIL PART council-b: <your third>. Then end your turn. The other thirds arrive as messages, by themselves. When you have both, write the whole code, the thirds in the order a, b, c, with nothing between them. Your result file must hold on its first line: CODE: <the whole code>. If this step is done again, send your third again: the old messages do not count."
+  },
+  {
+   "step": "council-c",
+   "title": "Council c",
+   "agent": "terra",
+   "after": [
+    "camp"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are council-c of the island's council of three: council-a, council-b and council-c. Each of you has one third of today's secret code, in the file puzzles/council-c.txt of the project. Open only your own file, never the files of the two others. You get the other two thirds from the others by messages, and they get yours from you: send your third with flow_send, type INFO, to each of the other two steps, in this form: COUNCIL PART council-c: <your third>. Then end your turn. The other thirds arrive as messages, by themselves. When you have both, write the whole code, the thirds in the order a, b, c, with nothing between them. Your result file must hold on its first line: CODE: <the whole code>. If this step is done again, send your third again: the old messages do not count."
+  },
+  {
+   "step": "council-check",
+   "title": "Council check",
+   "after": [
+    "council-a",
+    "council-b",
+    "council-c"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "council-check",
+    "{project}",
+    "{out}"
+   ],
+   "back": {
+    "to": [
+     "council-a",
+     "council-b",
+     "council-c"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "treasure",
+   "title": "Is there enough gold?",
+   "after": [
+    "council-check"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "treasure",
+    "{project}"
+   ],
+   "says": [
+    "enough",
+    "more"
+   ],
+   "back": {
+    "to": [
+     "day"
+    ],
+    "atMost": 2
+   }
+  },
+  {
+   "step": "chronicle",
+   "title": "The chronicle",
+   "agent": "opus",
+   "after": [
+    "treasure"
+   ],
+   "task": "You are one of the people of an island, and one step of a game with puzzles. Solve puzzles by careful thought of your own: no programs, no calculator, no search. You may of course read the files that this task names and write your result file. Read no other file of the project. You are the chronicler of the island. In the folder world of the project there is one folder day-N for each day, with a file camp.json in it. Write one line for each day, in order, exactly in this form: Day N: <direction>, <weather>, gold <gold>   (for example: Day 1: north, calm, gold 120). Take direction, weather and gold from the file camp.json of that day. Write nothing else except a title line."
+  },
+  {
+   "step": "final",
+   "title": "Final check",
+   "after": [
+    "chronicle"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/island/steps.py",
+    "final",
+    "{project}",
+    "{out}"
+   ],
+   "says": [
+    "PASS",
+    "FAIL"
+   ]
+  }
+ ]
+}

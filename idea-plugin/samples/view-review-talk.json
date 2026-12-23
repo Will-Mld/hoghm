@@ -1,0 +1,157 @@
+{
+ "viewVersion": 1,
+ "run": "island-20261221-100000",
+ "title": "A game: the island",
+ "status": "WAITING_FOR_MAIN",
+ "statusWord": "waits for your OK",
+ "testAgents": false,
+ "end": null,
+ "steps": [
+  {
+   "step": "build",
+   "title": "Build the game",
+   "kind": "agent",
+   "by": "writer · Codex gpt-6.2-sol low",
+   "state": "PLANNED",
+   "word": "planned",
+   "x": 10,
+   "y": 30,
+   "w": 150,
+   "h": 56,
+   "task": "Build a small browser game in `project/`: an island, the player walks with the arrow keys and finds **three things**. Keep it in one HTML file.",
+   "after": [],
+   "onlyIf": null,
+   "back": null
+  },
+  {
+   "step": "test",
+   "title": "Test it in the browser",
+   "kind": "agent",
+   "by": "reviewer · Codex gpt-6.1-terra low",
+   "state": "PLANNED",
+   "word": "planned",
+   "x": 200,
+   "y": 30,
+   "w": 150,
+   "h": 56,
+   "task": "Open the game and play it to the end. Say PASS or FAIL with the reasons.",
+   "after": [
+    "build"
+   ],
+   "onlyIf": null,
+   "back": "When the test says FAIL, “Build the game” works again, at most 3 times."
+  },
+  {
+   "step": "look",
+   "title": "You look at the game",
+   "kind": "gate",
+   "by": "you",
+   "state": "PLANNED",
+   "word": "planned",
+   "x": 390,
+   "y": 30,
+   "w": 150,
+   "h": 56,
+   "task": "Is the game good enough?",
+   "after": [
+    "test"
+   ],
+   "onlyIf": null,
+   "back": null
+  }
+ ],
+ "edges": [
+  [
+   "build",
+   "test"
+  ],
+  [
+   "test",
+   "look"
+  ]
+ ],
+ "width": 560,
+ "height": 110,
+ "forMain": [
+  {
+   "plan": true,
+   "title": "A game: the island",
+   "text": "A small game in the browser: walk around an island and find three things.",
+   "steps": [
+    {
+     "step": "build",
+     "title": "Build the game",
+     "kind": "agent",
+     "by": "writer · Codex gpt-6.2-sol low",
+     "task": "Build a small browser game in `project/`: an island, the player walks with the arrow keys and finds **three things**. Keep it in one HTML file.",
+     "after": [],
+     "onlyIf": null,
+     "back": null
+    },
+    {
+     "step": "test",
+     "title": "Test it in the browser",
+     "kind": "agent",
+     "by": "reviewer · Codex gpt-6.1-terra low",
+     "task": "Open the game and play it to the end. Say PASS or FAIL with the reasons.",
+     "after": [
+      "build"
+     ],
+     "onlyIf": null,
+     "back": "When the test says FAIL, “Build the game” works again, at most 3 times."
+    },
+    {
+     "step": "look",
+     "title": "You look at the game",
+     "kind": "gate",
+     "by": "you",
+     "task": "Is the game good enough?",
+     "after": [
+      "test"
+     ],
+     "onlyIf": null,
+     "back": null
+    }
+   ],
+   "decides": [
+    "You look at the game"
+   ],
+   "costs": "Codex works with your account: about 3 model calls of gpt-6.2-sol low and gpt-6.1-terra low.",
+   "changed": [],
+   "asker": {
+    "title": "Main",
+    "place": null
+   },
+   "effects": [
+    {
+     "answer": "Start",
+     "text": "The agents begin with “Build the game”."
+    },
+    {
+     "answer": "Change it with Main",
+     "text": "Main's chat opens; this plan waits until the new one is there."
+    },
+    {
+     "answer": "Discard",
+     "text": "Nothing starts; the run is ended."
+    }
+   ]
+  }
+ ],
+ "messages": [],
+ "workspace": {
+  "folder": "C:/srv/project/.hoghm/work/island",
+  "title": "A game: the island",
+  "task": "A small game in the browser: walk around an island and find three things.",
+  "talk": [
+   {
+    "who": "you",
+    "text": "I want a small game for my nephew: an island, and three things to find."
+   },
+   {
+    "who": "main",
+    "text": "Then one agent builds it and one tests it in the browser. You look at it before it is called done."
+   }
+  ]
+ }
+}

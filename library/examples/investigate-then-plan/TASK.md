@@ -1,0 +1,1 @@
+On some days the till and our daily report don't show the same money, and the bookkeeper uses the report for the books. Find out why before anybody changes something. Then I want to decide how to repair it.

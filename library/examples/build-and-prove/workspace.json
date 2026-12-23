@@ -1,0 +1,7 @@
+{
+ "workspace": 1,
+ "name": "build-and-prove",
+ "title": "Design, OK, build, prove",
+ "about": "A design that you OK first; then code and tests by two agents at the same time; a program and a fresh agent check it.",
+ "needs": "Claude Code (writer and judge), Codex (tester) and Python; about 15 minutes and some of your limits. Played: nothing."
+}

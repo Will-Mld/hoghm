@@ -1,0 +1,293 @@
+{
+ "name": "ignite-race",
+ "title": "Ticket sale on Apache Ignite: test, repair, deploy to UAT",
+ "parallel": 1,
+ "agents": {
+  "author": {
+   "agent": "claude",
+   "model": "opus",
+   "effort": "low"
+  }
+ },
+ "steps": [
+  {
+   "step": "build",
+   "title": "Build the module",
+   "minutes": 5,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "build"
+   ]
+  },
+  {
+   "step": "unit",
+   "title": "Unit tests",
+   "after": [
+    "build"
+   ],
+   "when": "build is green",
+   "minutes": 5,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "unit"
+   ]
+  },
+  {
+   "step": "start",
+   "title": "Start 3 Ignite servers here",
+   "after": [
+    "unit"
+   ],
+   "when": "unit is green",
+   "minutes": 4,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "start"
+   ]
+  },
+  {
+   "step": "race",
+   "title": "Race: 4 shops, 32 buyers",
+   "after": [
+    "start"
+   ],
+   "when": "start is green",
+   "minutes": 15,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "race"
+   ]
+  },
+  {
+   "step": "crash",
+   "title": "Race, one server is killed",
+   "after": [
+    "race",
+    "start"
+   ],
+   "when": "start is green",
+   "minutes": 15,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "crash"
+   ]
+  },
+  {
+   "step": "tested",
+   "title": "All green for this build?",
+   "after": [
+    "build",
+    "crash"
+   ],
+   "minutes": 3,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "tested"
+   ]
+  },
+  {
+   "step": "repair",
+   "title": "Repair what is red",
+   "after": [
+    "tested"
+   ],
+   "when": "tested is red",
+   "reads": [
+    "build",
+    "tested"
+   ],
+   "agent": "author",
+   "minutes": 20,
+   "task": "The ticket sale in modules/ticket-sale is tested by a chain of commands, and something is red. The output of the steps 'build' and 'tested' says what. Read modules/ticket-sale/CONTRACT.md first: it has the rules that must hold; then src/main. Find the cause, not only the place where it shows, and look whether the same kind of mistake is somewhere else too. Repair it in modules/ticket-sale/src/main. You may add new test classes in src/test/java/org/apache/ignite/ticketsale, but change no test that is there, nothing in src/test/.../race, no pom.xml and nothing in ship: the next build refuses that. Ignite's own sources are in modules/core/src/main/java if you want to know exactly what a method promises; change nothing there. You can't run anything: after you, everything starts again from the build. Your result file, at most 25 lines: what was wrong, why, what you changed, what you are not sure about.",
+   "back": {
+    "to": [
+     "build"
+    ],
+    "until": "tested is green",
+    "atMost": 5
+   }
+  },
+  {
+   "step": "commit",
+   "title": "Commit what was tested",
+   "after": [
+    "tested",
+    "repair"
+   ],
+   "when": "tested is green",
+   "minutes": 2,
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "commit"
+   ]
+  },
+  {
+   "step": "ok",
+   "title": "Your OK for UAT",
+   "after": [
+    "commit"
+   ],
+   "ask": "All tests are green and the commit is made. Push it and deploy it to UAT now? UAT's data is copied before, so the version before can come back.",
+   "why": "UAT is shared with others. What goes there now is tested, but it is your decision."
+  },
+  {
+   "step": "push",
+   "title": "Push",
+   "after": [
+    "ok"
+   ],
+   "minutes": 2,
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "push"
+   ]
+  },
+  {
+   "step": "deploy",
+   "title": "Deploy to the 3 UAT servers",
+   "after": [
+    "push"
+   ],
+   "minutes": 5,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "deploy"
+   ]
+  },
+  {
+   "step": "uat",
+   "title": "Race on UAT, with its old data",
+   "after": [
+    "deploy"
+   ],
+   "when": "deploy is green",
+   "minutes": 15,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "uat"
+   ]
+  },
+  {
+   "step": "uatok",
+   "title": "Is UAT good?",
+   "after": [
+    "deploy",
+    "uat"
+   ],
+   "minutes": 2,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "uatok"
+   ]
+  },
+  {
+   "step": "undo",
+   "title": "UAT back to the version before",
+   "after": [
+    "uatok"
+   ],
+   "when": "uatok is red",
+   "minutes": 5,
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "back"
+   ]
+  },
+  {
+   "step": "repair2",
+   "title": "Repair what UAT has shown",
+   "after": [
+    "undo"
+   ],
+   "reads": [
+    "uatok"
+   ],
+   "agent": "author",
+   "minutes": 20,
+   "task": "All local tests were green, but UAT was red with the same build. UAT has the version before running again, with its data. The output of the step 'uatok' says what went wrong. What is different on UAT: the data is on disk, and it was written by the version before (rule 6 in modules/ticket-sale/CONTRACT.md). Find the cause and repair it in modules/ticket-sale/src/main, with the same limits as in the step 'Repair what is red': change no test that is there, nothing in ship, no pom.xml, nothing in Ignite itself; new test classes are welcome. The first version is in Git: you see what it has written in the file as it was in UAT (docs of the caches: names and settings in the first TicketSale). You can't run anything: after you, everything starts again from the build, with all local tests. Your result file, at most 25 lines: what was wrong, why the local tests did not see it, what you changed.",
+   "back": {
+    "to": [
+     "build"
+    ],
+    "until": "uatok is green",
+    "atMost": 3
+   }
+  },
+  {
+   "step": "report",
+   "title": "What is on UAT now",
+   "after": [
+    "uatok",
+    "repair2"
+   ],
+   "when": "uatok is green",
+   "minutes": 2,
+   "run": [
+    "{python}",
+    "-B",
+    "ship/ship.py",
+    "report"
+   ]
+  }
+ ]
+}

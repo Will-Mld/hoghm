@@ -1,0 +1,36 @@
+{
+ "project": "FOLDER of the repository",
+ "inner": [
+  "python",
+  "-B",
+  "tools/release/inner.py"
+ ],
+ "innerMinutes": 600,
+ "offer": ".release/offer.json",
+ "healthy": [
+  {
+   "name": "The panel works with it",
+   "command": [
+    "python",
+    "-B",
+    "tools/release/release.py",
+    "panel"
+   ],
+   "minutes": 12
+  }
+ ],
+ "assess": [
+  "python",
+  "-B",
+  "tools/release/release.py",
+  "assess"
+ ],
+ "protected": [
+  "tests",
+  "idea-plugin-tests",
+  "tools/release",
+  ".gitignore"
+ ],
+ "mayAdd": "tests/test_[A-Za-z0-9_]+[.]py",
+ "rounds": 10
+}

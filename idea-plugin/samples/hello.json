@@ -1,0 +1,22 @@
+{
+ "first": true,
+ "text": "Hello, I am Hoghm. I let several AI agents work together on one job, and I ask you when something must be decided.\nAgent programs that I have found on this PC: Codex. Whether they are signed in shows only when they start.\nWhat do you want to get done? Write it below in your own words, or begin with one of these:",
+ "offers": [
+  {
+   "id": "demo",
+   "label": "Show me the demo"
+  },
+  {
+   "id": "library",
+   "label": "Show the examples"
+  },
+  {
+   "id": "plan",
+   "label": "Plan my work"
+  },
+  {
+   "id": "air",
+   "label": "Talk in Air"
+  }
+ ]
+}

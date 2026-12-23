@@ -1,0 +1,189 @@
+{
+ "viewVersion": 1,
+ "title": "Test plan",
+ "status": "WAITING_FOR_MAIN",
+ "statusWord": "waits for Main",
+ "width": 1064,
+ "height": 208,
+ "steps": [
+  {
+   "step": "split",
+   "title": "Title split",
+   "kind": "fan-out",
+   "by": "starts steps together",
+   "phase": "p",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 0,
+   "started": "2026-12-15T19:43:58.873+00:00",
+   "ended": "2026-12-15T19:43:58.873+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "files": [],
+   "x": 8,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "bad",
+   "title": "Title bad",
+   "kind": "agent",
+   "by": "test agent",
+   "phase": "p",
+   "state": "FAILED",
+   "word": "failed",
+   "attempt": 1,
+   "started": "2026-12-15T19:43:58.905+00:00",
+   "ended": "2026-12-15T19:43:59.109+00:00",
+   "error": "the agent process ended (exit code 3) ",
+   "progress": null,
+   "result": null,
+   "files": [
+    {
+     "what": "task",
+     "path": "C:\\work\\game/.hoghm/t-20261215-234358/logs/bad-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "C:\\work\\game/.hoghm/t-20261215-234358/logs/bad-1.log"
+    }
+   ],
+   "x": 284,
+   "y": 19,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "good",
+   "title": "Title good",
+   "kind": "agent",
+   "by": "test agent",
+   "phase": "p",
+   "state": "DONE",
+   "word": "done",
+   "attempt": 1,
+   "started": "2026-12-15T19:43:58.937+00:00",
+   "ended": "2026-12-15T19:43:59.042+00:00",
+   "error": null,
+   "progress": null,
+   "result": null,
+   "files": [
+    {
+     "what": "result",
+     "path": "C:\\work\\game/.hoghm/t-20261215-234358/out/good.txt"
+    },
+    {
+     "what": "task",
+     "path": "C:\\work\\game/.hoghm/t-20261215-234358/logs/good-1.prompt.md"
+    },
+    {
+     "what": "log",
+     "path": "C:\\work\\game/.hoghm/t-20261215-234358/logs/good-1.log"
+    }
+   ],
+   "x": 284,
+   "y": 115,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "join",
+   "title": "Title join",
+   "kind": "fan-in",
+   "by": "waits for all",
+   "phase": "p",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "files": [],
+   "x": 560,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  },
+  {
+   "step": "the-end",
+   "title": "Title the-end",
+   "kind": "terminal",
+   "by": "end",
+   "phase": "p",
+   "state": "WAITING",
+   "word": "waiting",
+   "attempt": 0,
+   "started": null,
+   "ended": null,
+   "error": null,
+   "progress": null,
+   "result": null,
+   "files": [],
+   "x": 836,
+   "y": 67,
+   "w": 220,
+   "h": 74
+  }
+ ],
+ "edges": [
+  [
+   "split",
+   "bad"
+  ],
+  [
+   "split",
+   "good"
+  ],
+  [
+   "bad",
+   "join"
+  ],
+  [
+   "good",
+   "join"
+  ],
+  [
+   "join",
+   "the-end"
+  ]
+ ],
+ "forMain": [
+  {
+   "failed": "bad",
+   "title": "Title bad",
+   "error": "the agent process ended (exit code 3) ",
+   "attempts": 1
+  },
+  {
+   "proposal": "m9",
+   "step": "bad",
+   "text": "Add a step that installs the missing package",
+   "blocking": false
+  }
+ ],
+ "run": "t-20261215-234358",
+ "runDir": "C:\\work\\game/.hoghm/t-20261215-234358",
+ "project": "C:\\work\\game",
+ "created": "2026-12-15T19:43:58.731+00:00",
+ "updated": "2026-12-15T19:43:59.109+00:00",
+ "stateSeq": 10,
+ "testAgents": true,
+ "messages": [
+  {
+   "id": "m9",
+   "at": "2026-12-15T19:43:59.074+00:00",
+   "type": "PROPOSAL",
+   "from": "bad",
+   "to": "main",
+   "replyTo": null,
+   "text": "Add a step that installs the missing package",
+   "blocking": false,
+   "open": true,
+   "delivered": null
+  }
+ ]
+}

@@ -1,0 +1,1 @@
+Customers can't find products when they type the name with a small mistake, such as 'chocolat' or 'cofee'. We need a search for products.txt that forgives such mistakes: python search.py WORD shows the three best products with their prices.

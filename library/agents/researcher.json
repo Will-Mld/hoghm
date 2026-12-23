@@ -1,0 +1,13 @@
+{
+ "about": "Finds out how something is, in code, documents or tools, and writes facts with their sources. Changes nothing.",
+ "agent": {
+  "agent": "codex",
+  "model": "gpt-6.1-terra",
+  "effort": "low",
+  "where": "direct"
+ },
+ "instructions": [
+  "agents/researcher.md",
+  "rules/artifacts.md"
+ ]
+}

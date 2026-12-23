@@ -1,0 +1,1 @@
+roman.py can write a number as a Roman numeral. I also want the way back: XIV becomes 14. Small letters are fine too. Something that is no correct Roman numeral, such as IIII or IC, is refused with a clear message.

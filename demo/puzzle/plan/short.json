@@ -1,0 +1,127 @@
+{
+ "name": "puzzle",
+ "title": "Four agents and a coding puzzle",
+ "parallel": 2,
+ "agents": {
+  "chooser": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  },
+  "solver": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  },
+  "reviewer": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low",
+   "session": "new"
+  },
+  "artist": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  }
+ },
+ "steps": [
+  {
+   "step": "select",
+   "title": "Propose three puzzles",
+   "agent": "chooser",
+   "task": "First ask Main one short question with flow_send, and wait for the answer: shall you propose only puzzles that are played on a board or in a maze, or others too? Say why you ask, and give both answers with what each does.\nThen propose three coding puzzles as they come up in job interviews: well-known ones, of middle difficulty, each of another kind, and each with an answer that can be drawn (a grid, a board, bars, a path), and of the kind that Main wants. Tell each in your own words; don't copy a text from a website.\nYour result is one numbered list with three points and nothing else. Each point: the name of the puzzle and a full stop, then what is given and what is wanted in one or two sentences, then a very small example. Change no file of the project, and don't say how to solve it."
+  },
+  {
+   "step": "choose",
+   "title": "You choose one",
+   "after": [
+    "select"
+   ],
+   "ask": "Which puzzle should be solved?",
+   "why": "Only this one is solved. If you tick more than one, the first one counts.",
+   "pick": "select"
+  },
+  {
+   "step": "solve",
+   "title": "Solve it",
+   "agent": "solver",
+   "after": [
+    "choose"
+   ],
+   "task": "Solve the coding puzzle that Main chose (if there are several, the first one). Write puzzle.py: at the top one short comment with the puzzle and the idea of your solution, then a function solve, and a constant EXAMPLE with an input that is big enough to be interesting as a picture. Write test_puzzle.py with unittest: a small case, EXAMPLE, and the cases at the edge. Only Python's own library. Change no other file.\nWrite into your result file in a few lines: the idea, and how the time grows with the input."
+  },
+  {
+   "step": "tests",
+   "title": "The tests run",
+   "after": [
+    "solve"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "-v",
+    "test_puzzle"
+   ],
+   "back": {
+    "to": [
+     "solve"
+    ],
+    "atMost": 3
+   }
+  },
+  {
+   "step": "review",
+   "title": "Review the code",
+   "agent": "reviewer",
+   "after": [
+    "tests"
+   ],
+   "reads": [
+    "choose",
+    "solve"
+   ],
+   "task": "Review puzzle.py and test_puzzle.py against the puzzle that Main chose (if there are several, the first one). Don't trust the tests: look for an input for which the code gives a wrong answer or stops. Change no file.\nPASS: the code is right, and the tests would notice a mistake. REWORK: something is wrong; give the input, what comes out, and what should come out. A matter of taste is no reason for REWORK.\nThe agent of the step 'draw' makes a picture of the answer at the same time. If it asks you something, look at the code and answer in one or two sentences.",
+   "back": {
+    "to": [
+     "solve"
+    ],
+    "atMost": 2
+   }
+  },
+  {
+   "step": "draw",
+   "title": "Draw the answer",
+   "agent": "artist",
+   "after": [
+    "tests"
+   ],
+   "reads": [
+    "choose",
+    "solve"
+   ],
+   "task": "Make a picture of the answer. Write draw.py in the project with two functions without arguments. text() returns a small picture made of characters, at most 30 lines, with one line below it that says the answer. svg() returns the same as one svg element, with xmlns, width, height and viewBox, at most 640 wide, clear colours, a light background, and the answer as a line of text. Both call solve(EXAMPLE) from puzzle.py: never write the answer into draw.py by hand. Only Python's own library. show.py calls your two functions; don't change it, and change no other file.\nLook at what text() returns. If the answer looks wrong there, ask the agent of the step 'review' about it with a question, say what you see, and wait for the answer.\nWrite into your result file in one or two sentences what the picture shows."
+  },
+  {
+   "step": "picture",
+   "title": "The picture",
+   "after": [
+    "review",
+    "draw"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/show.py"
+   ],
+   "back": {
+    "to": [
+     "draw"
+    ],
+    "atMost": 2
+   }
+  }
+ ]
+}

@@ -1,0 +1,7 @@
+{
+ "errors": [
+  "Edge 'e1' names the unknown step 'nowhere'."
+ ],
+ "warnings": [],
+ "view": null
+}

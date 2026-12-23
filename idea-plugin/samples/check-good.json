@@ -1,0 +1,233 @@
+{
+ "errors": [],
+ "warnings": [],
+ "view": {
+  "viewVersion": 1,
+  "title": "Two agents review a commit, one merges, Main decides, one fixes",
+  "status": "PLANNED",
+  "statusWord": "planned",
+  "width": 2168,
+  "height": 208,
+  "steps": [
+   {
+    "step": "split-review",
+    "title": "Start both reviews",
+    "kind": "fan-out",
+    "by": "starts steps together",
+    "phase": "review",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 8,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "review-a",
+    "title": "Codex reviews the commit",
+    "kind": "agent",
+    "by": "codex gpt-6.1-terra medium",
+    "phase": "review",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 284,
+    "y": 19,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "review-b",
+    "title": "Gemini reviews the commit",
+    "kind": "agent",
+    "by": "agy gemini-4-neon high",
+    "phase": "review",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 284,
+    "y": 115,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "join-review",
+    "title": "Both reviews are there",
+    "kind": "fan-in",
+    "by": "waits for all",
+    "phase": "review",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 560,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "merge",
+    "title": "Merge the findings and check them in the code",
+    "kind": "agent",
+    "by": "codex gpt-6.1-sol medium",
+    "phase": "merge",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 836,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "choose-fixes",
+    "title": "Main chooses what to fix",
+    "kind": "gate",
+    "by": "Main decides",
+    "phase": "merge",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 1112,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "fix",
+    "title": "Fix what Main chose",
+    "kind": "agent",
+    "by": "codex gpt-6.1-terra high",
+    "phase": "fix",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 1388,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "tests",
+    "title": "Tests pass",
+    "kind": "deterministic-check",
+    "by": "run-tests",
+    "phase": "fix",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 1664,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   },
+   {
+    "step": "done",
+    "title": "Done",
+    "kind": "terminal",
+    "by": "end",
+    "phase": "fix",
+    "state": "PLANNED",
+    "word": "planned",
+    "attempt": 0,
+    "started": null,
+    "ended": null,
+    "error": null,
+    "progress": null,
+    "result": null,
+    "files": [],
+    "x": 1940,
+    "y": 67,
+    "w": 220,
+    "h": 74
+   }
+  ],
+  "edges": [
+   [
+    "split-review",
+    "review-a"
+   ],
+   [
+    "split-review",
+    "review-b"
+   ],
+   [
+    "review-a",
+    "join-review"
+   ],
+   [
+    "review-b",
+    "join-review"
+   ],
+   [
+    "join-review",
+    "merge"
+   ],
+   [
+    "merge",
+    "choose-fixes"
+   ],
+   [
+    "choose-fixes",
+    "fix"
+   ],
+   [
+    "fix",
+    "tests"
+   ],
+   [
+    "tests",
+    "done"
+   ]
+  ],
+  "forMain": []
+ }
+}

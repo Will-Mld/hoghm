@@ -1,0 +1,12 @@
+{
+ "home": "C:\\Users\\user\\.hoghm",
+ "version": "0.4.0",
+ "app": "C:\\Users\\user\\.hoghm\\app\\app-0.4.0-12ab34cd",
+ "python": "C:\\Users\\user\\.hoghm\\python\\python-3.14.7\\python.exe",
+ "also": [
+  "D:\\team\\hoghm"
+ ],
+ "missing": [],
+ "helpers": "C:\\Users\\user\\.hoghm\\helpers",
+ "library": "C:\\Users\\user\\.hoghm\\library"
+}

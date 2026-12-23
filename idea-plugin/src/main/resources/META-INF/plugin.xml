@@ -1,0 +1,112 @@
+<idea-plugin>
+  <id>dev.hoghm.idea</id>
+  <name>Hoghm</name>
+  <version>0.1.0</version>
+  <vendor url="https://github.com/Will-Mld/hoghm">William Molodchenko</vendor>
+  <category>AI-Powered</category>
+  <description><![CDATA[
+<p><b>Workflows for your coding agents.</b> Hoghm runs a plan with several agents, such as Codex, Claude Code or Gemini: in the right
+order, in parallel where the plan allows it, and with questions that only you answer.</p>
+<p>An agent alone can lose its way in long work. With Hoghm the plan is a file, an ordinary program keeps the order, and
+everything that happens is saved at once. After a crash or a restart a run goes on where it stopped.</p>
+<ul>
+  <li><b>Begin with an example:</b> Hoghm speaks first and offers three demos and five examples. Play a demo without an account, or open an example as a workspace. With Air and Codex set up, the workspace can open with a chat that knows its task and plan.</li>
+  <li><b>Look before it starts:</b> every new workflow waits until you have seen its steps, what you decide on the way and which accounts it uses.</li>
+  <li><b>See it:</b> the plan as a picture, with the state of every step, the messages between the agents and the open questions.</li>
+  <li><b>Decide:</b> a run stops where the plan asks you. Go on, send the work back with your words, or stop.</li>
+  <li><b>Loops and conditions:</b> work, check, repair, as often as you allow; steps that run only when they are needed.</li>
+  <li><b>Agents talk:</b> they ask each other and you, through Hoghm, and you can read every word.</li>
+  <li><b>Exact commands:</b> build, check or deploy without an agent. The plan can bring in an agent when a check fails.</li>
+  <li><b>Ask Hoghm:</b> a built-in helper answers "Why does it wait?" and carries out your commands, the delicate ones only after your yes.</li>
+  <li><b>Share:</b> give someone a plan, a finished run with its results, or a workspace as one file.</li>
+</ul>
+<p>Describe the work to an agent in JetBrains Air. The agent writes the plan, and Hoghm shows it to you before any workflow steps start.</p>
+<p><b>Requirements.</b> The panel needs a JetBrains IDE at version 2026.2 or newer and a project on a Windows drive. The plugin includes Python. On Linux, run Hoghm in a terminal. To run agent steps, install and sign in to an agent program such as the Codex CLI or Claude Code. Set up JetBrains Air with Codex to open workspace chats there. Agent work counts against your own plans with their providers.</p>
+<p><b>Privacy.</b> Hoghm has no telemetry. Your agents send tasks, messages and files they read to their providers under your account.
+In Air, this includes workflow questions and your replies, with the round number. Opening a workspace chat can send the task, plan, context and paths to the Codex provider before you start the workflow. The panel's welcome message is generated locally. Hoghm contacts tool servers named in your plan to check that they are available.
+Agents and commands can send data to the services they use. Runs, messages and results are stored on your computer. If you allow programs on this PC to use the panel (Settings, off by default), the panel listens on this computer only, and only for a key that it writes into your Hoghm home.
+Agents can change project files. Keep your project in Git.</p>
+  ]]></description>
+  <change-notes><![CDATA[
+<p><b>0.7.5</b></p>
+<ul>
+  <li>Say what you want in the talk with Hoghm, and it makes the plan: it stands under Workflows with its Start button. This needs neither Air nor a file. If you want something different before it starts, say it there too. "Plan your own work" now leads there.</li>
+  <li>One press on Start is always enough, and the panel says at once that the workflow is starting. Before, the OK could be saved without anything starting, when no program was working on the plan.</li>
+  <li>Hoghm finds the Air that comes with IDEA, not only an updated one. If that Air is too old to show the agents as chats, Main says so and offers to work without them.</li>
+  <li>"Plan your work in Air" first looks whether Air has the agent "Codex + messages", and offers to add it.</li>
+  <li>After the installation IDEA says once that Hoghm is ready, with a button that opens it. The Library says "Loading…" until its list is there.</li>
+</ul>
+<p><b>0.7.4</b></p>
+<ul>
+  <li>Checkers and the coding puzzle with real agents: Main opens in Air, and the chats of all agents stand together in one group there. The Library says so, and that Air asks for your OK first.</li>
+  <li>A slow start of Hoghm no longer makes the panel take it for an old version. Before, a demo with real agents could then start past Main, without a group in Air. Now the panel asks again until Hoghm answers.</li>
+  <li>If Air still has "Codex + messages" of an older Hoghm, a demo or an example says so before it starts, and one button renews it.</li>
+</ul>
+<p><b>0.7.3</b></p>
+<ul>
+  <li>The demos are new. Three agents play checkers: two players and an arbiter, and you say who will win. Four agents and a coding puzzle: you choose it, one solves it, one reviews it, one draws the answer. Four days on an island: the biggest one, everything a plan can do. All three can be played without an account. The two demos with a small shop are gone.</li>
+  <li>The example "Design, OK, build, prove" has a new subject: Roman numerals.</li>
+  <li>The console window of the demos takes answers to questions with fixed choices.</li>
+  <li>When the model's service refuses a model or ends with an error, Hoghm says so with the reason. Before, a step without a result file counted as done, and Main's first words could be the error.</li>
+  <li>The plugin says that it needs Windows, so IDEA on Linux and macOS doesn't offer it.</li>
+  <li>The licence texts of Expat, mpdecimal and Zstandard are part of the plugin.</li>
+</ul>
+<p><b>0.7.2</b></p>
+<ul>
+  <li>The licence is part of the plugin: free to use, with the source under PolyForm Strict 1.0.0 and an additional permission for noncommercial changes. The plugin page links to the source, issues, licence, privacy notice and documentation.</li>
+  <li>The option that lets programs on this PC use the panel now uses only public parts of IDEA.</li>
+  <li>The privacy notice names Antigravity's own folder for Hoghm's chats.</li>
+</ul>
+<p><b>0.7.1</b></p>
+<ul>
+  <li>Air lists only Hoghm's one chat and the copies you make of it. Older Hoghm chats, from an earlier installation or an earlier chat, no longer appear in the list. They stay on disk.</li>
+  <li>When Air opens Hoghm's chat, it shows only your own questions, not the instructions Hoghm adds around them. The chat is called "Hoghm" again, not by Hoghm's first instructions.</li>
+  <li>Antigravity chats of "Antigravity + messages" and of Hoghm's steps are kept in their own folder, so Air's own Antigravity agent no longer lists each of them a second time. Your Antigravity sign-in is used as before. Renew the messages program with "Check this PC" once.</li>
+  <li>When you ask Main for a workflow but not to start it yet, Main still offers it, so it appears in the Workflows tab and waits for your OK.</li>
+</ul>
+<p><b>0.7.0</b></p>
+<ul>
+  <li>Programs on this PC can use the Hoghm panel, for tests and for recording videos. It is off by default; turn it on in Settings, Tools, Hoghm. It answers only on this computer and only with a key that it makes at each start.</li>
+  <li>Hoghm's chat in the panel no longer shows the hello that opens the chat in Air as if you had written it, so the panel greets you once.</li>
+  <li>Hoghm's helper names the panel's buttons as the panel shows them, and writes paths so that Air shows them whole.</li>
+  <li>The pages about Hoghm itself (its parts, what comes from where, roles, and how a chat takes part) were corrected after an independent review.</li>
+  <li>When you choose a second example while the first one is still being opened, the panel asks you to wait a moment.</li>
+</ul>
+<p><b>0.6.0</b></p>
+<ul>
+  <li>The Hoghm panel greets you locally and shows the options available on your computer.</li>
+  <li>The Library includes two demos, six examples, ready-to-use agents, and guides. Play either demo without an account. Open an example as a workspace with its own task, plan, and files.</li>
+  <li>In the Island example, the compass uses the scout's last number when you accept their work at the repeat limit, so the day can continue.</li>
+  <li>A workspace can open in Air with a Main chat that already knows the task and plan. Save a workspace and its latest results as one file, then open it in another project.</li>
+  <li>New workflows wait for your approval. Review the steps, decisions, and accounts first. Start, discard, or ask Main to revise the plan. Review what changed before starting the new plan. In terminal scripts, use <code>run --start-now</code> to start right away.</li>
+  <li>Questions show who is asking, which step it concerns, why it was asked, and what each answer does. When a question lists findings, select the ones to send back and add your own words.</li>
+  <li>A finished run flags a failed or skipped final check. If a step fails and you want to stop the run permanently, choose End for good.</li>
+  <li>Copy the chat session path for a step or for Main, or open its chat in Air when available. The shared Hoghm chat appears as Hoghm in Air. Removing it from one project keeps it in your other projects.</li>
+  <li>Hoghm spots more conflicts when agents edit the same file. It catches an edit under a renamed file's old name or a change moved under a different condition or loop.</li>
+  <li>The panel has Hoghm, Workflows, and Library pages. Workflow buttons match the run's state. Use the gear menu for Clean up, which can remove unused files from Hoghm 0.3.</li>
+  <li>A run can keep going when a full disk briefly prevents a message from reaching a helper. Hoghm retries the message when it can.</li>
+</ul>
+<p><b>0.5.1</b></p>
+<ul>
+  <li>When a run asks you to decide, your answer in the JetBrains panel or Air applies only to the round you saw. An answer from an earlier round is refused. If the panel moves to another question while you confirm Stop, the confirmation is canceled.</li>
+  <li>Use the panel and the Hoghm program from the same release. In Air, use the current prompt when replying after an update or rollback.</li>
+  <li>In the terminal or in a script, use <code>answer --round</code> with the number shown by <code>where</code>. Leaving out the number means round 1.</li>
+  <li>Commands with custom outcomes use exit code 0 for the first outcome. For another outcome, update your command to return code 1 and print that outcome on its last nonblank line. Other exit codes fail the step and let you decide what happens next. For steps with exactly PASS and FAIL, any nonzero exit code still means FAIL.</li>
+</ul>
+<p><b>0.5.0</b>: Hoghm comes without ready examples and agents; it uses those in your own Library and in the project's. A new version of
+Hoghm counts only after a short trial, and when the trial fails the version before goes on by itself. A run goes on with the version that began it.
+On Linux a run starts also when the path of the temporary folder is long.</p>
+  ]]></change-notes>
+  <idea-version since-build="262"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.os.windows</depends>
+  <extensions defaultExtensionNs="com.intellij">
+    <applicationService serviceImplementation="dev.hoghm.idea.HoghmSettings"/>
+    <applicationService serviceImplementation="dev.hoghm.idea.OutsideService"/>
+    <projectService serviceImplementation="dev.hoghm.idea.HoghmService"/>
+    <projectConfigurable parentId="tools" id="dev.hoghm.idea.settings" instance="dev.hoghm.idea.HoghmConfigurable" displayName="Hoghm"/>
+    <toolWindow id="Hoghm" anchor="bottom" icon="/icons/hoghm.svg" factoryClass="dev.hoghm.idea.HoghmToolWindowFactory"/>
+    <notificationGroup id="Hoghm" displayType="BALLOON"/>
+    <postStartupActivity implementation="dev.hoghm.idea.HoghmStartup"/>
+  </extensions>
+</idea-plugin>

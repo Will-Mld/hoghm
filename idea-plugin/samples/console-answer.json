@@ -1,0 +1,13 @@
+{
+ "text": "",
+ "problem": null,
+ "commands": [
+  {
+   "number": 1,
+   "line": "stop game-news-20260105-100000",
+   "state": "ASKS",
+   "said": null,
+   "ref": "k-3135759dcd48.1"
+  }
+ ]
+}

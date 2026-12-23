@@ -1,0 +1,10 @@
+{
+ "about": "IDEA's own tools for the open project: find symbols and callers, read files, problems of a file, build, run configurations, debugger.",
+ "setup": "In IDEA: Settings | AI | MCP Server | Enable. Then \"Copy HTTP Stream Config\" and write its address into your own card HOME/.hoghm/library/servers/idea.json: {\"about\": \"...\", \"server\": {\"url\": \"ADDRESS\"}}.",
+ "good to know": [
+  "IDEA must run and have the project open. Give the tools projectPath, the project folder.",
+  "There is no tool list_projects. Use get_repositories, list_directory_tree, read_file, search_symbol, analyze_calls, get_file_problems, build_project.",
+  "Some tools can be hidden (router-only); then execute_tool calls them by name.",
+  "IDEA can also run commands and change files. Switch off what you don't need under Exposed Tools, and leave 'without confirmation' off."
+ ]
+}

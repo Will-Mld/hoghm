@@ -1,0 +1,415 @@
+{
+ "name": "hoghm-release",
+ "title": "A new version of Hoghm: choose, change, document, commit, test, review, offer",
+ "parallel": 4,
+ "messages": 10,
+ "supervisor": "supervisor",
+ "agents": {
+  "reviewer": {
+   "agent": "claude",
+   "model": "claude-opus-5-5",
+   "effort": "medium",
+   "session": "new"
+  },
+  "coder": {
+   "agent": "codex",
+   "model": "gpt-6.2-sol",
+   "effort": "medium",
+   "where": "direct"
+  },
+  "reader": {
+   "agent": "codex",
+   "model": "gpt-6.2-sol",
+   "effort": "medium",
+   "where": "direct"
+  },
+  "writer": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low",
+   "where": "direct"
+  },
+  "editor": {
+   "agent": "codex",
+   "model": "gpt-6.2-sol",
+   "effort": "medium",
+   "where": "direct"
+  }
+ },
+ "steps": [
+  {
+   "step": "begin",
+   "title": "The round begins: branch, version number",
+   "minutes": 2,
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "begin"
+   ]
+  },
+  {
+   "step": "used",
+   "title": "How did it go so far?",
+   "agent": "writer",
+   "after": [
+    "begin"
+   ],
+   "makes": "used.md",
+   "minutes": 20,
+   "task": "Hoghm (this project) improves itself in rounds. Find out from what has happened what hinders its user most. Read docs/OPEN-POINTS.md, then docs/rounds and docs/releases (the newest pages first; there may be none yet). At the same time the agent of the step 'code' reads the program: tell it what you suspect in the program (INFO, with the place where you read it), and answer its questions. Change nothing. Your result file, at most 12 points, the worst first: what happened, to whom, how often, and where it is written (file). Keep apart what was seen and what somebody only expects."
+  },
+  {
+   "step": "code",
+   "title": "Where is the program weak?",
+   "agent": "reader",
+   "after": [
+    "begin"
+   ],
+   "makes": "code.md",
+   "minutes": 25,
+   "task": "Hoghm (this project) improves itself in rounds. Read the program (hoghm*.py, guide, idea-plugin/src) with the question: where will a user lose work, wait for nothing, or be told something wrong? The agent of the step 'used' reads at the same time what has happened so far; it sends you suspicions: check each one in the program and tell it what is true. Change nothing. Your result file, at most 12 points, the worst first: file and line, what goes wrong and when, how you know it (tried, or only read), and whether a test covers it."
+  },
+  {
+   "step": "choices",
+   "title": "What could be improved?",
+   "agent": "reader",
+   "after": [
+    "used",
+    "code"
+   ],
+   "makes": "choices.md",
+   "minutes": 15,
+   "task": "Make from both reports a list for Main, who chooses what goes into the next version of Hoghm. At most 7 points, numbered, the one with the most use first. Main is not a programmer of this project: plain words, short sentences. For each point: **what is wrong or missing** (one sentence), what Main gains, how sure it is (seen, tried, or only read), how big (small: one file; middle; big), and which files. Check each point once more in the program; leave out what is done already. Nothing that changes tests which are there, idea-plugin-tests or tools/release: those judge the work, and Main changes them apart from this; if such a thing is important, name it in one line at the end under \"Not for this round\". Last line: which points you would take together, and why."
+  },
+  {
+   "step": "choose",
+   "title": "You choose",
+   "after": [
+    "choices"
+   ],
+   "ask": "Which points go into the next version? Name the numbers, or say it in your own words. Two or three small ones together are fine."
+  },
+  {
+   "step": "change",
+   "title": "Change the program",
+   "agent": "coder",
+   "after": [
+    "choose"
+   ],
+   "reads": [
+    "choices",
+    "choose"
+   ],
+   "makes": "change.md",
+   "minutes": 60,
+   "task": "Make the next version of Hoghm (this project): build in what Main has chosen, and nothing else. Main's words count more than the list. Find the cause and change it there, as small as possible, in the style of the files around it. For each point write a new test file tests/test_NAME.py that fails without your change and passes with it, and run it; run also the one or two test files that are nearest to your change (python3 -B -m unittest tests.test_X), at most five minutes in all: every test runs after you anyway. Change no test that is there, nothing in idea-plugin-tests and tools/release, not the file VERSION: the build refuses that. If a test that is there contradicts what Main has chosen, leave it and say so in the first lines. The version before must still be able to read runs that the new one has made: no field may change its meaning. When the user will notice the change, correct the page in guide/ that describes it. Commit nothing. Your result file, at most 25 lines: for each point the cause, what you changed (files), the test, and what you are not sure about."
+  },
+  {
+   "step": "risk",
+   "title": "What may these changes break?",
+   "agent": "reader",
+   "after": [
+    "change"
+   ],
+   "makes": "risk.md",
+   "minutes": 20,
+   "task": "Hoghm (this project) gets a new version; the changes are made and not in Git yet. `.release/round.json` names under \"base\" the commit of the version before. Read what has changed: `git status --short` (new files stand only there) and `git diff BASE`, the program files above all (hoghm*.py, idea-plugin/src, guide). Change nothing. At the same time the agent of the step 'notes' writes the documentation: send it an INFO for each change of behaviour that a user will notice, with the file, so that it misses none; answer its questions. Your result file, at most 25 lines: what could break because of these changes, the worst first; for each point whether a test in tests/ or idea-plugin-tests/ covers it (name the test), and what is not covered."
+  },
+  {
+   "step": "notes",
+   "title": "Documentation and Marketplace page",
+   "agent": "editor",
+   "after": [
+    "change"
+   ],
+   "makes": "notes.md",
+   "minutes": 25,
+   "task": "Bring the words about Hoghm (this project) up to the new version; its number is in the file VERSION. The program is changed already and not in Git yet: `.release/round.json` names under \"base\" the commit of the version before; `git status --short` and `git diff BASE` show what is new. Write for somebody who sees Hoghm for the first time: plain English, short sentences, no names of inner files or classes, nothing about tests, no promise that you have not seen in the files.\n1. CHANGELOG.md: a new part for this version at the top, at most 10 points: what is new, what works in another way now, what the user has to do.\n2. idea-plugin/src/main/resources/META-INF/plugin.xml, only <description> and <change-notes>: this is the page on JetBrains Marketplace. The description says what Hoghm is for, what one can do with it, Requirements and Privacy; its first 40 letters are the short text on the card. Change it only where the new version makes it wrong or incomplete. The change notes begin with this version, then the two before. Only the tags p, b, i, ul, li, code, a.\n3. README.md, HOGHM.md, PRIVACY.md, THIRD-PARTY-NOTICES.md: correct what is no longer true. PRIVACY.md must name everything that leaves the PC, and when.\n4. idea-plugin/marketplace.json: the tags; change them only for a good reason (tools/release/marketplace.py names those that are possible). Leave empty links empty.\nNever write a name, an address, a folder of this PC, a key or an id of a chat into any of these files: the next step looks for them and refuses everything. Change no other file and commit nothing.\nThe agent of the step 'risk' reads the program at the same time and sends you what a user will notice; ask it when a change isn't clear to you (a QUESTION, with blocking), and don't end before you have asked it whether your list is complete. Your result file, at most 15 lines: the release notes of this version for its user, the same facts as in CHANGELOG.md; they also become the message of the commit.",
+   "reads": [
+    "change"
+   ]
+  },
+  {
+   "step": "commit",
+   "title": "Nothing private? Then commit",
+   "after": [
+    "risk",
+    "notes"
+   ],
+   "minutes": 5,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "commit",
+    "{out}"
+   ]
+  },
+  {
+   "step": "build",
+   "title": "Build the ZIP",
+   "minutes": 10,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "build"
+   ],
+   "after": [
+    "commit"
+   ],
+   "when": "commit is green"
+  },
+  {
+   "step": "market",
+   "title": "Marketplace page and JetBrains' verifier",
+   "after": [
+    "build"
+   ],
+   "when": "build is green",
+   "minutes": 30,
+   "says": [
+    "green",
+    "red",
+    "untested"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "market"
+   ]
+  },
+  {
+   "step": "ideatest",
+   "title": "Panel test in a separate IDEA",
+   "after": [
+    "build"
+   ],
+   "when": "build is green",
+   "minutes": 20,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "ideatest"
+   ]
+  },
+  {
+   "step": "here",
+   "title": "All tests on this system",
+   "after": [
+    "ideatest"
+   ],
+   "when": "ideatest is green",
+   "minutes": 70,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "here"
+   ]
+  },
+  {
+   "step": "other",
+   "title": "All tests on the other system",
+   "after": [
+    "ideatest"
+   ],
+   "when": "ideatest is green",
+   "minutes": 70,
+   "says": [
+    "green",
+    "red",
+    "untested"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "other"
+   ]
+  },
+  {
+   "step": "talk",
+   "title": "Real Codex, played Air",
+   "after": [
+    "here",
+    "other"
+   ],
+   "when": "here is green and other is [\"green\", \"untested\"]",
+   "minutes": 10,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "talk"
+   ]
+  },
+  {
+   "step": "tested",
+   "title": "All green for exactly this ZIP?",
+   "after": [
+    "commit",
+    "build",
+    "market",
+    "talk"
+   ],
+   "minutes": 3,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "tested"
+   ]
+  },
+  {
+   "step": "review",
+   "title": "Final review",
+   "agent": "reviewer",
+   "after": [
+    "tested",
+    "risk",
+    "notes"
+   ],
+   "reads": [
+    "tested",
+    "risk",
+    "notes"
+   ],
+   "makes": "review.md",
+   "minutes": 25,
+   "says": [
+    "go",
+    "repair"
+   ],
+   "task": "You have the last word before a new version of Hoghm (this project) is offered to its user. You have seen nothing of the work before: judge the work itself, not what others say about it. Read the output of the step 'tested', the risks and the release notes; look into the whole output of the tests (its folder is named in 'tested') and into the program where the risks point. Decide:\ngo: every test that could run is green and you believe the green (the number of tests is plausible, nothing important was skipped), no risk is serious, and the notes, CHANGELOG.md and the Marketplace page (description and change notes in plugin.xml) are true, complete and easy to understand.\nrepair: something is red, or you found a fault that a user would meet. Name the cause, not only the place where it shows: file, line, what must be different.\nWhat could not be tested here is no reason for 'repair', but it must stand in your file under the heading NOT TESTED, in words that the user understands. At most 30 lines."
+  },
+  {
+   "step": "repair",
+   "title": "Repair",
+   "agent": "coder",
+   "after": [
+    "review"
+   ],
+   "when": "review is repair",
+   "reads": [
+    "review",
+    "tested"
+   ],
+   "makes": "repair.md",
+   "minutes": 40,
+   "task": "The final review of a new version of Hoghm (this project) says that something must be repaired. Read it and the output of the step 'tested', find the cause yourself and repair it there, as small as possible. Change no test that is there, nothing in idea-plugin-tests and tools/release, and not the file VERSION: the next build refuses that. A new test file tests/test_NAME.py that shows the fault is welcome. Commit nothing. If your repair changes what a user notices, correct CHANGELOG.md, README.md and the change notes in plugin.xml too. If the check for private things has found something, take it out of the file; never work around the check. If an existing test is wrong, don't touch it: say so in your result file, and the user decides. After you, everything starts again: the check for private things, the commit, the build and all tests. Your result file, at most 20 lines: the cause, what you changed, what you are not sure about.",
+   "back": {
+    "to": [
+     "commit"
+    ],
+    "until": "review is go",
+    "atMost": 3
+   }
+  },
+  {
+   "step": "trial",
+   "title": "A small real job in its own home",
+   "after": [
+    "review",
+    "repair"
+   ],
+   "when": "review is go",
+   "minutes": 15,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "trial"
+   ]
+  },
+  {
+   "step": "kit",
+   "title": "Everything for the Marketplace in one folder",
+   "after": [
+    "trial"
+   ],
+   "when": "trial is green",
+   "minutes": 3,
+   "says": [
+    "green",
+    "red"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "kit"
+   ]
+  },
+  {
+   "step": "evidence",
+   "title": "Evidence, saved in Git",
+   "after": [
+    "kit"
+   ],
+   "when": "kit is green",
+   "minutes": 3,
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "evidence",
+    "{out}"
+   ]
+  },
+  {
+   "step": "ok",
+   "title": "Your OK",
+   "after": [
+    "evidence"
+   ],
+   "ask": "Shall this version be tried and then count? The tests and the final review are done (see the steps before). After your OK the outer loop puts it into the home beside the version that counts now, tries it, and goes back by itself when something is wrong. Stop the run: it is not used."
+  },
+  {
+   "step": "offer",
+   "title": "Hand it to the outer loop",
+   "after": [
+    "ok"
+   ],
+   "minutes": 2,
+   "run": [
+    "{python}",
+    "-B",
+    "tools/release/release.py",
+    "offer",
+    "{out}"
+   ]
+  }
+ ]
+}

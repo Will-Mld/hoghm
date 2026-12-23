@@ -1,0 +1,18 @@
+[
+ {
+  "who": "you",
+  "text": "Customers can't find products when they type the name with a small mistake, such as 'chocolat' or 'cofee'. We need a search for products.txt that forgives such mistakes: python search.py WORD shows the three best products with their prices."
+ },
+ {
+  "who": "main",
+  "text": "There are several ways to do this. Shall two agents try it, each in its own way, and then we choose?"
+ },
+ {
+  "who": "you",
+  "text": "Yes, that is cheaper than a long discussion."
+ },
+ {
+  "who": "main",
+  "text": "Then this is the plan: Two different models write a solution at the same time, each in its own folder. A judge who wrote neither compares them. You choose A, B or neither, and only the chosen one is taken over as search.py. Shall I start?"
+ }
+]

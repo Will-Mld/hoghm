@@ -1,0 +1,117 @@
+{
+ "name": "build-and-prove",
+ "title": "Design, OK, build, prove",
+ "parallel": 2,
+ "messages": 15,
+ "agents": {
+  "writer": {
+   "card": "writer"
+  },
+  "tester": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low",
+   "where": "direct"
+  },
+  "judge": {
+   "card": "reviewer"
+  }
+ },
+ "steps": [
+  {
+   "step": "design",
+   "title": "Design",
+   "agent": "writer",
+   "session": "author",
+   "task": "The user wants: roman.py can write a number as a Roman numeral. Add the way back: XIV becomes 14, small letters are fine too, and something that is no correct Roman numeral, such as IIII or IC, is refused with a clear message. Read the project first. Write the design: what it must do, as a numbered list where each point can be checked; which files will be new or changed; names and signatures that the tests can use; what you leave out. At most one page."
+  },
+  {
+   "step": "ok",
+   "title": "Your OK",
+   "after": [
+    "design"
+   ],
+   "ask": "Build it like this?",
+   "why": "Building costs the most. A change of the design is cheap now and dear later."
+  },
+  {
+   "step": "build",
+   "title": "Build",
+   "agent": "writer",
+   "session": "author",
+   "after": [
+    "ok"
+   ],
+   "reads": [
+    "design"
+   ],
+   "task": "Build what the design says, only in the files that it names. Don't write or change tests: the agent of the step write-tests does that at the same time. If you must change a name or signature, send it an INFO.",
+   "minutes": 45
+  },
+  {
+   "step": "write-tests",
+   "title": "Write the tests",
+   "agent": "tester",
+   "after": [
+    "ok"
+   ],
+   "reads": [
+    "design"
+   ],
+   "task": "Write tests for each numbered point of the design, in the folder tests, from the design alone and not from the code. The agent of the step build writes the code at the same time; ask it if a name is unclear."
+  },
+  {
+   "step": "tests",
+   "title": "The tests pass",
+   "after": [
+    "build",
+    "write-tests"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "-m",
+    "unittest",
+    "discover",
+    "-s",
+    "tests"
+   ],
+   "back": {
+    "to": [
+     "build",
+     "write-tests"
+    ],
+    "atMost": 4
+   }
+  },
+  {
+   "step": "judge",
+   "title": "Is it what was wanted?",
+   "agent": "judge",
+   "after": [
+    "tests"
+   ],
+   "reads": [
+    "design",
+    "build"
+   ],
+   "task": "Compare the code and the tests with each numbered point of the design. Does a test exist for each point that would fail if the point were wrong? PASS: all points are there. REWORK: name the points.",
+   "back": {
+    "to": [
+     "build",
+     "write-tests"
+    ],
+    "atMost": 2
+   }
+  },
+  {
+   "step": "take",
+   "title": "Take it over?",
+   "after": [
+    "judge"
+   ],
+   "ask": "Everything is built and tested. Keep it?",
+   "why": "Until now it is only in this folder. After your yes the work is over."
+  }
+ ]
+}

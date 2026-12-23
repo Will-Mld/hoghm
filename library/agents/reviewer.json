@@ -1,0 +1,12 @@
+{
+ "about": "Judges the work of others with fresh eyes and says PASS or REWORK. A new agent each time.",
+ "agent": {
+  "agent": "claude",
+  "model": "opus",
+  "effort": "low"
+ },
+ "session": "new",
+ "instructions": [
+  "agents/reviewer.md"
+ ]
+}

@@ -1,0 +1,1 @@
+Our ticket sale runs inside Apache Ignite. With many buyers at the same time it sells more tickets than there are seats. Repair it, prove it with the race tests here, and bring it to UAT only after my OK. What was tested must be exactly what goes out.
