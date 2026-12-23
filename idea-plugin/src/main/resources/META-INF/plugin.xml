@@ -5,10 +5,12 @@
   <vendor url="https://github.com/Will-Mld/hoghm">William Molodchenko</vendor>
   <category>AI-Powered</category>
   <description><![CDATA[
-<p><b>Workflows for your coding agents.</b> Hoghm runs a plan with several agents, such as Codex, Claude Code or Gemini: in the right
-order, in parallel where the plan allows it, and with questions that only you answer.</p>
+<p><b>Workflows for your AI coding agents.</b> Hoghm is multi-agent orchestration inside your IDE. It runs a plan with several AI agents, such as
+Codex, Claude Code, Gemini, GitHub Copilot or Grok: in the right order, in parallel where the plan allows it, and with questions that only you answer.</p>
 <p>An agent alone can lose its way in long work. With Hoghm the plan is a file, an ordinary program keeps the order, and
 everything that happens is saved at once. After a crash or a restart a run goes on where it stopped.</p>
+<p><b>What it is good for:</b> code review by two different models, build, test and repair loops, comparing two solutions, finding the cause of a problem before
+planning the change, and deployment to a test system with your approval.</p>
 <ul>
   <li><b>Begin with an example:</b> Hoghm speaks first and offers three demos and five examples. Play a demo without an account, or open an example as a workspace. With Air and Codex set up, the workspace can open with a chat that knows its task and plan.</li>
   <li><b>Look before it starts:</b> every new workflow waits until you have seen its steps, what you decide on the way and which accounts it uses.</li>
@@ -20,12 +22,13 @@ everything that happens is saved at once. After a crash or a restart a run goes 
   <li><b>Ask Hoghm:</b> a built-in helper answers "Why does it wait?" and carries out your commands, the delicate ones only after your yes.</li>
   <li><b>Share:</b> give someone a plan, a finished run with its results, or a workspace as one file.</li>
 </ul>
-<p>Describe the work to an agent in JetBrains Air. The agent writes the plan, and Hoghm shows it to you before any workflow steps start.</p>
+<p><b>How to begin your own workflow.</b> Say in Hoghm's chat what you want to get done, and Hoghm makes the plan. Or describe the work to an agent in JetBrains Air, and it writes the plan there. Either way, you see the plan before any workflow steps start.</p>
 <p><b>Requirements.</b> The panel needs a JetBrains IDE at version 2026.2 or newer and a project on a Windows drive. The plugin includes Python. On Linux, run Hoghm in a terminal. To run agent steps, install and sign in to an agent program such as the Codex CLI or Claude Code. Set up JetBrains Air with Codex to open workspace chats there. Agent work counts against your own plans with their providers.</p>
 <p><b>Privacy.</b> Hoghm has no telemetry. Your agents send tasks, messages and files they read to their providers under your account.
 In Air, this includes workflow questions and your replies, with the round number. Opening a workspace chat can send the task, plan, context and paths to the Codex provider before you start the workflow. The panel's welcome message is generated locally. Hoghm contacts tool servers named in your plan to check that they are available.
 Agents and commands can send data to the services they use. Runs, messages and results are stored on your computer. If you allow programs on this PC to use the panel (Settings, off by default), the panel listens on this computer only, and only for a key that it writes into your Hoghm home.
 Agents can change project files. Keep your project in Git.</p>
+<p><a href="https://github.com/Will-Mld/hoghm/blob/main/README.md">Documentation</a> | <a href="https://github.com/Will-Mld/hoghm">Source code</a> | <a href="https://github.com/Will-Mld/hoghm/issues">Questions and problems</a></p>
   ]]></description>
   <change-notes><![CDATA[
 <p><b>0.7.5</b></p>
