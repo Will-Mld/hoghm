@@ -5,6 +5,6 @@ idea-plugin/dist/
 .hoghm/
 .idea/
 idea-plugin-tests/evidence/
-demo/runs/
+app/demo/runs/
 /docs/
 *.iml

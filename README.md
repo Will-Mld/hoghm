@@ -1,6 +1,8 @@
 # Hoghm
 Hoghm runs workflows with several coding agents (Codex, Claude Code, Gemini, Grok, Copilot) in JetBrains IDEs or in a terminal. The plan is a file. An ordinary program keeps the order, runs steps in parallel, repeats work until a check is green, and stops where you decide. Everything is saved at once, so a run goes on after a crash.
 
+**Free to use, also at work and in commercial projects.** The limits in the [license](LICENSE.md) are about changing and reusing the source code.
+
 ```
  you describe the work ──► an agent writes the plan ──► you say OK
         ┌──────────────────────────────────────────────────┘
@@ -17,29 +19,31 @@ Hoghm runs workflows with several coding agents (Codex, Claude Code, Gemini, Gro
 
 In a terminal on Windows or Linux, with Python 3.10 or newer and no packages:
 ```
-python hoghm.py guide --project FOLDER --no-air     what an agent reads before it writes a plan
-python hoghm.py make short.json                     the full plan from a short one, checked
-python hoghm.py run plan.scenario.json --project FOLDER
+python app/hoghm.py guide --project FOLDER --no-air     what an agent reads before it writes a plan
+python app/hoghm.py make short.json                     the full plan from a short one, checked
+python app/hoghm.py run plan.scenario.json --project FOLDER
 ```
-The workflow waits for your approval. In the terminal, use `python hoghm.py approve RUN --words yes` with the run shown. In scripts, add `--start-now` to the `run` command to start right away. [Command guide](HOGHM.md) All three demos can be played without an account. In the panel, choose **Play it** in **Library**.
+The workflow waits for your approval. In the terminal, use `python app/hoghm.py approve RUN --words yes` with the run shown. In scripts, add `--start-now` to the `run` command to start right away. [Command guide](HOGHM.md) All three demos can be played without an account. In the panel, choose **Play it** in **Library**.
+
+## Tried on real work
+Hoghm built, tested and deployed a ticket sale on Apache Ignite: three servers, one of them stopped in the middle of the sale. When a check failed after the test deployment, the workflow put the previous build and data back, had the code repaired and went on. We also interrupted the deployment at eight different points; after one correction of the deployment step, the workflow went on correctly each time. The plan is in the Library as "Ticket sale on Apache Ignite".
 
 ## Good to know
 - Agents can change files of the project. Keep it in Git.
 - Use the panel and the Hoghm program from the same release. When answering a workflow question from the terminal, use `answer --round` with the round shown by `where`. The default is round 1.
 - Hoghm comes with three demos and a Library: five examples and five ready agents. Each example is a workspace, with a wish, a plan and the files it needs: `workspace open NAME --project FOLDER` copies it into your project. Your own go into the `library` of the Hoghm home or into the project's `.hoghm/library`.
-- In the Island demo, the compass uses the scout's last number when you accept their work at the repeat limit, so the day can continue.
 - The panel works on Windows. The terminal program runs on Windows and Linux. To open a workspace chat in Air, set up JetBrains Air with Codex.
 - What leaves your computer, and what doesn't: [PRIVACY.md](PRIVACY.md). Other people's work in the ZIP: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Folders
 | Folder | What is in it |
 |---|---|
-| `hoghm*.py`, `agent_flow.py`, `claude_acp.py`, `flow_tools.py` | the program; only Python's standard library |
-| `guide` | the pages that agents read, and Hoghm's own helper |
-| `demo`, `library` | the three demos; the examples, ready agents and rules of the Library |
-| `agent-relay`, `air` | messages to and from chats in JetBrains Air |
+| `app` | the program, as the plugin brings it: `hoghm.py` and its modules, only Python's standard library |
+| `app/guide` | the pages that agents read, and Hoghm's own helper |
+| `app/demo`, `app/library` | the three demos; the examples, ready agents and rules of the Library |
+| `app/agent-relay`, `app/air` | messages to and from chats in JetBrains Air |
 | `idea-plugin`, `idea-plugin-tests` | the plugin, and its test in an IDEA without a window |
-| `tests` | all tests: `python -B -m unittest discover -s tests` |
+| `tests` | all tests: `python -B -m unittest discover -s tests -t .` |
 | `tools/release` | how a new version is made: [ABOUT.md](tools/release/ABOUT.md) |
 
 ## Before you commit

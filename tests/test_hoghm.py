@@ -5,7 +5,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 from unittest import mock
 
-ROOT = Path(__file__).resolve().parent.parent
+TOP = Path(__file__).resolve().parent.parent
+ROOT = TOP / "app"  # the program, as the plugin brings it
 sys.path.insert(0, str(ROOT))
 import agent_flow as af  # noqa: E402
 import hoghm as ho  # noqa: E402
@@ -163,7 +164,7 @@ class Plans(Base):
         self.assertEqual(ho.check_plan(b.sd, self.save(b).parent, self.project)[0], [])
 
     def test_example(self):
-        p = ROOT / "tests" / "example" / "example-review.scenario.json"
+        p = ROOT.parent / "tests" / "example" / "example-review.scenario.json"
         self.assertEqual(ho.check_plan(af.read_json(p), p.parent, self.project)[0], [])
 
     def test_refused(self):
@@ -229,7 +230,7 @@ class Runs(Base):
         self.assertEqual(len(self.ev("run-done")), 1)
 
     def test_commands(self):
-        r = self.cli("run", ROOT / "tests" / "example" / "example-review.scenario.json", "--project", self.project, "--run-dir", self.rd, "--test-agents", "--start-now", "--no-wait")
+        r = self.cli("run", ROOT.parent / "tests" / "example" / "example-review.scenario.json", "--project", self.project, "--run-dir", self.rd, "--test-agents", "--start-now", "--no-wait")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("Which findings should be fixed?", r.stdout)
         self.assertEqual(json.loads(self.cli("where", self.rd, "--json").stdout)["forMain"][0]["gate"], "choose-fixes")
@@ -241,7 +242,7 @@ class Runs(Base):
         (self.project / "tests" / "test_x.py").write_text("import unittest\nclass T(unittest.TestCase):\n    def test_x(self): pass\n")
         self.assertIn(": DONE", self.cli("resume", self.rd, "--no-wait").stdout)
         self.assertIn("over", self.cli("pause", self.rd).stderr)
-        self.assertEqual(self.cli("draw", ROOT / "tests" / "example" / "example-review.scenario.json", "--out", self.d / "p.html").returncode, 0)
+        self.assertEqual(self.cli("draw", ROOT.parent / "tests" / "example" / "example-review.scenario.json", "--out", self.d / "p.html").returncode, 0)
 
     def test_parallel_and_limit(self):
         names = ["w%d" % i for i in range(5)]
@@ -437,7 +438,7 @@ class Survive(Base):
         self.assertEqual(saved, dict(self.st(), status="DONE"), "state.json and the events disagree")
 
     def crash(self, n, how):
-        return subprocess.run([PY, "-B", str(ROOT / "tests" / "crash_controller.py"), str(self.rd), str(n), how], capture_output=True, text=True, timeout=60)
+        return subprocess.run([PY, "-B", str(ROOT.parent / "tests" / "crash_controller.py"), str(self.rd), str(n), how], capture_output=True, text=True, timeout=60)
 
     def test_crash_after_every_event(self):
         for how in ("whole", "half"):

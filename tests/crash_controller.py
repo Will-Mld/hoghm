@@ -2,7 +2,7 @@
 Usage: crash_controller.py RUN_DIR N whole|half      half = the last event is written only in part"""
 import json, os, sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 import hoghm  # noqa: E402
 
 run_dir, left, how = sys.argv[1], int(sys.argv[2]), sys.argv[3]

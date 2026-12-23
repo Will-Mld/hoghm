@@ -161,7 +161,7 @@ class Versions(Kept):
     def test_from_0_5_1(self):
         """The real 0.5.1, from its tag: a run that waits for its question, and the chat with Hoghm. Then this version comes in, as the plugin brings it.
         The run goes on with 0.5.1, the chat is the same one, and the user can go back to 0.5.1."""
-        with tarfile.open(fileobj=io.BytesIO(subprocess.run(["git", "-C", ROOT, "archive", "hoghm-0.5.1"], capture_output=True, check=True).stdout)) as t:
+        with tarfile.open(fileobj=io.BytesIO(subprocess.run(["git", "-C", ROOT.parent, "archive", "hoghm-0.5.1"], capture_output=True, check=True).stdout)) as t:
             t.extractall(self.d / "tag", filter="data")
         old = self.d / "zip-0.5.1"
         shutil.copytree(self.d / "tag", old, ignore=lambda folder, names: [n for n in names if n in LEFT_OUT or n.endswith(".md") and Path(folder) == self.d / "tag"])

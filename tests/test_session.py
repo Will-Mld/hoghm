@@ -106,7 +106,7 @@ class Session(Base):
         (home / "antigravity-cli/settings.json").write_text('{"b": 2}')
         bus.agy_apart(home, apart=True)
         self.assertEqual((home / bus.AGY_DATA / "settings.json").read_text(), '{"a": 1}')
-        relay = (Path(__file__).parents[1] / "agent-relay/agent-relay.mjs").read_text(encoding="utf-8")
+        relay = (Path(__file__).parents[1] / "app/agent-relay/agent-relay.mjs").read_text(encoding="utf-8")
         self.assertIn('export const AGY_DATA = "%s";' % bus.AGY_DATA, relay)  # the same folder for Hoghm's steps and for "Antigravity + messages"
 
     def test_other_programs_and_test_agents(self):

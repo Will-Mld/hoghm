@@ -13,7 +13,7 @@ class Release(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.d = Path(tmp.name) / "repo"
         shutil.copytree(ROOT / "tools/release", self.d / "tools/release", ignore=shutil.ignore_patterns("__pycache__"))
-        for f, words in (("VERSION", "0.5.0\n"), (".gitignore", ".release/\n__pycache__/\n"), ("hoghm.py", "one\n"), ("tests/test_old.py", "pass\n"),
+        for f, words in (("app/VERSION", "0.5.0\n"), (".gitignore", ".release/\n__pycache__/\n"), ("hoghm.py", "one\n"), ("tests/test_old.py", "pass\n"),
                          (".release/private-words.txt", "zorvak\n"), (".release/place.json", '{"author": ["Ani", "ani@example.com"]}'), (".release/words/notes.md", "- It counts better now.\n")):
             (self.d / f).parent.mkdir(parents=True, exist_ok=True)
             (self.d / f).write_text(words)
@@ -105,7 +105,7 @@ class Release(unittest.TestCase):
     def built(self):
         """A commit with the list, and a ZIP of it (that is no ZIP). The number of the ZIP."""
         import hashlib
-        (self.d / "VERSION").write_text("0.6.0\n")
+        (self.d / "app/VERSION").write_text("0.6.0\n")
         self.git("add", "-A")
         self.git("commit", "-qm", "work")
         z = self.d / ".release/x.zip"
@@ -161,7 +161,7 @@ class Release(unittest.TestCase):
         names = [s["step"] for s in d["steps"]]
         self.assertEqual((names[0], names[1:4], "change" in names), ("begin", ["risk", "notes", "commit"], False))
         self.assertLess(names.index("talk"), names.index("accept"))
-        r = subprocess.run([sys.executable, "-X", "utf8", "-B", str(ROOT / "hoghm.py"), "make", str(f)], capture_output=True, text=True, encoding="utf-8")
+        r = subprocess.run([sys.executable, "-X", "utf8", "-B", str(ROOT / "app/hoghm.py"), "make", str(f)], capture_output=True, text=True, encoding="utf-8")
         self.assertTrue(r.returncode == 0 or "supervisor" in r.stderr, r.stderr)  # the listening agent comes from a Library
 
     def test_what_came_after_the_tests_is_not_in_main(self):
@@ -212,12 +212,12 @@ class Real(unittest.TestCase):
 
     def packed(self):
         from tests.test_keeper import LEFT_OUT
-        shutil.copytree(ROOT, self.d / "app", ignore=lambda folder, names: [n for n in names if n in LEFT_OUT or n.endswith(".md") and Path(folder) == ROOT])
+        shutil.copytree(ROOT / "app", self.d / "app", ignore=lambda folder, names: [n for n in names if n in LEFT_OUT or n.endswith(".md") and Path(folder) == ROOT])
         (self.d / "app/BUILD").write_text("app-0.6.0-test\n")
         return self.d / "app"
 
     def test_without_an_agent_program_it_says_why(self):
-        got = self.real(ROOT, "review", "ask", "ticks", "open", "main", "demos", "examples", "nothing", played=False)
+        got = self.real(ROOT / "app", "review", "ask", "ticks", "open", "main", "demos", "examples", "nothing", played=False)
         self.assertEqual({n: x["good"] for n, x in got.items()}, dict.fromkeys(got, False))
         for n in ("review", "ask", "ticks", "open", "main", "demos"):
             self.assertIn("no agent program for", got[n]["why"])

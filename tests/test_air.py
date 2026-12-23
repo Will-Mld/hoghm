@@ -16,7 +16,7 @@ import hoghm as ho
 import hoghm_air as air
 from tests.test_hoghm import Build
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "app"
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 FAKE = r'''
 import hashlib, json, os, sys, time, uuid
@@ -586,7 +586,7 @@ class AirTest(unittest.TestCase):
         command = [sys.executable, "-X", "utf8", "-B", str(ROOT / "hoghm.py"), "again", str(run), "tests", "--words", "-", "--message-id", "user-1"]
         queued = subprocess.run(command, cwd=self.project, input="Fix the failing test", capture_output=True, encoding="utf-8", creationflags=NO_WINDOW, timeout=30)
         self.assertEqual(queued.returncode, 0, queued.stderr)
-        crash = subprocess.run([sys.executable, "-X", "utf8", "-B", str(ROOT / "tests" / "crash_controller.py"), str(run), "2", "whole"],
+        crash = subprocess.run([sys.executable, "-X", "utf8", "-B", str(ROOT.parent / "tests" / "crash_controller.py"), str(run), "2", "whole"],
                                cwd=self.project, capture_output=True, encoding="utf-8", creationflags=NO_WINDOW, timeout=30)
         self.assertEqual(crash.returncode, 9, crash.stderr)
         plan, state = ho.load_run(run)

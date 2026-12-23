@@ -22,14 +22,14 @@ snapshot > "$ENV/before.txt"
 python3 -I -c "import sys,zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$ZIP" "$ENV/plugins"
 # the stand-in for Hoghm, the project with its played Hoghm agent, the plans of the tests
 cp played.py "$ENV/stand-in/hoghm.py"; cp ../idea-plugin/samples/main.json "$ENV/stand-in/main.json"
-python3 -c "import json,sys; print(json.dumps({'hoghm': sys.argv[1] + '\\\\hoghm.py'}))" "$FLOWW" > "$ENV/stand-in/real.json"
-cp -r ../demo/puzzle/project/. "$ENV/proj/game/"; mkdir -p "$ENV/proj/game/.hoghm/library/agents"
+python3 -c "import json,sys; print(json.dumps({'hoghm': sys.argv[1] + '\\\\app\\\\hoghm.py'}))" "$FLOWW" > "$ENV/stand-in/real.json"
+cp -r ../app/demo/puzzle/project/. "$ENV/proj/game/"; mkdir -p "$ENV/proj/game/.hoghm/library/agents"
 echo '{"about": "Played for the tour", "onCall": true, "agent": {"agent": "fake-keep"}}' > "$ENV/proj/game/.hoghm/library/agents/hoghm.json"
 "$WJ" "$PYW\\python.exe" -X utf8 -B "$(wslpath -w make_plan.py)" "$ENVW\\proj\\plan"
 printf '<application>\n  <component name="HoghmSettings">\n    <option name="folder" value="%s" />\n    <option name="python" value="%s" />\n  </component>\n</application>\n' "$ENVW\\stand-in" "$PYW\\python.exe" > "$ENV/config/options/hoghm.xml"
 # pictures for the plugin's page: no balloons of IDEA, no update offer, the project tree in the panel's place (its path shows the user's folder), the panel tall (no file open: this IDEA has no Python plugin and would offer one above game.py)
 if [ "$ONLY" = pictures ]; then
-  cp ../guide/agents/hoghm.json "$ENV/proj/game/.hoghm/library/agents/hoghm.json"  # Hoghm's own agent, as a user has it (the pictures never ask it)
+  cp ../app/guide/agents/hoghm.json "$ENV/proj/game/.hoghm/library/agents/hoghm.json"  # Hoghm's own agent, as a user has it (the pictures never ask it)
   printf '<application>\n  <component name="UpdatesConfigurable">\n    <option name="CHECK_NEEDED" value="false" />\n  </component>\n</application>\n' > "$ENV/config/options/updates.xml"
   printf '<application>\n  <component name="NotificationConfiguration" showBalloons="false" />\n</application>\n' > "$ENV/config/options/notifications.xml"
   printf '<application>\n  <component name="ToolWindowLayout"><![CDATA[{"layouts": {"Custom": {"v2": [\n    {"id": "Project", "order": 1, "anchor": "BOTTOM", "contentUiType": "COMBO", "weight": 0.7},\n    {"id": "Hoghm", "order": 0, "anchor": "BOTTOM", "weight": 0.7, "visible": true, "active": true}\n  ]}}}]]></component>\n</application>\n' > "$ENV/config/options/window.layouts.xml"

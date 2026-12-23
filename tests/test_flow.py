@@ -2,7 +2,7 @@
 import json, os, shutil, signal, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "app"
 sys.path.insert(0, str(ROOT))
 import agent_flow as af  # noqa: E402
 

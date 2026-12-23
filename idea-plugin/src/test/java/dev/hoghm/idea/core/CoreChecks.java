@@ -10,7 +10,7 @@ import java.util.concurrent.atomic.AtomicReference;
 public final class CoreChecks {
     private static int checks;
     private static final Path ROOT=Path.of(System.getProperty("hoghm.plugin"));
-    private static final Path HOME=ROOT.getParent();
+    private static final Path HOME=ROOT.resolveSibling("app");
     private static final String PY=System.getProperty("hoghm.python");
     private static void ok(boolean b,String label) { checks++; if(!b) throw new AssertionError(label); System.out.println("PASS " + label); }
     private static String sample(String name) throws IOException { return Files.readString(ROOT.resolve("samples").resolve(name),StandardCharsets.UTF_8); }
@@ -269,7 +269,7 @@ public final class CoreChecks {
         ok(spacedRuns.exitCode()==0 && Parser.runs(spacedRuns.stdout()).isEmpty(),"real runs with spaces and Armenian path");
         Runner.Result before=Runner.shortCommand(c.runs(project),HOME,null,Duration.ofSeconds(20));
         ok(before.exitCode()==0 && Parser.runs(before.stdout()).isEmpty(),"real runs --json before demo");
-        Runner.Result check=Runner.shortCommand(c.check(HOME.resolve("tests/example/example-review.scenario.json"),project),HOME,null,Duration.ofSeconds(20));
+        Runner.Result check=Runner.shortCommand(c.check(ROOT.resolveSibling("tests").resolve("example/example-review.scenario.json"),project),HOME,null,Duration.ofSeconds(20));
         ok(check.exitCode()==0 && Parser.check(check.stdout()).valid(),"real check --json");
         AtomicReference<Path> runDir=new AtomicReference<>();
         Runner.Handle h=Runner.start(c.demo(project,"puzzle",true,ProcessHandle.current().pid()),HOME,null,line->{ if(line.startsWith("Run: ")) runDir.set(Path.of(line.substring(5))); });

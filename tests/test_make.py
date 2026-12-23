@@ -12,7 +12,7 @@ import unittest
 import hoghm as ho
 import hoghm_make as make
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent / "app"
 NO_WINDOW = 0x08000000 if os.name == "nt" else 0
 
 

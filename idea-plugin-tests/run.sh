@@ -38,9 +38,9 @@ EOF
 F=${ENVW//\\//}
 # FLOW=bundled (the default when the ZIP brings Hoghm along): the settings stay blank, so the plugin uses what came in the ZIP
 [ -d "$ENV/plugins/hoghm-idea/app" ] && FLOW=${FLOW:-bundled}
-[ "${FLOW:-}" = bundled ] && FLOWW=bundled || FLOWW=$(wslpath -w "${FLOW:-$(cd .. && pwd)}"); case $FLOWW in \\\\*) echo "FAIL the Hoghm folder must be on a Windows drive: $FLOWW"; exit 1;; esac
+[ "${FLOW:-}" = bundled ] && FLOWW=bundled || FLOWW=$(wslpath -w "${FLOW:-$(cd ../app && pwd)}"); case $FLOWW in \\\\*) echo "FAIL the Hoghm folder must be on a Windows drive: $FLOWW"; exit 1;; esac
 "$WJ" "$PYW\\python.exe" -X utf8 -B "$(wslpath -w make_plan.py)" "$ENVW\\projects\\plan" "$ENVW\\projects\\my game Հայ"
-STAGE=$FLOWW; PATHW=$PYW; if [ "$FLOWW" = bundled ]; then STAGE=$(wslpath -w "$(cd .. && pwd)"); PATHW=""; fi  # without any Python in the PATH
+STAGE=$(wslpath -w "$(cd .. && pwd)"); PATHW=$PYW; if [ "$FLOWW" = bundled ]; then PATHW=""; fi  # without any Python in the PATH
 mkdir -p "$ENV/config/options"; [ "$FLOWW" = bundled ] || printf '<application>\n  <component name="HoghmSettings">\n    <option name="folder" value="%s" />\n  </component>\n</application>\n' "$FLOWW" > "$ENV/config/options/hoghm.xml"
 printf 'idea.config.path=%s/config\nidea.system.path=%s/system\nidea.plugins.path=%s/plugins\nidea.log.path=%s/log\n' "$F" "$F" "$F" "$F" > "$ENV/idea.properties"
 printf '%s\n' org.jetbrains.completion.full.line com.intellij.searcheverywhere.ml org.intellij.qodana org.jetbrains.kotlin com.intellij.spring com.intellij.spring.boot com.intellij.spring.boot.initializr com.intellij.javaee com.intellij.javaee.el org.jetbrains.plugins.github org.jetbrains.plugins.gitlab com.intellij.mcpServer > "$ENV/config/disabled_plugins.txt"

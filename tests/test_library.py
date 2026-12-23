@@ -65,7 +65,7 @@ class Pages(Lib):
         """Hoghm's helper sends the user to the panel with these words; a word the panel doesn't show ("Resume") leaves the user searching."""
         card = (ROOT / "guide" / "agents" / "hoghm.md").read_text(encoding="utf-8")
         words = re.findall(r'"([^"]+)"', card.split("name its buttons with their own words")[1].split("**When the user wants")[0])
-        panel = "\n".join(f.read_text(encoding="utf-8") for f in (ROOT / "idea-plugin" / "src" / "main" / "java").rglob("*.java"))
+        panel = "\n".join(f.read_text(encoding="utf-8") for f in (ROOT.parent / "idea-plugin" / "src" / "main" / "java").rglob("*.java"))
         self.assertGreater(len(words), 20)
         self.assertEqual([w for w in words if '"%s"' % w not in panel], [])
 

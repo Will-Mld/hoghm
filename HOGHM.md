@@ -3,9 +3,10 @@
 
 Hoghm runs a workflow in the order you set. Steps can run in parallel, and the plan can pause for you to decide what happens next.
 The agents can write to each other and to Main; every message goes through the controller and is saved.
-Three demos are in `demo`, five examples in `library/examples`; each one is a workspace. Python 3.10 or newer, with no extra packages. Real agents run on Windows and Linux, with the programs and sign-ins that are already there.
+Three demos are in `app/demo`, five examples in `app/library/examples`; each one is a workspace. Python 3.10 or newer, with no extra packages. Real agents run on Windows and Linux, with the programs and sign-ins that are already there.
 
 ## Commands
+Run them in the folder `app`, or write `python app/hoghm.py` in place of `python hoghm.py`.
 ```
 python hoghm.py check   PLAN [--project DIR] [--json]   is the plan fine?
 python hoghm.py draw    PLAN --out plan.html            the picture before a run
@@ -93,7 +94,7 @@ In the short plan (`short.json`); the guide for the Main chat explains the same.
 - Programs: `%USERPROFILE%\.local\bin\claude.exe` or the one of npm, on Linux `~/.local/bin/claude`.
 
 ## Sessions, skills, instructions, the Library, helpers
-Main reads all this in Hoghm's own pages (`guide/START.md` and `guide/pages`); here is only where things are.
+Main reads all this in Hoghm's own pages (`app/guide/START.md` and `app/guide/pages`); here is only where things are.
 - **Session:** `"session"` on a step, an agent or the plan: `"same"` (default: a step that is done again goes on in its session and gets a short message), `"new"`, or on steps a name that they share. After a failed try, or if the program can't open the old session, a new one starts; the log says so.
 - **Per step or agent:** `"skills"`, `"instructions"`, `"mcp"`. They are checked before the start, and the run keeps its copies in `plan/v1/with`. The tool servers are tried after your OK (or with `check --servers`): a step whose server doesn't work has failed with the reason; repair it, then `retry`.
 - **Library:** `PROJECT/.hoghm/library`, then `library` in the Hoghm home, then further homes; the nearest entry with a name wins. Cards: `agents/NAME.json` (+ `.md`), `servers/NAME.json`. To use IDEA's tools, write `servers/idea.json` in one of them: `{"about": "IDEA's tools", "server": {"url": "..."}}`, with the address from IDEA (Settings | AI | MCP Server).
@@ -139,7 +140,7 @@ Each agent gets four tools (MCP server `flow`):
 The plugin decides nothing: it reads `view.json` and calls the commands above (`idea-plugin/CONTRACT.md`).
 The panel works on Windows, with projects on a Windows drive.
 
-**Build**, without Gradle: the variable `HOGHM_IDE` names the folder of an IDEA 2026.2 or newer. `python idea-plugin/pack.py TARGET --python python-3.14.7-embed-amd64.zip` makes the folders `app` and `python` from what is in Git; then `python -X utf8 -B idea-plugin/build.py VERSION --app TARGET/app --python TARGET/python`. Take the number from the file `VERSION`.
+**Build**, without Gradle: the variable `HOGHM_IDE` names the folder of an IDEA 2026.2 or newer. `python idea-plugin/pack.py TARGET --python python-3.14.7-embed-amd64.zip` makes the folders `app` and `python` from what is in Git; then `python -X utf8 -B idea-plugin/build.py VERSION --app TARGET/app --python TARGET/python`. Take the number from the file `app/VERSION`.
 
 **Test** in a separate IDEA without a window: `idea-plugin-tests/run.sh [ZIP]` from WSL for Windows, `idea-plugin-tests/run-linux.sh [ZIP]` on Linux. On Linux the test takes out the check for Windows folders, so it shows how the panel works, not that the plugin runs there.
 
@@ -168,7 +169,7 @@ The panel works on Windows, with projects on a Windows drive.
 - If the controller is killed in the split second between starting an agent and writing down its process number, that agent is not ended at the next start.
 
 ## Tests
-`python3 -B -m unittest discover -s tests`, about 20 minutes on Linux. One of them kills the controller after every single event of a run, also in the middle of writing, and checks that the run still ends right and no finished step is repeated.
+`python3 -B -m unittest discover -s tests -t .`, about 20 minutes on Linux. One of them kills the controller after every single event of a run, also in the middle of writing, and checks that the run still ends right and no finished step is repeated.
 
 ## Demo
 Three demos:
@@ -176,7 +177,7 @@ Three demos:
 - "Four agents and a coding puzzle" (`puzzle`, Codex): one proposes puzzles and you choose, one solves, one reviews, one draws the answer.
 - "Four days on an island" (`island`, Codex and Claude Code): everything a plan can do, in one picture of 30 steps. With real agents it takes the most time and the biggest part of your limits.
 
-In the Library, choose **Play it (no account needed)** or **With real agents**. Review the plan before starting the workflow. In a console: `demo\Start demo.cmd` (double-click; `--name puzzle` or `--name island` for the others). Played (`--test-agents`), no model works and the talk with Main is the one in the demo's `talk.json`.
+In the Library, choose **Play it (no account needed)** or **With real agents**. Review the plan before starting the workflow. In a console: `app\demo\Start demo.cmd` (double-click; `--name puzzle` or `--name island` for the others). Played (`--test-agents`), no model works and the talk with Main is the one in the demo's `talk.json`.
 
 ## Workspaces
 A workspace is one folder with everything of one piece of work: `workspace.json` (name, title, about, needs), `TASK.md` (the wish in the user's words), `CONTEXT.md` (what Main must know, and what Main chats have learned), `plan/` (`short.json`, the full plan, its prompts), `talk.json` (how the wish became the plan), `project/` (the files of the agents; without it they work in the user's project) and `results/` (what came with a file).

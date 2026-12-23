@@ -7,7 +7,7 @@ import json, os, sys, threading, time
 from pathlib import Path
 
 L = Path(sys.argv[1]).resolve()
-APP, T, REAL = Path(os.environ.get("HOGHM_APP") or Path(__file__).resolve().parent.parent), L / "t-main", Path.home()
+APP, T, REAL = Path(os.environ.get("HOGHM_APP") or Path(__file__).resolve().parent.parent / "app"), L / "t-main", Path.home()
 CODEX = os.environ.get("CODEX_HOME") or str(REAL / ".codex")
 sys.path.insert(0, str(APP))
 os.environ.update(HOME=str(T / "home"), XDG_CACHE_HOME=str(REAL / ".cache"), AGENT_RELAY_DATA=str(T / "hub"), HOGHM_NO_HELPERS="1", CODEX_HOME=CODEX)

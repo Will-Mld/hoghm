@@ -38,10 +38,12 @@ OUTER LOOP: HOME/keeper, no agents, survives crashes; a release never replaces i
 - For commits by hand the same check is a hook, switched on once in each copy: `git config core.hooksPath tools/release/hooks`.
 - The user's own words stand in `.release/private-words.txt`, one regular expression in each line. It never goes into Git.
 - `private-ok.txt` names what may stay although it looks private. The agents can't change it.
-- The Library that comes with Hoghm is in `library/`. The user's own one (in the Hoghm home or in a project's `.hoghm`) never goes into Git.
+- The Library that comes with Hoghm is in `app/library/`. The user's own one (in the Hoghm home or in a project's `.hoghm`) never goes into Git.
 
 ## The official source
 `main` holds only versions that have passed everything. Nobody commits there directly. A round works on its branch; when its version counts, `main` moves on and gets the tag `hoghm-VERSION`. When the loop runs on another machine, it leaves `.release/main.bundle` there; in the official copy: `git fetch main.bundle main --tags`, `git merge --ff-only FETCH_HEAD`, then `python tools/release/private.py --all`.
+
+**This plan never pushes.** It commits here and moves `main` here. A push to GitHub is made by hand, when the user says so: after `private.py --all`, `git push https://github.com/Will-Mld/hoghm.git main`.
 
 ## For the Marketplace
 The plan prepares; it never uploads. `marketplace.py` checks the page against JetBrains' approval guidelines and runs their Plugin Verifier against every IDEA that `place.json` names. The folder `.release/dist/marketplace` then holds the ZIP (not signed), the texts, the tags, the notices, the verifier's report, and `READ-FIRST.md` with what only the user can do: the licence, signing, the links, the upload.

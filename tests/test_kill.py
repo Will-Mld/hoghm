@@ -49,7 +49,7 @@ class Outlive(unittest.TestCase):
                 pass
 
     def start_driver(self):
-        d = subprocess.Popen([PY, "-B", "-c", DRIVER % (str(ROOT), str(ROOT / "tests" / "stubborn_agent.py"), self.tmp)], env=self.env, stdout=subprocess.PIPE, text=True, start_new_session=True)
+        d = subprocess.Popen([PY, "-B", "-c", DRIVER % (str(ROOT), str(ROOT.parent / "tests" / "stubborn_agent.py"), self.tmp)], env=self.env, stdout=subprocess.PIPE, text=True, start_new_session=True)
         pid = int(d.stdout.readline())
         time.sleep(0.6)  # the agent has started its own child
         return d, pid
@@ -63,7 +63,7 @@ class Outlive(unittest.TestCase):
 
     def test_the_agent_is_not_ended_while_the_controller_lives_and_kill_ends_all(self):
         code = DRIVER.replace("time.sleep(600)", "time.sleep(1.5); print(acp.p.poll(), flush=True); acp.kill(); print(acp.p.poll(), flush=True)")
-        d = subprocess.Popen([PY, "-B", "-c", code % (str(ROOT), str(ROOT / "tests" / "stubborn_agent.py"), self.tmp)], env=self.env, stdout=subprocess.PIPE, text=True, start_new_session=True)
+        d = subprocess.Popen([PY, "-B", "-c", code % (str(ROOT), str(ROOT.parent / "tests" / "stubborn_agent.py"), self.tmp)], env=self.env, stdout=subprocess.PIPE, text=True, start_new_session=True)
         out = d.communicate(timeout=30)[0].split()
         self.assertEqual(out[1], "None")  # still running after 1.5 s
         self.assertNotEqual(out[2], "None")  # ended by kill()
@@ -118,7 +118,7 @@ class Controller(unittest.TestCase):
                 pass
 
     def go(self, *a, **env):
-        return subprocess.Popen([PY, "-B", str(ROOT / "tests" / "stubborn_controller.py"), *a], env=dict(os.environ, HKILL=self.tag, TMPDIR=self.tmp, **env), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, start_new_session=True)
+        return subprocess.Popen([PY, "-B", str(ROOT.parent / "tests" / "stubborn_controller.py"), *a], env=dict(os.environ, HKILL=self.tag, TMPDIR=self.tmp, **env), stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT, start_new_session=True)
 
     def events(self):
         try:

@@ -4,7 +4,7 @@ import json, os, queue, subprocess, sys, tempfile, threading, time, unittest
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE.parent))
+sys.path.insert(0, str(HERE.parent / "app"))
 import agent_flow as af  # noqa: E402
 
 
@@ -12,7 +12,7 @@ class Client:
     """Like codex-acp: starts 'codex app-server' and talks to it line by line."""
 
     def __init__(self, env, *args):
-        self.p = subprocess.Popen([sys.executable, "-X", "utf8", "-B", str(HERE.parent / "hoghm.py"), "_codex", *(args or ["app-server"])], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
+        self.p = subprocess.Popen([sys.executable, "-X", "utf8", "-B", str(HERE.parent / "app/hoghm.py"), "_codex", *(args or ["app-server"])], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8")
         self.n, self.lines = 0, queue.Queue()
         threading.Thread(target=lambda: [self.lines.put(json.loads(x)) for x in self.p.stdout], daemon=True).start()
 

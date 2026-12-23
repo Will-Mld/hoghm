@@ -3,7 +3,7 @@ Usage: air_stage.py STAGE-FOLDER PROJECT. An agent works until the file STAGE/go
 import hashlib, json, os, re, subprocess, sys, time, uuid
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent; FLOW = HERE.parent; sys.path.insert(0, str(FLOW))
+HERE = Path(__file__).resolve().parent; FLOW = HERE.parent / "app"; sys.path.insert(0, str(FLOW))
 stage, project = Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve()
 hub, play = stage / "hub", stage / "play"
 for d in (hub / "agents", hub / "inbox", play, stage / "plan"): d.mkdir(parents=True, exist_ok=True)

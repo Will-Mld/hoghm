@@ -10,6 +10,7 @@ import marketplace
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 STATE = ROOT / ".release"
+VERSION = "app/VERSION"
 DIST, LOGS = STATE / "dist", STATE / "logs"
 FIXED = ("tests/", "idea-plugin-tests/", "tools/release/", ".gitignore")  # who judges the work. The agents change nothing here; they may add tests of their own
 UNSEEN = ("tests", "idea-plugin-tests", "tools/release", "idea-plugin/src")  # here nothing may lie that Git ignores: it would be used, and nobody would see it
@@ -70,6 +71,11 @@ def must(cmd, **kw):
 def git(*a):
     name, mail = place().get("author") or ("Hoghm", "hoghm@localhost")
     return must(["git", "-c", "user.name=" + name, "-c", "user.email=" + mail, *a]).strip()
+
+
+def version_at(commit):
+    """The version in a commit. Up to the first 0.7.5 the file lay in the folder above."""
+    return git("show", commit + ":" + (VERSION if git("ls-tree", "--name-only", commit, "--", VERSION) else "VERSION"))
 
 
 def local(f):
@@ -152,11 +158,11 @@ def begin():
             raise SystemExit("There are changes that are not saved in Git; a round begins from a saved state.")
         write(STATE / "branch.json", {"round": r["id"], "main": branch})
         git("switch", "-q", "-c", mine, r["base"])
-    old = max(([int(x) for x in re.findall(r"\d+", v)[:3]] for v in (git("show", r["base"] + ":VERSION"), r["counts"]["version"])))
+    old = max(([int(x) for x in re.findall(r"\d+", v)[:3]] for v in (version_at(r["base"]), r["counts"]["version"])))
     version = r.get("version") or "%d.%d.%d" % (old[0], old[1], old[2] + 1)
-    if (ROOT / "VERSION").read_text().strip() != version:
-        (ROOT / "VERSION").write_text(version + "\n", newline="\n")
-        save("Round %d begins: %s" % (r["round"], version), "VERSION")
+    if (ROOT / VERSION).read_text().strip() != version:
+        (ROOT / VERSION).write_text(version + "\n", newline="\n")
+        save("Round %d begins: %s" % (r["round"], version), VERSION)
     write(STATE / "version.json", {"round": r["id"], "version": version})
     return "Round %d: Hoghm %s is to be made. %s counts now. Branch %s, begun at %s." % (r["round"], version, r["counts"]["version"], mine, r["base"][:10])
 
@@ -174,8 +180,8 @@ def commit(folder):
         no("Git ignores these files, but they would be used: " + ", ".join(hidden[:10]))
     git("add", "-A")
     bent = [x.split("\t", 1)[1] for x in git("diff", "--cached", "--name-status", "--no-renames", r.get("judges") or r["base"], "--", *FIXED).splitlines() if x[0] != "A" or not MAY_ADD.fullmatch(x.split("\t", 1)[1])]
-    if bent or (ROOT / "VERSION").read_text().strip() != read(STATE / "version.json")["version"]:
-        no("these files must stay as they are: " + ", ".join(bent[:10] or ["VERSION"]))
+    if bent or (ROOT / VERSION).read_text().strip() != read(STATE / "version.json")["version"]:
+        no("these files must stay as they are: " + ", ".join(bent[:10] or [VERSION]))
     say = next((x for x in (words / "repair.md", words / "notes.md") if x.is_file()), None)
     try:
         new = save("Hoghm %s, round %d: %s\n\n%s" % (read(STATE / "version.json")["version"], r["round"], "repair" if say and say.name == "repair.md" else "what Main has chosen", plain(say.read_text(encoding="utf-8")).strip() if say else ""))
@@ -193,7 +199,7 @@ def commit(folder):
 def build():
     began, conf, r = time.time(), place(), round_now()
     (STATE / "build.json").unlink(missing_ok=True)
-    version = (ROOT / "VERSION").read_text().strip()
+    version = (ROOT / VERSION).read_text().strip()
     shutil.rmtree(DIST, ignore_errors=True)
 
     def no(text):
@@ -265,7 +271,7 @@ def talk():
 
 def wanted():
     """The list of what this version must be able to do, if there is one: [(number, requirement, how it is shown)]."""
-    f = ROOT / "docs" / ("ACCEPTANCE-%s.md" % (ROOT / "VERSION").read_text().strip())
+    f = ROOT / "docs" / ("ACCEPTANCE-%s.md" % (ROOT / VERSION).read_text().strip())
     rows = [[c.strip() for c in x.strip().strip("|").split("|")] for x in f.read_text(encoding="utf-8").splitlines() if re.match(r"\|\s*\d+\s*\|", x)] if f.is_file() else []
     return [(int(x[0]), x[1], re.findall(r"`([^`]+)`", x[-1])) for x in rows]
 

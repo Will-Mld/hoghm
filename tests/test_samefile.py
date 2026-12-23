@@ -4,7 +4,7 @@ from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 import agent_flow as af  # noqa: E402
 import claude_acp  # noqa: E402
 import hoghm as ho  # noqa: E402
@@ -287,7 +287,7 @@ class Crashes(Files):
             shutil.rmtree(self.rd, ignore_errors=True)
             self.fresh()
             self.new(self.two(*self.race()))
-            r = subprocess.run([PY, "-B", str(ROOT / "tests" / "crash_controller.py"), str(self.rd), str(n), "whole"], capture_output=True, text=True, timeout=60)
+            r = subprocess.run([PY, "-B", str(ROOT.parent / "tests" / "crash_controller.py"), str(self.rd), str(n), "whole"], capture_output=True, text=True, timeout=60)
             if r.returncode == 0:
                 break
             self.assertEqual(r.returncode, 9, r.stderr)

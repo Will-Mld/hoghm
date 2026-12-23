@@ -4,7 +4,7 @@ import json, os, re, shutil, sys, types, unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 from tests.test_hoghm import Base, Build, ROOT, af, ho  # noqa: E402
 from tests.test_steer import COUNT, loop, says  # noqa: E402
 from tests.test_talk import send  # noqa: E402

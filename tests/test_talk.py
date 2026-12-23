@@ -5,7 +5,7 @@ from multiprocessing.connection import Client
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 import agent_flow as af  # noqa: E402
 import hoghm as ho  # noqa: E402
 import hoghm_bus as bus  # noqa: E402

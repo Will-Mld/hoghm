@@ -4,7 +4,7 @@ It is fake_agent.py with a stdin that never ends. Only for tests. Usage: stubbor
 import io, os, runpy, subprocess, sys, threading, time
 from pathlib import Path
 
-HERE = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent.parent / "app"
 if "--late-exec" in sys.argv:  # the name of the process changes here: sh -> python
     sys.argv.remove("--late-exec")
     os.execv(sys.executable, [sys.executable, "-B", str(Path(__file__).resolve())] + sys.argv[1:])

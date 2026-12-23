@@ -4,7 +4,7 @@ import json, os, re, shutil, subprocess, sys, threading, unittest
 from pathlib import Path
 from unittest import mock
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 from tests.test_hoghm import PY, ROOT, Base, Build, af, ho  # noqa: E402
 import hoghm_air as air  # noqa: E402
 import hoghm_bus as bus  # noqa: E402

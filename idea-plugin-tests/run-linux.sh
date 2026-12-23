@@ -6,7 +6,7 @@
 # commands are real then. HOGHM_WORDS is the answer to the plan's questions (left out: it stops there); HOGHM_MINUTES the longest time (60).
 # HOGHM_RUN (a run's folder) in place of HOGHM_PLAN: continue this run. HOGHM_FLOW: the folder of the Hoghm that the panel works with (else the one beside this file).
 set -euo pipefail
-cd "$(dirname "$0")"; HERE=$PWD; FLOW=$(cd .. && pwd); IDE=${HOGHM_IDE:?folder of an installed IDEA}; PY=$(command -v python3)
+cd "$(dirname "$0")"; HERE=$PWD; TOP=$(cd .. && pwd); FLOW=$TOP/app; IDE=${HOGHM_IDE:?folder of an installed IDEA}; PY=$(command -v python3)
 ZIP=$(realpath "${1:-$(ls -t ../idea-plugin/dist/*.zip | head -1)}"); KEEP=${2:-}; STAMP=$(date +%Y%m%d-%H%M%S)
 ENV=${HOGHM_TEST_TMP:-$HOME/.cache}/hoghm-ide-$STAMP; EVID=$HERE/evidence/$STAMP; SHOP="$ENV/projects/my game Հայ"
 mkdir -p "$ENV"/{config/options,system,plugins,log,home,projects,tmp,results,classes,src} "$EVID"
@@ -36,7 +36,7 @@ with zipfile.ZipFile(jar) as i, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) 
 shutil.move(tmp, jar)
 PYTHON
 [ -n "${HOGHM_PROJECT:-}" ] && SHOP=$HOGHM_PROJECT || "$PY" -B make_plan.py "$ENV/projects/plan" "$SHOP"
-STAGE=$FLOW; FLOW=${HOGHM_FLOW:-$FLOW}
+STAGE=$TOP; FLOW=${HOGHM_FLOW:-$FLOW}
 if [ -z "${HOGHM_PROJECT:-}" ] && [ -d "$ENV/plugins/hoghm-idea/app" ]; then  # the Hoghm of the ZIP, in a home, as on a real PC; only its small Python is for Windows
   HOME="$ENV/home" "$PY" -B "$ENV/plugins/hoghm-idea/app/hoghm.py" home install > "$ENV/results/home-install.txt" 2>&1 || { echo "FAIL the home can't be made"; cat "$ENV/results/home-install.txt"; exit 1; }
   FLOW=$(ls -d "$ENV"/home/.hoghm/app/app-*); echo "INFO Hoghm from the ZIP: $(basename "$FLOW")"

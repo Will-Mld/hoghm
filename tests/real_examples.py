@@ -7,7 +7,7 @@ import json, os, sys, threading, time
 from pathlib import Path
 
 L = Path(sys.argv[1]).resolve()
-sys.path.insert(0, os.environ.get("HOGHM_APP") or str(Path(__file__).resolve().parent.parent))
+sys.path.insert(0, os.environ.get("HOGHM_APP") or str(Path(__file__).resolve().parent.parent / "app"))
 os.environ.update(HOGHM_NO_HELPERS="1", HOGHM_HOME=str(L / "t-real/home"))
 import agent_flow as af  # noqa: E402
 import hoghm as ho  # noqa: E402
