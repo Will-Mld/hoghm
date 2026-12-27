@@ -324,7 +324,7 @@ final class HoghmConsole extends JPanel {
     private void addProblem(String text) { talk.add(bubble("bad",-1,new HoghmLabelArea(text))); }
 
     private void addEntry(Model.ConsoleEntry e) {
-        if(e.projectDir()!=null && projectDir!=null && !e.projectDir().replace('\\','/').equalsIgnoreCase(projectDir.replace('\\','/')) && !PanelRules.same(e.projectDir(),projectDir))
+        if(e.projectDir()!=null && projectDir!=null && !e.projectDir().replace('\\','/').equalsIgnoreCase(projectDir.replace('\\','/')) && !dev.hoghm.idea.core.PanelRules.same(e.projectDir(),projectDir))
             talk.add(Ui.hint("in "+Objects.toString(e.project(),e.projectDir())));
         if(e.question()!=null) talk.add(bubble("you",1,new HoghmLabelArea(e.question())));
         if(e.text()!=null && !e.text().isEmpty()) talk.add(bubble("",-1,answer(e.text())));

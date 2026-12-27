@@ -38,6 +38,9 @@ class Systems(unittest.TestCase):
                 self.assertFalse(af.same_process(p.pid, "1000000000|"))
             finally:
                 p.kill()
+            until = time.time() + 5  # it takes a moment to end
+            while af.proc_identity(p.pid) and time.time() < until:
+                time.sleep(0.02)
             self.assertIsNone(af.proc_identity(p.pid), "dead and not yet collected")
             p.wait()
             self.assertIsNone(af.proc_identity(p.pid))
