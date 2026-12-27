@@ -33,7 +33,8 @@ public final class Model {
     public record DoctorLine(String name,Boolean ok,String text,String fix) {}
     public record FileRef(String what, String path) {}
     public record Chat(String session, String chat, String title) {}
-    public record Air(String controller, Chat mainChat,String agent) { public Air(String controller,Chat mainChat){this(controller,mainChat,null);} }
+    /** asks: Air asks the user about the group of this run, or will do it soon. */
+    public record Air(String controller, Chat mainChat,String agent,boolean asks) { public Air(String controller,Chat mainChat){this(controller,mainChat,null,false);} }
     public record Step(String step, String title, String kind, String by, String phase,
                        String state, String word, int attempt, String started, String ended,
                        String error, String progress, String result, List<FileRef> files,

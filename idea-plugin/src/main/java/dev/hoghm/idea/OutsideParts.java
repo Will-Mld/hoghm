@@ -94,6 +94,7 @@ final class OutsideParts {
         boolean seen=p.menu()?c.isVisible() && c.getParent()!=null && c.getParent().isShowing():shown(c,root,showing);
         o.addProperty("shown",seen);
         if(c instanceof AbstractButton b) o.addProperty("selected",b.isSelected());
+        if(c instanceof JComponent j && j.getClientProperty(Fold.OPEN) instanceof Boolean open) o.addProperty("open",open);
         if(p.menu()) o.addProperty("menu",true);
         Rectangle r=place(c,root);
         o.addProperty("x",r.x); o.addProperty("y",r.y); o.addProperty("w",r.width); o.addProperty("h",r.height);

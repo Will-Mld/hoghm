@@ -64,6 +64,18 @@ public final class HoghmService implements Disposable {
     public void select(String run) { synchronized(selectionLock){if(run!=null && runs.stream().anyMatch(r->Objects.equals(run,r.runDir()) && r.hidden()))return;selected=run;errors.select(run);}deliver(); }
     /** While the user is typing an answer, a run that somebody else starts doesn't push it aside. */
     public void typing(boolean value) { typing=value; }
+    private volatile Consumer<Model.Run> held=run->{};
+    /** What happens with a new run while the user is writing an answer. */
+    void whenHeldBack(Consumer<Model.Run> action) { held=action; }
+    private void holdBack(Model.Run run) { if(run!=null) show(()->{if(!disposed && !project.isDisposed())held.accept(run);}); }
+    private final Set<String> startedHere=java.util.concurrent.ConcurrentHashMap.newKeySet();
+    /** The user pressed Start on this plan in the panel, and may already look at another run when it begins. */
+    void startedHere(String run) { startedHere.add(run); }
+    /** A plan that waited in the list got its OK in Air or in a terminal: it is shown like a new one. */
+    private void hasBegun(Model.Run run) {
+        if(startedHere.remove(run.runDir()) || PanelRules.same(selected,run.runDir()) || run.hidden()) return;
+        if(typing) holdBack(run); else select(run.runDir());
+    }
     /** Chooses a run and brings its page to the front, also when the panel is only being made now. UI thread. */
     public void showRun(String run) { select(run);wanted=shows.isEmpty()?run:null;for(var l:shows)l.accept(run); }
     public String takeWanted() { String run=wanted;wanted=null;return run; }
@@ -98,6 +110,7 @@ public final class HoghmService implements Disposable {
                     String text=Files.readString(path);
                     Model.View v=Parser.view(text); Model.View prev=views.put(run.runDir(),v); stamps.put(run.runDir(),stamp);
                     if(prev!=null && !Objects.equals(prev.status(),v.status()) && Set.of("STOPPED","DONE","ENDED_BY_MAIN").contains(Objects.toString(v.status(),""))) refresh=true;
+                    if(PanelRules.begins(prev,v)) hasBegun(run);
                     if("alive".equals(run.controller())) for(Model.Item item:v.forMain())
                         if(notices.item(run.runDir(),item,true)) notifyRun(run.runDir(),"Your workflow waits for you: "+Objects.toString(item.title(),Objects.toString(item.text(),item.kind())),false);
                     if(prev!=null && !"DONE".equals(prev.status()) && !"ENDED_BY_MAIN".equals(prev.status()) && ("DONE".equals(v.status()) || "ENDED_BY_MAIN".equals(v.status())) && notices.ended(run.runDir())) notifyRun(run.runDir(),"The workflow is over: "+v.title(),true);
@@ -122,6 +135,7 @@ public final class HoghmService implements Disposable {
             boolean arrived=beginning.entrySet().removeIf(b->all.get(b.getKey())==null || "alive".equals(all.get(b.getKey()).controller()) || Set.of("DONE","ENDED_BY_MAIN").contains(Objects.toString(all.get(b.getKey()).status(),"")));
             boolean changed=arrived || !next.equals(runs) || !errors.display().isEmpty(); errors.listSucceeded();
             synchronized(selectionLock) {
+                holdBack(PanelRules.heldBack(selected,runs,next,!listed,typing));
                 String chosen=PanelRules.selection(selected,runs,next,!listed,typing);boolean selectionChanged=!Objects.equals(chosen,selected);
                 runs=next;listed=true;if(selectionChanged){selected=chosen;errors.initializeSelection(selected);changed=true;}
             }

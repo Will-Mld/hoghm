@@ -6,6 +6,7 @@
 # At the end it stops only its own processes (their command line names this tour's folder) and checks that the user's IDEA settings didn't change.
 set -uo pipefail
 cd "$(dirname "$0")"; ONLY=${ONLY:-}
+export HOGHM_PATIENCE=${HOGHM_PATIENCE:-1} WSLENV=${WSLENV:+$WSLENV:}HOGHM_PATIENCE
 IDEW=${HOGHM_IDE:?the Windows folder of an IDEA 2026.2 or newer}; IDE=$(wslpath -u "$IDEW")
 WJ=${HOGHM_WRAP:-env}; PYW=${HOGHM_PYW:?the folder of a Windows Python}
 ZIP=${1:-$(ls -t ../idea-plugin/dist/*.zip | head -1)}; KEEP=${2:-}; STAMP=$(date +%Y%m%d-%H%M%S); MCP=${MCP:-on}; MCPPORT=${MCPPORT:-64361}

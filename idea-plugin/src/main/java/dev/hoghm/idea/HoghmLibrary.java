@@ -97,32 +97,72 @@ final class HoghmLibrary extends JPanel {
         return cell;
     }
 
+    private static final Duration PATIENCE=Duration.ofSeconds(60);  // on a slow PC, while IDEA starts, Hoghm can need more than 15 seconds
+    private static final int TRIES=3;
+    private boolean reading, again;  // one reading at a time; again: something has changed since it began
+
     void refresh() {
-        if(modern) service.request(Commands::demos,Duration.ofSeconds(15),r->{
-            try { demos=Parser.demos(r.stdout()); }
-            catch(RuntimeException ex) { demos=List.of(OLD_DEMO); }
-            readLibrary();
-        },error->{
-            if(PanelRules.unknownCommand(error)) demos=List.of(OLD_DEMO);  // a Hoghm without the list of demos has one
-            readLibrary();
-        });
+        if(reading) {
+            again=true;
+            return;
+        }
+        reading=true;
+        if(model.isEmpty()) list.getEmptyText().setText("Loading…");
+        if(modern) readDemos(1);
         else {
             demos=List.of(OLD_DEMO);
-            readLibrary();
+            readLibrary(1);
         }
     }
 
-    private void readLibrary() {
-        service.request(c->c.library(project),Duration.ofSeconds(15),r->{
-            try { fill(Parser.library(r.stdout())); }
-            catch(RuntimeException ex) { problem(Objects.toString(ex.getMessage(),ex.toString())); }
-        },this::problem);
+    private void readDemos(int turn) {
+        service.request(Commands::demos,PATIENCE,r->{
+            try { demos=Parser.demos(r.stdout()); }
+            catch(RuntimeException ex) { demos=List.of(OLD_DEMO); }
+            readLibrary(1);
+        },error->{
+            if(PanelRules.unknownCommand(error)) demos=List.of(OLD_DEMO);  // a Hoghm without the list of demos has one
+            else if(turn<TRIES) {
+                slow();
+                readDemos(turn+1);
+                return;
+            }
+            readLibrary(1);
+        });
     }
 
+    private void readLibrary(int turn) {
+        service.request(c->c.library(project),PATIENCE,r->{
+            try { fill(Parser.library(r.stdout())); }
+            catch(RuntimeException ex) { problem(Objects.toString(ex.getMessage(),ex.toString())); }
+            read();
+        },error->{
+            if(turn<TRIES) {
+                slow();
+                readLibrary(turn+1);
+                return;
+            }
+            problem(error);
+            read();
+        });
+    }
+
+    private void read() {
+        reading=false;
+        if(!again) return;
+        again=false;
+        refresh();
+    }
+
+    private void slow() { if(model.isEmpty()) list.getEmptyText().setText("Still loading. This PC is busy…"); }
+
+    /** What was read before stays; without it the words say why, and a button tries again. */
     private void problem(String why) {
+        if(!model.isEmpty()) return;
         list.getEmptyText().setText("The list could not be read");
         details.removeAll();
         details.add(HoghmLabelArea.colored(why,"bad"));
+        details.add(Ui.link("Try again","hoghm.library.again",this::refresh));
         details.revalidate();
         details.repaint();
     }

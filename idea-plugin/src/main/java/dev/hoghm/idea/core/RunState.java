@@ -1,6 +1,6 @@
 package dev.hoghm.idea.core;
 
-import java.util.List;
+import java.util.*;
 
 /** What a run is doing, as far as its user has to know it. The buttons beside its title follow from this. */
 public enum RunState {
@@ -30,6 +30,35 @@ public enum RunState {
             case NONE, REVIEW, ELSEWHERE -> List.of();
         };
     }
+
+    /** The files to open when a run is over: first what its last steps made (of a command: what it printed), then the results of the steps before, in their order. */
+    public static List<Model.FileRef> results(Model.View view) {
+        List<Model.FileRef> out=new ArrayList<>(), before=new ArrayList<>();
+        for(Model.Step s:view.steps()) for(Model.FileRef f:s.files()) {
+            if(f.path()==null) continue;
+            boolean last=last(view,s);
+            if("result".equals(f.what()) || last && !"agent".equals(s.kind()) && "output".equals(f.what())) (last?out:before).add(new Model.FileRef(Objects.toString(s.title(),s.step()),f.path()));
+        }
+        out.addAll(before);
+        return out;
+    }
+
+    /** No agent and no command comes after it. */
+    public static boolean last(Model.View view,Model.Step step) {
+        if(!work(step)) return false;
+        Set<String> seen=new HashSet<>();
+        Deque<String> todo=new ArrayDeque<>(List.of(step.step()));
+        while(!todo.isEmpty()) {
+            String from=todo.pop();
+            for(Model.Edge e:view.edges()) if(from.equals(e.from()) && seen.add(e.to())) {
+                if(view.steps().stream().anyMatch(s->s.step().equals(e.to()) && work(s))) return false;
+                todo.push(e.to());
+            }
+        }
+        return true;
+    }
+
+    private static boolean work(Model.Step s) { return Set.of("agent","tool","deterministic-check").contains(Objects.toString(s.kind(),"")); }
 
     /** For the colour of a run: "good", "bad", "untested", "waits", "works" or "rests". */
     public static String mood(Model.Run run,Model.View view) {

@@ -379,6 +379,12 @@ class Gates(Base):
         for given in ({}, {"q-ask": "green"}):
             with self.assertRaises(ho.Problem):
                 ho.check_answer(*ho.load_run(self.rd), {"gate": "ask", "round": 1, "action": "RESUME", "words": "w", "messageId": "m", "answers": given})
+        plan, st = ho.load_run(self.rd)
+        said = lambda words: ho.check_answer(plan, st, {"gate": "ask", "round": 1, "action": "RESUME", "words": words, "messageId": "m", "answers": {}})
+        self.assertEqual([said(w)["q-ask"] for w in ("blue", "Blue.", " “BLUE” ")], ["blue"] * 3)  # 23 Dec: "White" was refused
+        for words in ("not blue", "red or blue", "I think blue"):  # nobody guesses; the refusal says how it is written
+            with self.assertRaisesRegex(ho.Problem, r"q-ask = red \| blue"):
+                said(words)
         self.answer(answers={"q-ask": "blue"}, words="take blue please")
         self.assertEqual(self.go(), "DONE")
         self.assertIn("Main's answer: blue", (self.rd / "logs" / "z-1.prompt.md").read_text())

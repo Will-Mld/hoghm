@@ -173,6 +173,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         passReview(second);
         edt(() -> { service.select(run.toString()); return null; });
         check("the first one still waits with its question", waitFor(20, () -> text("hoghm.turn.text").contains("with a board")), text("hoghm.turn.text"));
+        check("a plan that was started here doesn't come back to the front when it begins", !later(6000 * PATIENCE, () -> !PanelRules.same(service.snapshot().selected(), run.toString())) && on("hoghm.answer"), service.snapshot().selected());
         edt(() -> { ((JTextComponent) named("hoghm.answer")).setText("Yes, ha"); return null; });
         Component field = named("hoghm.answer");
         edt(() -> { service.refresh(); return null; });
@@ -392,8 +393,8 @@ public final class HoghmSelfTest implements ApplicationStarter {
             check("Plan in Air, without the agent in Air: it offers to add it, or to plan here", on("hoghm.notice.add") && text("hoghm.notice.text").contains("Codex + messages"), text("hoghm.notice.text"));
             press("hoghm.notice.plan");
             check("Plan it here: the talk with Hoghm, and what to write", Front.HOGHM.equals(page()) && on("hoghm.console.input") && text("hoghm.notice.text").contains("Write below"), text("hoghm.notice.text"));
-            edt(() -> { ((HoghmPanel) panel).notice().put(null); return null; });
             click("hoghm.tab.workflows");
+            check("on another page this hint is gone", !text("hoghm.notice.text").contains("Write below"), text("hoghm.notice.text"));
             service.planInAir();
         }
         check("Plan in Air: says what to do", waitFor(20, () -> NOTICES.size() == before + 1 && NOTICES.get(before).getContent().contains("Codex + messages")), titles());
@@ -782,7 +783,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         Path f = stand.resolve("calls.log");
         if (!Files.exists(f)) return List.of();
         String all = Files.readString(f);  // the last line may just be being written
-        return all.substring(0, all.lastIndexOf('\n') + 1).lines().map(x -> JsonParser.parseString(x).getAsJsonObject()).toList();
+        return all.substring(0, all.lastIndexOf('\n') + 1).lines().filter(x -> !x.isBlank()).map(x -> JsonParser.parseString(x).getAsJsonObject()).toList();  // two programs writing at once can leave an empty line
     }
     private boolean called(String... start) {
         try { return calls().stream().anyMatch(c -> { var a = c.getAsJsonArray("args"); for (int i = 0; i < start.length; i++) if (a.size() <= i || !a.get(i).getAsString().equals(start[i])) return false; return true; }); }
@@ -975,6 +976,25 @@ public final class HoghmSelfTest implements ApplicationStarter {
         check("and the panel says what to do there", waitFor(10, () -> text("hoghm.notice.text").contains("Main's chat is open in Air") && text("hoghm.notice.text").contains("Main says: Hello! I have read the task.")), text("hoghm.notice.text"));
         check("and that Air will ask for the group", text("hoghm.notice.text").contains("Allow for This Session"), text("hoghm.notice.text"));
         shot("w2-main-open", new int[][]{{1400, 340}, {300, 700}});
+        // ---- the plan of this workspace gets its OK in Air, while another run is shown
+        JsonObject card = new JsonObject(); card.addProperty("folder", dir.resolve(".hoghm").resolve("work").resolve("checkers").toString()); card.addProperty("title", "Three agents play checkers");
+        JsonObject offered = sample("view-review-talk.json"); offered.add("workspace", card);
+        JsonObject inAir = new JsonObject(); inAir.addProperty("controller", "hoghm-1"); inAir.addProperty("asks", true);
+        Path group = played("group-1", offered, new JsonObject());
+        waitFor(30, () -> PanelRules.same(service.snapshot().selected(), group.toString()));
+        edt(() -> { service.select(null); return null; });
+        check("the plan only waits: Main's line stays", !later(4000, () -> !text("hoghm.notice.text").contains("Main's chat is open in Air")), text("hoghm.notice.text"));
+        JsonObject works = offered.deepCopy(); works.add("forMain", new JsonArray()); works.addProperty("status", "RUNNING"); works.addProperty("statusWord", "running"); works.add("air", inAir);
+        works.getAsJsonArray("steps").forEach(s -> { if ("agent".equals(s.getAsJsonObject().get("kind").getAsString())) s.getAsJsonObject().addProperty("state", "RUNNING"); });
+        Files.writeString(group.resolve("view.json"), works.toString());
+        check("its OK came in Air: the panel shows it", waitFor(30, () -> PanelRules.same(service.snapshot().selected(), group.toString())), service.snapshot().selected());
+        check("the line says now what Air asks", waitFor(10, () -> text("hoghm.notice.text").contains("works.") && text("hoghm.notice.text").contains("Allow for This Session") && !text("hoghm.notice.text").contains("Tell it there")), text("hoghm.notice.text"));
+        JsonObject quiet = works.deepCopy(); quiet.getAsJsonObject("air").addProperty("asks", false);
+        Files.writeString(group.resolve("view.json"), quiet.toString());
+        check("Air has its answer: the line is gone", waitFor(10, () -> text("hoghm.notice.text").isBlank()), text("hoghm.notice.text"));
+        JsonObject away = JsonParser.parseString(Files.readString(group.resolve("played.json"))).getAsJsonObject(); away.addProperty("hidden", true); Files.writeString(group.resolve("played.json"), away.toString());
+        edt(() -> { service.select(null); service.refresh(); return null; });
+        waitFor(20, () -> service.snapshot().runs().stream().allMatch(r -> !PanelRules.same(r.runDir(), group.toString()) || r.hidden()));
         int before = rows();
         List<Path> old = runs(dir);
         click("hoghm.tab.library");
@@ -1225,8 +1245,11 @@ public final class HoghmSelfTest implements ApplicationStarter {
         waitFor(40, () -> { Model.View v = view(run); return v != null && (!v.forMain().isEmpty() || v.steps().stream().anyMatch(x -> !List.of("WAITING", "PLANNED").contains(x.state()))); });
         Model.View v = view(run);
         if (v == null || v.forMain().stream().noneMatch(Model.Item::plan)) return;
-        Thread.sleep(500);
-        for (Notification n : NOTICES) if (n.getContent().replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&").endsWith(Objects.toString(v.title(), "\0"))) REVIEWS.add(n);
+        int seen = REVIEWS.size();
+        waitFor(5, () -> {  // the notice about this plan comes a moment after its view
+            for (Notification n : NOTICES) if (!REVIEWS.contains(n) && n.getContent().replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&").endsWith(Objects.toString(v.title(), "\0"))) REVIEWS.add(n);
+            return REVIEWS.size() > seen;
+        });
         HoghmService s = HoghmService.get(project);
         edt(() -> { s.select(run.toString()); return null; });
         waitFor(20, () -> on("hoghm.turn.plan.ok"));
@@ -1461,8 +1484,10 @@ public final class HoghmSelfTest implements ApplicationStarter {
         if (e.get() != null) throw new RuntimeException(e.get());
         return r.get();
     }
+    /** HOGHM_PATIENCE: how many times longer a busy PC may take. What has to happen stays the same. */
+    private static final int PATIENCE = Integer.getInteger("hoghm.test.patience", 1);
     private static boolean waitFor(int seconds, BooleanSupplier s) throws InterruptedException {
-        for (long end = System.nanoTime() + seconds * 1_000_000_000L; System.nanoTime() < end; Thread.sleep(200)) if (s.getAsBoolean()) return true;
+        for (long end = System.nanoTime() + seconds * PATIENCE * 1_000_000_000L; System.nanoTime() < end; Thread.sleep(200)) if (s.getAsBoolean()) return true;
         return s.getAsBoolean();
     }
     private void check(String name, boolean ok, String detail) { if (ok) pass++; else fail++; line((ok ? "PASS " : "FAIL ") + name + (ok || detail == null ? "" : "  -- " + detail)); }

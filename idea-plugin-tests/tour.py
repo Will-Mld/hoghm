@@ -2,12 +2,14 @@
 is pressed at least once, taken from what the panel lists, and what it did is checked. Played agents only: no model, no real Air.
 Usage (Windows Python): tour.py ENV EVIDENCE [--mcp-port N]. Writes EVIDENCE/tour-result.md and a picture after each press.
 Exit 3: a window that asks for a licence, an agreement, a sign-in or a consent is open (it is not answered); 4: the panel never opened."""
-import argparse, json, re, shutil, sys, time, urllib.request
+import argparse, json, os, re, shutil, sys, time, urllib.request
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent; SRC = HERE.parent
 sys.path.insert(0, str(SRC / "tools"))
 import outside  # noqa: E402
+
+PATIENCE = int(os.environ.get("HOGHM_PATIENCE") or 1)  # how many times longer a busy PC may take; what has to happen stays the same
 
 PRESSABLE = {"button", "link", "tab", "menu-item", "check"}
 ASKING = re.compile(r"licen|agreement|eula|consent|sign in|log in|trial|activat|enable mcp|privacy|data sharing", re.I)
@@ -152,6 +154,8 @@ class Tour:
         if o["notice"] != b["notice"] and o["notice"]: out.append("notice: " + o["notice"][:120])
         came = sorted({base(r) for r in o["shown"]} - {base(r) for r in b["shown"]} - {base(m) for m in o["menu"]})
         went = sorted({base(r) for r in b["shown"]} - {base(r) for r in o["shown"]} - {base(m) for m in b["menu"]})
+        turned = [base(r) for r, x in o["shown"].items() if r in b["shown"] and x.get("open") != b["shown"][r].get("open")]
+        if turned: out.append("opened or closed: " + ", ".join(turned)[:120])
         if came: out.append("+" + ", ".join(x for x in came if x)[:120])
         if went: out.append("-" + ", ".join(x for x in went if x)[:120])
         return "; ".join(out) or "nothing seen"
@@ -159,7 +163,11 @@ class Tour:
     def before(s, kind, name, words, dialog):
         """What a person does before the press: types, chooses, ticks a row of a window's table, chooses in a window's list."""
         if kind == "tick":  # ticked afterwards, whatever it was before
-            rows = next((x.get("rows") or [] for d in s.dialogs() if d["id"] == dialog for x in d["parts"] if x["ref"] == name), [])
+            end = time.monotonic() + PATIENCE * 20  # until the row is listed
+            while True:
+                rows = next((x.get("rows") or [] for d in s.dialogs() if d["id"] == dialog for x in d["parts"] if x["ref"] == name), [])
+                if any(words in r for r in rows) or time.monotonic() > end: break
+                time.sleep(1)
             if not any(words in r and r.startswith("[x]") for r in rows): s.post("dialog", dialog=dialog, press={"name": name, "row": words, "column": 0}); time.sleep(0.5)
         elif kind == "pick":  # the list may still be filled
             for n in range(20):
@@ -182,7 +190,7 @@ class Tour:
                         time.sleep(1)  # the list is still being read
             except outside.Refused as x:
                 s.problem("Before %s (%s): %s %s" % (ref, state, kind, x.why))
-        end = time.monotonic() + 20  # a window that is still busy with the press before
+        end = time.monotonic() + PATIENCE * 20  # a window that is still busy with the press before
         while dialog and time.monotonic() < end and not any(x["ref"] == ref and x.get("enabled") for d in s.dialogs() if d["id"] == dialog for x in d["parts"]): time.sleep(0.5)
         b, c0, a0 = s.look(), len(s.calls()), len(s.airs())
         how = {"name": ref, **({"row": row} if row is not None else {}), **({"right": True} if right else {})}
@@ -193,7 +201,7 @@ class Tour:
         except outside.Refused as x:
             refused = "%s %s" % (x.code, x.why)
         want = e.get("want", ["changed"])
-        end, ok, o = time.monotonic() + e.get("wait", 10), False, b
+        end, ok, o = time.monotonic() + PATIENCE * e.get("wait", 10), False, b
         while not refused:
             time.sleep(0.4)
             o = s.look(); calls, airs = s.calls()[c0:], s.airs()[a0:]
@@ -211,7 +219,7 @@ class Tour:
         print("%s %s [%s] %s" % ("PASS" if ok else "FAIL", label, state, what), flush=True)
         s.answer(b, e.get("answer"))
         if e.get("then") and ok:  # what the answer of the window leads to
-            end = time.monotonic() + e.get("wait", 10)
+            end = time.monotonic() + PATIENCE * e.get("wait", 10)
             while not (ok := all(s.holds(w, b, s.look(), s.calls()[c0:], s.airs()[a0:]) for w in e["then"])) and time.monotonic() < end: time.sleep(0.5)
             r = s.rows[-1]
             s.rows[-1] = (r[0], r[1], r[2] + "; then: " + s.did(b, s.look(), s.calls()[c0:], s.airs()[a0:]), r[3] + " and then " + " and ".join(e["then"]), "PASS" if ok else "FAIL", r[5])
@@ -316,7 +324,7 @@ class Tour:
         if s.look()["menu"]:
             try: s.post("show", page=s.panel().get("page") or "hoghm")
             except outside.Refused: pass
-        end = time.monotonic() + 90  # an example on its way into the project and into Main's chat: one at a time
+        end = time.monotonic() + PATIENCE * 90  # an example on its way into the project and into Main's chat: one at a time
         while time.monotonic() < end and re.match(r"works: (Copying|Main reads|Looking)", s.look()["notice"]): time.sleep(1)
 
     def dialog_sweep(s, state, opener_press, title, skip=(), over=None, closers=("Cancel", "Close", "OK"), ready=None):
@@ -328,7 +336,7 @@ class Tour:
                 opener_press(); d = s.window(title, wait=15)
                 if not d:
                     s.problem("The window “%s” did not open for %s" % (title, state)); return
-                end = time.monotonic() + 40
+                end = time.monotonic() + PATIENCE * 40
                 while ready and time.monotonic() < end and not any(base(p["ref"]) == ready for p in d["parts"]):
                     time.sleep(1); d = s.window(title) or d
             s.note(state, d["parts"], "dialog")
@@ -350,7 +358,7 @@ class Tour:
             s.settle()
 
     def window(s, title, wait=0):
-        end = time.monotonic() + wait
+        end = time.monotonic() + PATIENCE * wait
         while True:
             d = [x for x in s.dialogs() if title.lower() in (x.get("title") or "").lower()]
             if d or time.monotonic() >= end: return d[-1] if d else None
@@ -392,7 +400,7 @@ class Tour:
     def pick(s, title, wait=25):
         """Chooses the run with this title in the list of Workflows."""
         s.post("show", page="workflows")
-        end = time.monotonic() + wait
+        end = time.monotonic() + PATIENCE * wait
         while time.monotonic() < end:
             try:
                 p = s.panel(); runs = [x for x in p["parts"] if x["ref"] == "hoghm.runs"]
@@ -436,12 +444,12 @@ class Tour:
     def hold(s):
         """For trying things by hand: a made-up run is chosen, then the IDEA stays until ENV/stop exists (at most 15 minutes)."""
         s.fresh("tour-steps", "view-running.json", "Tour: the steps")
-        end = time.monotonic() + 900
+        end = time.monotonic() + PATIENCE * 900
         while time.monotonic() < end and not (s.env / "stop").exists(): time.sleep(2)
 
     def first_start(s):
         st = "first start"
-        end = time.monotonic() + 60
+        end = time.monotonic() + PATIENCE * 60
         while time.monotonic() < end and not s.text(s.look(), "hoghm.hello"): time.sleep(1)
         if "Hello" not in s.text(s.look(), "hoghm.hello"): s.problem("The first words of Hoghm did not come within a minute: " + s.text(s.look(), "hoghm.console")[:200])
         s.picture("first-start.png")
@@ -454,30 +462,46 @@ class Tour:
         st = "talk with Hoghm"
         s.post("show", page="hoghm"); time.sleep(1)
         for word in ("hoghm.console.no", "hoghm.console.yes"):  # a repair waits for the user's yes; this one finds nothing to delete here
-            end = time.monotonic() + 60  # the question before is still there, greyed out, until Hoghm has taken the answer
+            end = time.monotonic() + PATIENCE * 60  # the question before is still there, greyed out, until Hoghm has taken the answer
             while time.monotonic() < end and any(base(r).startswith("hoghm.console.") and base(r)[14:] in ("yes", "no") for r in s.look()["shown"]): time.sleep(1)
             s.post("type", name="hoghm.console.input", text="Delete the old program files.\nFAKE: answer I can delete them.|DO: fix old-files")
             s.post("press", name="hoghm.console.ask")
-            end = time.monotonic() + 60
+            end = time.monotonic() + PATIENCE * 60
             while time.monotonic() < end and not any(base(r) == word for r in s.look()["shown"]): time.sleep(1)
             if any(base(r) == word for r in s.look()["shown"]): s.press(st, word, s.expect(word))
             else: s.problem("Hoghm did not ask before it deletes (no Yes, do it / No): " + s.text(s.look(), "hoghm.console")[-300:])
 
+    def started(s):
+        """A plan that the last entry has started brings its own page when it is there, as after a press on Start: wait for that before the next entry."""
+        end = time.monotonic() + PATIENCE * 40
+        while time.monotonic() < end and any("Starting the workflow" in (n.get("text") or "") for n in s.panel().get("notices") or [] if n.get("shown")): time.sleep(1)
+        time.sleep(2)
+
+    def library_rows(s):
+        """The Library with its list, which can need some seconds the first time."""
+        s.post("show", page="library"); end = time.monotonic() + PATIENCE * 30
+        while True:
+            time.sleep(1)
+            rows = next((x.get("rows") or [] for x in s.panel()["parts"] if x["ref"] == "hoghm.library.list"), [])
+            if rows or time.monotonic() > end: return rows
+
     def library(s):
         st = "Library"
-        s.post("show", page="library"); time.sleep(2)
-        lib = [x for x in s.panel()["parts"] if x["ref"] == "hoghm.library.list"]
-        rows = lib[0].get("rows", []) if lib else []
+        rows = s.library_rows()
         if not rows: s.problem("The Library lists nothing")
         heads = {"Demos", "Examples", "Agents", "Rules", "Servers", "Skills"}
         for r in rows:
             if r.split(" · ")[0].strip() in heads or r.strip().isupper(): continue  # the heads of the groups
-            s.post("show", page="library")
+            s.started(); s.post("show", page="library")
             try: s.post("choose", name="hoghm.library.list", item=r)
             except outside.Refused as x: s.problem("Library row “%s” can't be chosen: %s" % (r, x.why)); continue
             time.sleep(1)
             key = r.split(" · ")[0].strip()
-            details = s.text(s.look(), "hoghm.library.details")
+            end = time.monotonic() + PATIENCE * 5
+            while True:
+                details = s.text(s.look(), "hoghm.library.details")
+                if key[:12].lower() in details.lower() or time.monotonic() > end: break
+                time.sleep(0.3)
             s.rows.append(("hoghm.library.list (chose “%s”)" % key[:40], st, "details: " + details[:90].replace("|", "/"), "its details are shown",
                            "PASS" if key[:12].lower() in details.lower() else "FAIL", ""))
             def back(r=r):
@@ -502,7 +526,7 @@ class Tour:
         back = lambda: (s.settle(), s.post("show", page="workflows"), time.sleep(1))
         s.sweep(st, back, skip={"hoghm.tab.hoghm", "hoghm.tab.library"})
         # Hide was the last press: once the list knows it (the panel reads it again every few seconds), nothing is left and the empty list offers its two ways
-        end = time.monotonic() + 30
+        end = time.monotonic() + PATIENCE * 30
         while time.monotonic() < end and not any(base(r) == "hoghm.empty.demo" for r in s.look()["shown"]): time.sleep(1)
         for name in ("hoghm.empty.plan", "hoghm.empty.demo"):
             if name in s.pressed: continue
@@ -603,7 +627,7 @@ class Tour:
             s.post("show", page="workflows"); time.sleep(1)
             if any(base(r) == "hoghm.back" for r in s.look()["shown"]): s.post("press", name="hoghm.back"); time.sleep(1.5)
             rows = lambda: [r for x in s.panel()["parts"] if x["ref"] == "hoghm.runs" for r in x.get("rows") or []]
-            end = time.monotonic() + 25  # until each is listed once: for a moment the list still has the one before, with the same title
+            end = time.monotonic() + PATIENCE * 25  # until each is listed once: for a moment the list still has the one before, with the same title
             while time.monotonic() < end and any(sum(t in r for r in rows()) != 1 for t in ("Tour: one to hide", "Tour: one to delete")): time.sleep(0.5)
         two()
         setup(); s.picture("workflows.png")
@@ -660,13 +684,13 @@ class Tour:
             slow = s.stand / "slow.json"; slow.write_text('{"workspace": 6}', encoding="utf-8")  # the first one is still on its way at the second press
             try:
                 s.post("choose", name="hoghm.library.list", item=two[0]); time.sleep(1); s.post("press", name="hoghm.library.use")
-                end = time.monotonic() + 20  # first it looks at Air; its own next words would take the place of the answer
+                end = time.monotonic() + PATIENCE * 20  # first it looks at Air; its own next words would take the place of the answer
                 while time.monotonic() < end and not s.look()["notice"].startswith("works: Copying"): time.sleep(0.1)
                 s.post("choose", name="hoghm.library.list", item=two[1]); time.sleep(0.5)
                 s.press(st + " (a second one at once)", "hoghm.library.use", {"want": ["notice:still being opened"], "say": "it says to wait for the first one", "wait": 5})
             finally:
                 slow.unlink(missing_ok=True)
-            end = time.monotonic() + 60
+            end = time.monotonic() + PATIENCE * 60
             while time.monotonic() < end and not any(base(r) in ("hoghm.notice.add", "hoghm.notice.retry") for r in s.look()["shown"]): time.sleep(1)
         for name in ("hoghm.notice.add", "hoghm.notice.retry", "hoghm.notice.here"):
             if name in s.pressed: continue
@@ -676,7 +700,7 @@ class Tour:
             if not ex: break
             s.post("choose", name="hoghm.library.list", item=ex); time.sleep(1)
             s.post("press", name="hoghm.library.use")
-            end = time.monotonic() + 40
+            end = time.monotonic() + PATIENCE * 40
             while time.monotonic() < end and not any(base(r) == name for r in s.look()["shown"]):
                 time.sleep(1)
                 if name == "hoghm.notice.retry" and any(base(r) == "hoghm.notice.add" for r in s.look()["shown"]):
@@ -702,29 +726,28 @@ class Tour:
     def demo(s):
         """The demo, played: the plan, a question, the choice of findings, the end."""
         st = "demo played"
-        s.settle(); s.post("show", page="library"); time.sleep(1)
-        lib = [x for x in s.panel()["parts"] if x["ref"] == "hoghm.library.list"]
-        demo = next((r for r in (lib[0].get("rows") or []) if "puzzle" in r.lower()), None) if lib else None
+        s.settle(); s.started()
+        demo = next((r for r in s.library_rows() if "puzzle" in r.lower()), None)
         if not demo: s.problem("No demo in the Library"); return
         s.post("choose", name="hoghm.library.list", item=demo); time.sleep(1)
         if not s.press(st, "hoghm.library.play", {"want": ["call:demo", "page:workflows"], "wait": 40}): return
         for name, want, wait, before in (("hoghm.turn.plan.ok", ["call:approve"], 60, []), ("hoghm.choice.send.1", ["call:reply"], 120, []),
                                          ("hoghm.finding.1", ["changed"], 120, []), ("hoghm.gate.continue", ["call:answer"], 30, [])):
-            end = time.monotonic() + wait
+            end = time.monotonic() + PATIENCE * wait
             while time.monotonic() < end and not any(base(r) == name and x.get("enabled") for r, x in s.look()["shown"].items()): time.sleep(1.5)
             if not any(base(r) == name for r in s.look()["shown"]):
                 s.problem("In the played demo %s did not come: %s" % (name, s.text(s.look(), "hoghm.turn")[:200])); return
             if name == "hoghm.choice.send.1":
                 s.notice_button(st)
             s.press(st, name, {"want": want, "wait": 20, "before": before})
-        end = time.monotonic() + 180
+        end = time.monotonic() + PATIENCE * 180
         while time.monotonic() < end and not any(base(r) == "hoghm.run.results" for r in s.look()["shown"]): time.sleep(2)
         done = any(base(r) == "hoghm.run.results" for r in s.look()["shown"])
         s.rows.append(("(the played demo)", st, s.text(s.look(), "hoghm.run.state")[:80], "it ends as done", "PASS" if done else "FAIL", ""))
         if done:
             s.press(st, "hoghm.run.results", {"want": ["menu"]})
             o = s.look()
-            if o["menu"]: s.press(st, o["menu"][0], {"want": ["editor:.md"], "say": "a result opens in the editor"})
+            if o["menu"]: s.press(st, o["menu"][0], {"want": ["editor:.out.txt"], "say": "what the last step made comes first: the picture"})
             s.settle()
 
     def shot(s, name, what="ide"):
@@ -736,7 +759,7 @@ class Tour:
 
     def pictures(s):
         """Only with ONLY=pictures: the pictures for the Marketplace page, along the played demo."""
-        end = time.monotonic() + 60
+        end = time.monotonic() + PATIENCE * 60
         while time.monotonic() < end and not s.text(s.look(), "hoghm.hello"): time.sleep(1)
         time.sleep(150)  # IDEA indexes the project first ("Analyzing…" in the pictures)
         s.settle(); time.sleep(2); s.shot("page-1-hoghm.png"); s.shot("panel-1-hoghm.png", "panel")
@@ -751,13 +774,13 @@ class Tour:
         s.shot("page-2-library.png"); s.shot("panel-2-library.png", "panel")
         s.post("press", name="hoghm.library.play")
         for n, (name, pic) in enumerate((("hoghm.turn.plan.ok", "plan"), ("hoghm.choice.send.1", "question"), ("hoghm.finding.1", "findings"), ("hoghm.gate.continue", "gate")), 3):
-            end = time.monotonic() + 120
+            end = time.monotonic() + PATIENCE * 120
             while time.monotonic() < end and not any(base(r) == name and x.get("enabled") for r, x in s.look()["shown"].items()): time.sleep(1.5)
             if not any(base(r) == name for r in s.look()["shown"]):
                 s.problem("In the played demo %s did not come" % name); return
             time.sleep(2); s.shot("page-%d-%s.png" % (n, pic)); s.shot("panel-%d-%s.png" % (n, pic), "panel")
             s.post("press", name=name); time.sleep(2)
-        end = time.monotonic() + 180
+        end = time.monotonic() + PATIENCE * 180
         while time.monotonic() < end and not any(base(r) == "hoghm.run.results" for r in s.look()["shown"]): time.sleep(2)
         time.sleep(2); s.shot("page-7-done.png"); s.shot("panel-7-done.png", "panel")
         s.post("press", name="hoghm.run.results"); time.sleep(2)

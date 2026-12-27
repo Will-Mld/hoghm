@@ -1,5 +1,13 @@
 # What is new in Hoghm
 
+## 0.7.6
+- The Library no longer gives up after 15 seconds when the PC is busy: it waits longer, tries again by itself, and keeps the list that it has. If it still can't be read, there is a button to try again.
+- With real agents in Air, Hoghm asks for one chat at a time whether it may join the group, and waits for your answer. So "Allow for This Session" also counts for the other chats. After a no it doesn't ask again.
+- The line about Main's chat goes away when the workflow has started, and the hint for planning in the talk goes away when you open another page.
+- A plan that gets its OK in Air or in a terminal is shown in the panel, also when another workflow was shown before. While you are writing an answer the panel stays where it is, and a line with a button leads to the new workflow.
+- "Open the results" begins with what the last steps made, for example the picture of the coding puzzle or the final board, and lists the files of the earlier steps below.
+- When a question has fixed answers, Main is told how to send one, and an answer that is just one of them is understood. Before, "White" was refused in the checkers demo.
+
 ## 0.7.5
 - Say what you want in the talk with Hoghm, and it makes the plan: it stands under Workflows with its Start button. This needs neither Air nor a file. If you want something different before it starts, say it there too. "Plan your own work" now leads there.
 - One press on Start is always enough, and the panel says at once that the workflow is starting. Before, the OK could be saved without anything starting, when no program was working on the plan.

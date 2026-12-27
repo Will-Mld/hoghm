@@ -5,7 +5,9 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 
 /** The way from a demo, an example or a saved file to a Main chat that knows it. One at a time; each step says what it is doing. */
 final class HoghmWorkspaces {
@@ -108,7 +110,7 @@ final class HoghmWorkspaces {
             }
             if(!chat.listed()) notListed(source,title,space);
             else if(chat.session()==null || chat.agent()==null) noChat(source,title,space,"There is no Main chat.");
-            else air.show(chat.agent(),chat.session(),()->ready(chat,space),why->noChat(source,title,space,"Main is ready, but Air doesn't show its chat: "+why));
+            else air.show(chat.agent(),chat.session(),()->ready(chat,source,space),why->noChat(source,title,space,"Main is ready, but Air doesn't show its chat: "+why));
         },error->{
             busy=false;
             noChat(source,title,space,error);
@@ -121,14 +123,46 @@ final class HoghmWorkspaces {
         return busy;
     }
 
-    private void ready(Model.MainChat chat,Model.Workspace space) {
+    private void ready(Model.MainChat chat,Path source,Model.Workspace space) {
         String said=chat.said()==null || chat.said().isBlank()?"":"\nMain says: "+chat.said().strip().lines().findFirst().orElse("");
-        front.notice().put("Main's chat is open in Air. Tell it there what should be different, or that it may start."+said+group(space)+notes(space));
+        said="Main's chat is open in Air. Tell it there what should be different, or that it may start."+said+group(space)+notes(space);
+        front.notice().put(said);
+        talked=source;
+        words=said;
+        works=null;
+        before=service.snapshot().runs().stream().filter(r->!PanelRules.same(source.toString(),r.runDir()) && !(space!=null && "WAITING_FOR_MAIN".equals(r.status()))).map(Model.Run::runDir).collect(java.util.stream.Collectors.toSet());
     }
 
-    private static String group(Model.Workspace space) {
-        return space==null || !space.group()?"":"\nWhen the plan starts, Air asks whether it may make a group. Choose “Allow for This Session”: then you see the chats of all agents together.";
+    private Path talked;  // the workspace or the run that the line about Main's chat is about
+    private String words="";  // that line, as long as it is shown
+    private Set<String> before=Set.of();  // the runs that have nothing to do with this talk: they were there already
+    private String works;  // the run that came out of it
+
+    /** The line about Main's chat has done its work when the plan works; then only Air's question about the group is still to come. */
+    void update(HoghmService.Snapshot state) {
+        if(talked==null) return;
+        if(!front.notice().words().equals(words)) {  // closed, or something else is said there
+            talked=null;
+            return;
+        }
+        boolean replaced=state.runs().stream().anyMatch(r->r.hidden() && PanelRules.same(talked.toString(),r.runDir()));  // Main has made another plan in its place: a run that wasn't there before
+        if(works==null) works=state.views().entrySet().stream().filter(e->!before.contains(e.getKey()) && PanelRules.approved(e.getValue()) && (replaced || about(e.getKey(),e.getValue()))).map(Map.Entry::getKey).findFirst().orElse(null);
+        if(works==null) return;
+        Model.View view=state.views().get(works);
+        if(view!=null && view.air()!=null && view.air().asks()) {
+            String now="“"+Objects.toString(view.title(),"The workflow")+"” works."+ASKS;
+            if(!now.equals(words)) front.notice().put(words=now);
+        } else {
+            front.notice().put(null);
+            talked=null;
+        }
     }
+
+    private boolean about(String run,Model.View v) { return PanelRules.same(talked.toString(),run) || v.workspace()!=null && PanelRules.same(talked.toString(),v.workspace().folder()); }
+
+    private static final String ASKS="\nAir asks whether it may make a group, and perhaps whether it may move a chat into it. Choose “Allow for This Session” each time: then you see the chats of all agents together.";
+
+    private static String group(Model.Workspace space) { return space==null || !space.group()?"":"\nWhen the plan starts:"+ASKS.replaceFirst("\n"," "); }
 
     /** What the user should know before its plan starts, such as the programs that it starts. */
     private static String notes(Model.Workspace space) {

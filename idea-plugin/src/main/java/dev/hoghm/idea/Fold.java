@@ -16,6 +16,7 @@ final class Fold extends Column {
     final JButton head=new JButton() {
         @Override public Dimension getMinimumSize() { return new Dimension(0,0); }
     };
+    static final String OPEN="hoghm.open";  // on the head: whether it is open, for programs that look at the panel
     private final Supplier<JComponent> make;
     private JComponent inside;
 
@@ -50,6 +51,7 @@ final class Fold extends Column {
         }
         if(inside!=null) inside.setVisible(value);
         head.setIcon(value?AllIcons.General.ArrowDown:AllIcons.General.ArrowRight);
+        head.putClientProperty(OPEN,value);
         for(Component c=this;c!=null;c=c.getParent()) c.invalidate();
         revalidate();
         repaint();

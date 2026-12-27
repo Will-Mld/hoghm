@@ -461,6 +461,7 @@ final class HoghmTurn extends JPanel {
         String path=run.runDir();
         boolean alone=approve && !"alive".equals(run.controller());  // nothing waits for the OK: the run is started after it
         if(alone) service.begins(path);  // it is seen at once; the program may need some seconds
+        if(approve) service.startedHere(path);
         send(c->c.decide(Path.of(path),approve,Commands.messageId()),label,Duration.ofSeconds(15),()->{if(alone) service.continueRun(path);});
     }
 

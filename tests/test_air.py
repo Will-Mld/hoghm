@@ -54,14 +54,17 @@ elif a[:2]==["session","open"]: print("Opened")
 elif a[:2]==["group","create"]:
  if (p/"deny-create").exists(): print("GROUP_REFUSED",file=sys.stderr);sys.exit(3)
  (p/"group.json").write_text(json.dumps({"id":"g1","name":a[2]}),encoding="utf-8")
- print("CONFIRMATION_PENDING",file=sys.stderr);sys.exit(3)
+ print("CONFIRMATION_PENDING\nrequest: r1",file=sys.stderr);sys.exit(3)
 elif a[:2]==["group","list"]:
  g=json.loads((p/"group.json").read_text(encoding="utf-8")) if (p/"group.json").exists() and (p/"allow-group").exists() else None
  if g: print("%s\tactive\t0\t%s" % (g["id"], g["name"]))
 elif a[:2]==["group","move"]:
  with (p/"moves.txt").open("a",encoding="utf-8") as f:f.write(a[2]+"\n")
- if (p/"deny-group").exists(): print("CONFIRMATION_PENDING",file=sys.stderr);sys.exit(3)
+ if (p/"deny-group").exists(): print("CONFIRMATION_PENDING\nrequest: r7",file=sys.stderr);sys.exit(3)
+ with (p/"in-group.txt").open("a",encoding="utf-8") as f:f.write(a[2]+"\n")
  print("{}")
+elif a[:2]==["group","sessions"]: print((p/"in-group.txt").read_text(encoding="utf-8") if (p/"in-group.txt").exists() else "")
+elif a[:2]==["group","request"]: print("state: DENIED" if (p/"said-no").exists() else "state: WAITING")
 else: print("unknown",file=sys.stderr);sys.exit(2)
 '''
 
@@ -467,14 +470,56 @@ class AirTest(unittest.TestCase):
         self.wait(lambda: (self.play / "moves.txt").exists() and len((self.play / "moves.txt").read_text().splitlines()) == 2, seconds=25)
         self.assertEqual((self.run / "events.jsonl").read_bytes(), before)  # the run is closed
 
-    def test_group_move_refused_is_not_retried(self):
+    def moved(self):
+        f = self.play / "moves.txt"
+        return f.read_text().splitlines() if f.exists() else []
+
+    def test_group_asks_once_and_waits_for_the_answer(self):
+        """23 Dec: the second question waited already when the user pressed "Allow for This Session" at the first one."""
+        (self.play / "allow-group").touch()
+        (self.play / "deny-group").touch()  # Air asks
+        self.start_agents(no_group=False)
+        self.wait(lambda: self.moved(), seconds=15)
+        time.sleep(4)
+        self.assertEqual(len(self.moved()), 1)  # the other chat waits for the answer
+        self.assertTrue(json.loads((self.run / "view.json").read_text(encoding="utf-8"))["air"]["asks"])
+        (self.play / "deny-group").unlink()  # "Allow for This Session": Air moves this one, and the next one without a question
+        with (self.play / "in-group.txt").open("a", encoding="utf-8") as f:
+            f.write(self.moved()[0] + "\n")
+        self.wait(lambda: len(self.moved()) == 2, seconds=20)
+        self.assertEqual(len(set(self.moved())), 2)
+        self.assertFalse(json.loads((self.run / "view.json").read_text(encoding="utf-8"))["air"]["asks"])
+
+    def test_group_itself_refused_then_nothing_says_that_air_asks(self):
+        self.start_agents(no_group=False)
+        self.assertTrue(self.state()["airGroup"])
+        self.assertTrue(json.loads((self.run / "view.json").read_text(encoding="utf-8"))["air"]["asks"])
+        (self.play / "said-no").touch()
+        self.wait(lambda: self.state()["airGroup"].get("refused"), seconds=20)
+        self.wait(lambda: not json.loads((self.run / "view.json").read_text(encoding="utf-8"))["air"]["asks"], seconds=5)
+        self.assertEqual(self.moved(), [])
+
+    def test_group_question_waits_across_a_crash(self):
+        """The chat whose question waited is asked for again (Air gives the same request), and no other one."""
+        st = {"airGroup": {"name": "g", "id": "G", "moving": "s1"}, "airSessions": ["s1", "s2"], "airMoved": ["s1"]}
+        ctl = ho.Controller.__new__(ho.Controller)
+        ctl.no_group, ctl.st, ctl.moving, ctl.group_polling, ctl.group_until = False, st, None, False, 0
+        asked = []
+        ctl.emit = lambda k, **ev: asked.append(ev.get("session"))
+        ctl.move_chat = lambda session, group: True
+        ctl.report = lambda *a: None
+        ctl.group_tick()
+        self.assertEqual(asked, ["s1"])
+
+    def test_group_no_is_a_no_for_all_chats(self):
         (self.play / "allow-group").touch()
         (self.play / "deny-group").touch()
         self.start_agents(no_group=False)
-        self.wait(lambda: (self.play / "moves.txt").exists(), seconds=15)
-        self.wait(lambda: len((self.play / "moves.txt").read_text().splitlines()) >= 2, seconds=15)
+        self.wait(lambda: self.moved(), seconds=15)
+        (self.play / "said-no").touch()
+        self.wait(lambda: self.state()["airGroup"].get("refused"), seconds=20)
         time.sleep(4)
-        self.assertEqual(len((self.play / "moves.txt").read_text().splitlines()), 2)
+        self.assertEqual(len((self.play / "moves.txt").read_text().splitlines()), 1)  # a no to one is a no to all
 
     def test_time_limit_notifies_old_attempt(self):
         self.timeout = 2
@@ -670,9 +715,10 @@ class AirTest(unittest.TestCase):
         ctl.st = {"airGroup": {"name": "Test", "id": None}}
         ctl.working = {}
         ctl.group_until = time.monotonic() - 1
-        ctl.air_call = MagicMock()
+        ctl.air_call, ctl.emit = MagicMock(), MagicMock()
         ctl.group_tick()
         ctl.air_call.assert_not_called()
+        ctl.emit.assert_called_once_with("air-group-none", refused=False)  # and nothing says any more that Air asks
         ctl.group_until = time.monotonic() + 60
         ctl.group_checked = time.monotonic() - 3
         ctl.group_tick()

@@ -233,12 +233,7 @@ final class HoghmWorkflows extends JPanel {
     }
 
     // ---- results and saving
-    private List<Model.FileRef> resultFiles() {
-        List<Model.FileRef> out=new ArrayList<>();
-        if(view==null) return out;
-        for(Model.Step s:view.steps()) for(Model.FileRef f:s.files()) if("result".equals(f.what()) && f.path()!=null && java.nio.file.Files.isRegularFile(Path.of(f.path()))) out.add(new Model.FileRef(Objects.toString(s.title(),s.step()),f.path()));
-        return out;
-    }
+    private List<Model.FileRef> resultFiles() { return view==null?List.of():RunState.results(view).stream().filter(f->Path.of(f.path()).toFile().length()>0).toList(); }
 
     private void results() {
         List<Model.FileRef> files=resultFiles();
@@ -249,7 +244,16 @@ final class HoghmWorkflows extends JPanel {
 
     JPopupMenu resultsMenu() {
         JPopupMenu menu=new JPopupMenu();
-        for(Model.FileRef f:resultFiles()) menu.add(Ui.item(f.what()+": "+HoghmTurn.fileName(f.path()),"hoghm.result",()->front.openFile(f.path())));
+        List<Model.FileRef> files=resultFiles();
+        Set<String> last=new HashSet<>();
+        for(Model.Step s:view==null?List.<Model.Step>of():view.steps()) if(RunState.last(view,s)) for(Model.FileRef f:s.files()) last.add(f.path());
+        boolean before=true;
+        for(Model.FileRef f:files) {
+            boolean now=last.contains(f.path());
+            if(before && !now && menu.getComponentCount()>0) menu.addSeparator();
+            before=now;
+            menu.add(Ui.item(f.what()+": "+HoghmTurn.fileName(f.path()),"hoghm.result",()->front.openFile(f.path())));
+        }
         return menu;
     }
 

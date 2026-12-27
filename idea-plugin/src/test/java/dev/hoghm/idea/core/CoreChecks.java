@@ -159,6 +159,17 @@ public final class CoreChecks {
         ok(PanelRules.selection(null,List.of(),List.of(old,visible,fresh),true,false)==null,"the first list chooses nothing by itself");
         ok("f".equals(PanelRules.selection("v",List.of(visible),List.of(fresh,visible),false,false)) && "f".equals(PanelRules.selection(null,List.of(visible),List.of(fresh,visible),false,false)),"a new run is chosen at once, whatever waited before (from Air or a terminal too)");
         ok("v".equals(PanelRules.selection("v",List.of(visible),List.of(fresh,visible),false,true)),"while the user writes an answer, a new run doesn't take the place");
+        ok("f".equals(PanelRules.heldBack("v",List.of(visible),List.of(fresh,visible),false,true).runDir()) && PanelRules.heldBack("v",List.of(visible),List.of(fresh,visible),false,false)==null && PanelRules.heldBack("v",List.of(visible),List.of(visible),false,true)==null,"the new run that has to wait for the user's answer is known");
+        Model.View offered=Parser.view("{\"status\":\"WAITING_FOR_MAIN\",\"steps\":[{\"step\":\"a\",\"state\":\"WAITING\"}],\"forMain\":[{\"plan\":true}]}"), begun=Parser.view("{\"status\":\"RUNNING\",\"steps\":[{\"step\":\"a\",\"state\":\"WAITING\"}]}"), declined=Parser.view("{\"status\":\"ENDED_BY_MAIN\",\"steps\":[{\"step\":\"a\",\"state\":\"WAITING\"}]}");
+        ok(PanelRules.begins(offered,begun) && !PanelRules.begins(begun,begun) && !PanelRules.begins(null,begun) && !PanelRules.begins(offered,offered) && !PanelRules.begins(offered,declined),"a plan that gets its OK elsewhere is noticed, once, also before its first step works; a declined one isn't");
+        Model.View over=Parser.view("""
+          {"edges":[["select","solve"],["solve","review"],["solve","draw"],["review","picture"],["draw","picture"],["picture","loop"],["loop","end"]],
+           "steps":[{"step":"select","kind":"agent","files":[{"what":"result","path":"select.md"}]},{"step":"solve","kind":"agent","files":[{"what":"result","path":"solve.md"},{"what":"log","path":"solve.log"}]},
+                    {"step":"review","kind":"agent","files":[{"what":"result","path":"review.md"}]},{"step":"draw","kind":"agent","files":[{"what":"result","path":"draw.md"}]},
+                    {"step":"picture","title":"The picture","kind":"deterministic-check","files":[{"what":"log","path":"picture.log"},{"what":"output","path":"picture.out.txt"}]},{"step":"loop","kind":"loop"},{"step":"end","kind":"terminal"}]}
+          """);
+        ok(RunState.results(over).stream().map(Model.FileRef::path).toList().equals(List.of("picture.out.txt","select.md","solve.md","review.md","draw.md")),"results: what the last step made comes first");
+        ok(Parser.view("{\"air\":{\"controller\":\"c\",\"asks\":true}}").air().asks() && !Parser.view("{\"air\":{\"controller\":\"c\"}}").air().asks(),"whether Air asks about the group; an older Hoghm doesn't say it");
         ok(PanelRules.tickable(old) && !PanelRules.tickable(running) && PanelRules.older(old,7,java.time.Instant.parse("2026-01-01T00:00:00Z")) && !PanelRules.older(running,7,java.time.Instant.now()),"cleanup eligibility and age");
         ok(PanelRules.batches(java.util.stream.IntStream.range(0,81).boxed().toList()).stream().map(List::size).toList().equals(List.of(40,40,1)),"cleanup batches of 40");
         ok(PanelRules.chatRoute(true,"agent","project","local:id",false).equals("action") && PanelRules.chatRoute(false,null,null,null,true).equals("command") && PanelRules.chatRoute(false,null,null,null,false).equals("message"),"chat routes");

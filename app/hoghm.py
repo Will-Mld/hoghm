@@ -39,6 +39,8 @@ REMINDERS = 2  # new turns in a row for an agent that stopped too early, before 
 WITH = ("mcp", "skills", "instructions")  # what an agent or a step of the plan can name
 GREETING = {"protocolVersion": 1, "clientCapabilities": {}, "clientInfo": {"name": "hoghm", "version": "1"}}
 LATE_GROUP = 60      # seconds after the end of a run in which the user can still allow its group in Air
+ANSWER_TIME = 600    # seconds in which the user can answer Air's question about moving a chat into the group
+ANSWER_LOOK = float(os.environ.get("HOGHM_ANSWER_LOOK") or 5)  # seconds between two looks whether they did
 MAX_HEARD = 40      # how often the supervisor is woken in one run
 MAX_ADVICE = 3      # messages that it may send each time
 HELPER_LIMIT = 1200  # seconds: then an agent goes on without the helper's answer
@@ -696,7 +698,13 @@ def apply(st, ev):
     elif k == "air-group-found":
         st["airGroup"]["id"] = ev["group"]
     elif k == "air-group-move-requested":
-        st.setdefault("airMoved", []).append(ev["session"])
+        if ev["session"] not in st.setdefault("airMoved", []):
+            st["airMoved"].append(ev["session"])
+        st["airGroup"]["moving"] = ev["session"]
+    elif k == "air-group-move-ended":
+        st["airGroup"].update(settled=True, refused=not ev["moved"], moving=None)  # no more questions about this group after a no, or without an answer
+    elif k == "air-group-none":
+        st["airGroup"].update(settled=True, refused=ev["refused"])
     elif k == "air-session":
         n["air"] = {"session": ev["session"], "chat": ev["chat"], "title": ev["title"], "attempt": ev["attempt"], "thread": ev.get("thread"), "agent": ev.get("agent")}
         if ev["session"] not in st.setdefault("airSessions", []):
@@ -1107,8 +1115,9 @@ class Controller:
         self.air_stop_reason = None
         self.air_replies = {}
         self.group_checked = 0
+        self.group_request = None  # Air's question about making the group
         self.group_polling = False
-        self.moves = []
+        self.moving, self.moved, self.move_until = None, True, 0  # the chat that is just being moved into the group
         self.group_until = time.monotonic() + 600
         self.on_call, self.helper_asked, self.helpers_seen, self.unsaved = None, {}, -60, {}
         self.servers = None  # the plan's tool servers: {name: what is wrong with it, or None}; None: not tried yet; "now": just being tried
@@ -1360,6 +1369,9 @@ class Controller:
                     content += "\nTo end the run: GATE %s STOP %d: <the user\'s words>" % (gate, round_no)
                 if len(item["questions"]) > 1:
                     content += "\nFor several questions, put each answer on a line: question-id = answer."
+                fixed = [q for q in item["questions"] if q.get("choices")]
+                if fixed and "RESUME" in actions:
+                    content += "\nWith CONTINUE, put below the words one line for each question with fixed answers, the answer exactly as written here:\n" + "\n".join("%s = %s" % (q["id"], " | ".join(q["choices"])) for q in fixed)
             elif "failed" in item:
                 key = "failed:%s:%s" % (item["failed"], item["attempts"])
                 logfile = self.dir / "logs" / ("%s-%d.log" % (item["failed"], item["attempts"]))
@@ -1411,18 +1423,33 @@ class Controller:
             name = "%s %s" % (self.plan.sd["title"], time.strftime("%d %b %H:%M", time.localtime()))
             self.emit("air-group-requested", name=name)
             def create():
-                self.air_call(["group", "create", name], log=self.dir / "logs" / "air.log", timeout=10)
+                code, out, err = self.air_call(["group", "create", name], log=self.dir / "logs" / "air.log", timeout=10)
+                request = re.search(r"(?m)^request:\s*(\S+)", out + "\n" + err)
+                self.group_request = request.group(1) if request else None
+                if "CONFIRMATION_DENIED" in out + err:
+                    self.report(None, "air-group-none", 0, True)
             threading.Thread(target=create, daemon=True).start()
             group, self.group_checked = self.st["airGroup"], time.monotonic()  # look for it later, not at the same moment
-        if not group.get("id") and not self.group_polling and time.monotonic() < self.group_until and time.monotonic() - self.group_checked >= 5:
+        if not group.get("id") and not group.get("refused") and not self.group_polling and time.monotonic() < self.group_until and time.monotonic() - self.group_checked >= 5:
             self.group_checked = time.monotonic()
             self.group_polling = True
-            threading.Thread(target=lambda: self.report(None, "air-group-list", 0, self.find_group(group["name"])), daemon=True).start()
-        if group.get("id"):
-            for session in [x for x in self.st.get("airSessions", []) if x not in self.st.get("airMoved", [])]:  # also the chats of steps that were done before the user allowed the group
+            def look():
+                found = self.find_group(group["name"])
+                if not found and self.group_request and self.said_no(self.group_request):
+                    self.report(None, "air-group-none", 0, True)
+                self.report(None, "air-group-list", 0, found)
+            threading.Thread(target=look, daemon=True).start()
+        if not group.get("id") and not group.get("settled") and time.monotonic() >= self.group_until:
+            self.emit("air-group-none", refused=False)  # nobody has answered: nothing says any more that Air asks
+        if group.get("id") and not group.get("refused") and not self.moving:  # one after the other: "Allow for This Session" doesn't cover a question that waits already
+            session = group.get("moving") or next((x for x in self.st.get("airSessions", []) if x not in self.st.get("airMoved", [])), None)  # after a crash first the one whose question may still wait: Air knows the same move again; also the chats of steps that were done before the user allowed the group
+            if session:
                 self.emit("air-group-move-requested", session=session, group=group["id"])
-                self.moves.append(threading.Thread(target=self.move_chat, args=(session, group["id"]), daemon=True))
-                self.moves[-1].start()
+                def move():
+                    self.moved = self.move_chat(session, group["id"])
+                    self.report(None, "air-group-move", 0, session, self.moved)
+                self.moving, self.move_until = threading.Thread(target=move, daemon=True), time.monotonic() + ANSWER_TIME
+                self.moving.start()
 
     def find_group(self, name):
         code, out, _ = self.air_call(["group", "list"], log=self.dir / "logs" / "air.log", timeout=10)
@@ -1430,22 +1457,48 @@ class Controller:
         return next((row[0] for row in rows if len(row) == 4 and row[3] == name), None)
 
     def move_chat(self, session, group):
-        self.air_call(["group", "move", session, "--to", group], log=self.dir / "logs" / "air.log", timeout=10)
+        """Moves one chat into the group. When Air asks the user, this waits for the answer. False: the user said no, or nobody answered."""
+        log = self.dir / "logs" / "air.log"
+        code, out, err = self.air_call(["group", "move", session, "--to", group], log=log, timeout=10)
+        said = out + "\n" + err
+        if "CONFIRMATION_PENDING" not in said:
+            return "CONFIRMATION_DENIED" not in said  # any other refusal is about this one chat
+        request = re.search(r"(?m)^request:\s*(\S+)", said)
+        while time.monotonic() < self.move_until and self.dir.is_dir():
+            time.sleep(ANSWER_LOOK)
+            code, out, _ = self.air_call(["group", "sessions", "--group", group], log=log, timeout=10)
+            if not code and session in re.split(r"\s+", out):
+                return True
+            if request and self.said_no(request.group(1)):
+                return False
+        return False
+
+    def said_no(self, request):
+        """The user said no to this question of Air, or Air doesn't know it any more (after a restart of IDEA)."""
+        code, out, err = self.air_call(["group", "request", request], log=self.dir / "logs" / "air.log", timeout=10)
+        return bool(re.search(r"(?i)denied|UNKNOWN_REQUEST", out + err))
 
     def late_group(self):
         """A short run can be over before the user has allowed its group. The run is closed, so nothing is written into it here."""
         group = (getattr(self, "st", None) or {}).get("airGroup")  # no state: the run could not even be read
         if not group or self.no_group or not self.relay or self.st["over"] != "DONE":
             return
-        for t in self.moves:
-            t.join(12)
+        if group.get("refused"):
+            return
+        if self.moving:
+            self.move_until = min(self.move_until, time.monotonic() + LATE_GROUP)
+            self.moving.join(LATE_GROUP + 30)
+            if not self.moved:
+                return
         found, until = group.get("id"), time.monotonic() + LATE_GROUP
         while not found and time.monotonic() < until and self.dir.is_dir():
             found = self.find_group(group["name"])
             time.sleep(0 if found else 5)
         for session in self.st.get("airSessions", []) if found else []:
             if session not in self.st.get("airMoved", []):
-                self.move_chat(session, found)
+                self.move_until = time.monotonic() + LATE_GROUP
+                if not self.move_chat(session, found):
+                    return
 
     def check_air_closed(self):
         now = time.monotonic()
@@ -2639,6 +2692,14 @@ Only messages marked 'from Main' come from the user's side. Other agents can inf
                 if r[3] and self.st.get("airGroup") and not self.st["airGroup"].get("id"):
                     self.emit("air-group-found", group=r[3])
                 continue
+            if what == "air-group-none":
+                if not self.st["airGroup"].get("id"):
+                    self.emit("air-group-none", refused=r[3])
+                continue
+            if what == "air-group-move":
+                self.moving = None
+                self.emit("air-group-move-ended", session=r[3], moved=r[4])
+                continue
             if what == "air-check":
                 if len(r) > 4 and r[4] and r[4] != "Air is closed":
                     self.air_stop_reason = r[4]
@@ -2758,11 +2819,15 @@ def check_answer(plan, st, b, run_dir=None):
     free = [q for q in qs if q["answerMode"] == "free-form" and q["questionId"] not in given]
     if len(free) == 1:
         given[free[0]["questionId"]] = b["words"]  # one open question: the words are the answer
+    fixed = [q for q in qs if q["answerMode"] == "choice" and q["questionId"] not in given]
+    if len(fixed) == 1 and len(qs) == 1:  # one question, and the words are one of its answers and nothing else
+        said = b["words"].strip().strip(".!\"'“”").casefold()
+        given.update({fixed[0]["questionId"]: c for c in fixed[0]["choices"] if c.casefold() == said})
     if b["action"] == "RESUME":
         for q in qs:
             a = given.get(q["questionId"])
             if a is None and q["required"]:
-                raise Problem("question '%s' has no answer" % q["questionId"])
+                raise Problem("question '%s' has no answer%s" % (q["questionId"], ". Put it below the words on a line of its own: %s = %s" % (q["questionId"], " | ".join(q["choices"])) if q["answerMode"] == "choice" else ""))
             if a is not None and q["answerMode"] == "choice" and a not in q["choices"]:
                 raise Problem("question '%s' takes one of: %s" % (q["questionId"], ", ".join(q["choices"])))
         given = context.with_words(plan, st, run_dir, gid, given) if run_dir else given
@@ -3065,6 +3130,12 @@ def bad_end(plan, n, x):
     return plan.nodes[n]["kind"] != "gate" and str(x.get("outcome")).lower() in BAD_WORDS
 
 
+def air_now(st):
+    """asks: Air asks the user about the group of this run, or will do it soon."""
+    group = st.get("airGroup")
+    return st.get("air") and dict(st["air"], asks=bool(group) and not group.get("settled") and not st["over"] and not st["stopped"])
+
+
 def view(plan, st, run_dir=None, planned=False):
     """Everything another program needs to show a run (the IDEA plugin reads it as view.json). viewVersion changes when a field changes its meaning."""
     pos, w, h, _, width, height = layout(plan)
@@ -3095,7 +3166,7 @@ def view(plan, st, run_dir=None, planned=False):
         if "gate" in q:  # what Main decides on: the results of the nearest working steps before the gate
             q["files"] = [f for n in last_work(plan, gate_node(plan, q["gate"])) for s in steps if s["step"] == n for f in s["files"] if f["what"] == "result"]
     if not planned:
-        out.update(workspace=hoghm_work.of_run(run_dir, st), unclear=st.get("unclear") or [], needsAir=needs_air(plan, st), air=st.get("air"), stopReason=st.get("stopReason"), run=st["run"], runDir=str(run_dir), project=st["project"], created=st["created"], updated=st["updated"], stateSeq=st["seq"], testAgents=only_test_agents(plan, st),
+        out.update(workspace=hoghm_work.of_run(run_dir, st), unclear=st.get("unclear") or [], needsAir=needs_air(plan, st), air=air_now(st), stopReason=st.get("stopReason"), run=st["run"], runDir=str(run_dir), project=st["project"], created=st["created"], updated=st["updated"], stateSeq=st["seq"], testAgents=only_test_agents(plan, st),
                    messages=[dict({k: m[k] for k in ("id", "at", "type", "from", "to", "replyTo", "text", "blocking", "open")}, delivered=(m["delivered"] or {}).get("how")) for m in list(st["messages"].values())[-100:]])
     return out
 

@@ -31,6 +31,15 @@ Agents can change project files. Keep your project in Git.</p>
 <p><a href="https://github.com/Will-Mld/hoghm/blob/main/README.md">Documentation</a> | <a href="https://github.com/Will-Mld/hoghm">Source code</a> | <a href="https://github.com/Will-Mld/hoghm/issues">Questions and problems</a></p>
   ]]></description>
   <change-notes><![CDATA[
+<p><b>0.7.6</b></p>
+<ul>
+  <li>The Library no longer gives up after 15 seconds when the PC is busy: it waits longer and tries again by itself.</li>
+  <li>With real agents in Air, Hoghm asks for one chat at a time whether it may join the group. So "Allow for This Session" also counts for the other chats.</li>
+  <li>The line about Main's chat goes away when the workflow has started, and the hint for planning goes away when you open another page.</li>
+  <li>A plan that gets its OK in Air or in a terminal is shown in the panel, also when another workflow was shown before. While you are writing an answer, a line with a button leads to it instead.</li>
+  <li>"Open the results" begins with what the last steps made, for example the picture of the coding puzzle.</li>
+  <li>When a question has fixed answers, an answer in Air that is just one of them is understood.</li>
+</ul>
 <p><b>0.7.5</b></p>
 <ul>
   <li>Say what you want in the talk with Hoghm, and it makes the plan: it stands under Workflows with its Start button. This needs neither Air nor a file. If you want something different before it starts, say it there too. "Plan your own work" now leads there.</li>

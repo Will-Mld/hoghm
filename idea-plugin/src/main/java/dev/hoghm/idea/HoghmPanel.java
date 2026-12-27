@@ -35,6 +35,9 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
     private final JPanel pages=new JPanel(new CardLayout());
     private final Consumer<HoghmService.Snapshot> listener=this::update;
     private final Consumer<String> shows=run->page(WORKFLOWS);
+    /** The user writes an answer, so the panel stays where it is and only says it. */
+    private final Consumer<Model.Run> heldBack=this::sayNew;
+    private String newRun, newWords;  // the run that this line is about, and the line
     private HoghmAir air;
     private HoghmWorkspaces workspaces;
     private HoghmConsole console;
@@ -73,6 +76,7 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         hello();
         addHierarchyListener(e->{if((e.getChangeFlags() & java.awt.event.HierarchyEvent.SHOWING_CHANGED)!=0) service.setVisible(isShowing());});
         service.addShow(shows);
+        service.whenHeldBack(heldBack);
         service.addListener(listener);
         String wanted=service.takeWanted();
         if(wanted!=null) page(WORKFLOWS);
@@ -122,6 +126,24 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         }
     }
 
+    private void sayNew(Model.Run run) {
+        newRun=run.runDir();
+        newWords="“"+Objects.toString(run.title(),run.run())+"” is new. Your answer here stays as it is.";
+        notice.put(HoghmNotice.Kind.GOOD,newWords,new HoghmNotice.Choice("Show it","hoghm.notice.show",()->showNew(run)));
+    }
+
+    /** The line is no longer needed when its run is shown. */
+    private void newIsShown(HoghmService.Snapshot state) {
+        if(newRun==null || !PanelRules.same(newRun,state.selected())) return;
+        if(notice.words().equals(newWords)) notice.put(null);
+        newRun=null;
+    }
+
+    private void showNew(Model.Run run) {
+        notice.put(null);
+        service.showRun(run.runDir());
+    }
+
     private void planInAir() {
         if(modern) workspaces.plan();
         else service.planInAir();
@@ -150,6 +172,7 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         }
         tabs.get(name).setSelected(true);
         if(name.equals(page)) return;
+        if(HOGHM.equals(page) && notice.words().equals(PLAN_HINT)) notice.put(null);  // it is about the field on that page
         page=name;
         ((CardLayout)pages.getLayout()).show(pages,name);
         PropertiesComponent.getInstance(project).setValue(TAB,name);
@@ -242,10 +265,12 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         library.choose(group);
     }
 
+    private static final String PLAN_HINT="Write below what you want to get done, for example: “One agent writes a short text about our product, a second one checks it.” I make a plan from it. Nothing works before you press Start.";
+
     /** The plan is made in the talk with Hoghm; it needs neither Air nor a file. */
     @Override public void planWork() {
         talkWith("");
-        notice.put("Write below what you want to get done, for example: “One agent writes a short text about our product, a second one checks it.” I make a plan from it. Nothing works before you press Start.");
+        notice.put(PLAN_HINT);
     }
 
     @Override public void talkWith(String helper) {
@@ -322,6 +347,8 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
     private void update(HoghmService.Snapshot state) {
         if(disposed) return;
         workflows.update(state);
+        workspaces.update(state);
+        newIsShown(state);
         tabs.get(WORKFLOWS).number(workflows.waiting());
         String error=state.error();
         if(!error.equals(lastError)) {

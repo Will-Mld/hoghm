@@ -24,6 +24,17 @@ public final class PanelRules {
         }
         return stays?listed.runDir():null;
     }
+    /** The run that would be shown now if the user were not writing an answer; null: nothing new. */
+    public static Model.Run heldBack(String selected,List<Model.Run> previous,List<Model.Run> next,boolean first,boolean busy) {
+        if(!busy) return null;
+        String shown=selection(selected,previous,next,first,true), wanted=selection(selected,previous,next,first,false);
+        return Objects.equals(shown,wanted)?null:find(next,wanted);
+    }
+    private static boolean offered(Model.View v) { return v.forMain().stream().anyMatch(Model.Item::plan); }
+    /** The plan has got its OK. Its first step can come some seconds later, when the tool servers have been tried. */
+    public static boolean approved(Model.View v) { return v!=null && !offered(v) && !Set.of("ENDED_BY_MAIN","STOPPED").contains(Objects.toString(v.status(),"")); }
+    /** The plan waited for its OK a moment ago and has it now. */
+    public static boolean begins(Model.View before,Model.View now) { return before!=null && offered(before) && approved(now); }
     /** The same folder can be written in two ways on Windows. */
     public static boolean same(String a,String b) {
         if(a==null || b==null)return false;

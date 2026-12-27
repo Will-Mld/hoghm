@@ -43,7 +43,7 @@ Hoghm built, tested and deployed a ticket sale on Apache Ignite: three servers, 
 | `app/demo`, `app/library` | the three demos; the examples, ready agents and rules of the Library |
 | `app/agent-relay`, `app/air` | messages to and from chats in JetBrains Air |
 | `idea-plugin`, `idea-plugin-tests` | the plugin, and its test in an IDEA without a window |
-| `tests` | all tests: `python -B -m unittest discover -s tests -t .` |
+| `tests` | all tests: `python -B -m unittest discover -s tests -t .`; `tests/real_codex.py` tests the chat with a real Codex, on Windows |
 | `tools/release` | how a new version is made: [ABOUT.md](tools/release/ABOUT.md) |
 
 ## Before you commit

@@ -30,7 +30,7 @@ Client: `python tools/outside.py COMMAND` (standard library only, Windows and Li
 | `GET /v1/editor?project=` | `{open[paths], chosen, line}`: the files open in the editor, the chosen one, its caret line |
 | `GET /v1/picture?project=&what=panel\|dialog\|ide&name=` | PNG. panel: the panel, or the part `name`; dialog: the window `name` (id or title); ide: the window of the project |
 
-**A part:** `{ref, name, kind, text, tip, enabled, shown, selected, x, y, w, h}`, and `rows[]` and `chosen` for lists, tables, combo boxes and the picture (its steps: also `steps[]` with their names); `menu: true` for an item of an open popup menu.
+**A part:** `{ref, name, kind, text, tip, enabled, shown, selected, x, y, w, h}`, and `rows[]` and `chosen` for lists, tables, combo boxes and the picture (its steps: also `steps[]` with their names); `open: true/false` for a line that folds something out; `menu: true` for an item of an open popup menu.
 - kind: `button link tab menu-item field text list table check picture label other`. `other` = a named container (`hoghm.turn`, `hoghm.hello`, `hoghm.dashboard.card`…); its `text` = all words in it.
 - `ref` is unique: the name, `name#2` for the second part with the same name (the cards' Open buttons, the files of a step), `?kind#N` for a part without a name (then `name` is null). A shown button, link or menu item of the panel without a name is a fault.
 - `shown`: it can be seen, or brought into sight with a scroll bar (the press scrolls to it). x, y from the top left corner of the panel, or of the window.

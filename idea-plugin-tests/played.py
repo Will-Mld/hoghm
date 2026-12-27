@@ -17,8 +17,23 @@ for s in (sys.stdout, sys.stderr):
 
 
 def log(args, words=None):
-    with open(HERE / "calls.log", "a", encoding="utf-8") as f:
-        f.write(json.dumps({"args": args, "words": words, "at": time.time()}, ensure_ascii=False) + "\n")
+    turn, end = HERE / "calls.turn", time.monotonic() + 5  # one after the other: on Windows two programs that append at once write over each other
+    while True:
+        try:
+            turn.mkdir()
+            break
+        except OSError:  # there, or just being removed
+            if time.monotonic() > end:
+                break  # a program that was ended has left it
+            time.sleep(.02)
+    try:
+        with open(HERE / "calls.log", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"args": args, "words": words, "at": time.time()}, ensure_ascii=False) + "\n")
+    finally:
+        try:
+            turn.rmdir()
+        except OSError:
+            pass
 
 
 def show(x):

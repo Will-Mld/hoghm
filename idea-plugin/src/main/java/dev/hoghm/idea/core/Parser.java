@@ -80,7 +80,7 @@ public final class Parser {
     }
     private static Model.Air air(JsonElement e) {
         if(e==null || !e.isJsonObject()) return null;
-        JsonObject o=e.getAsJsonObject(); return new Model.Air(s(o,"controller"),chat(o.get("mainChat")),safeString(o,"agent"));
+        JsonObject o=e.getAsJsonObject(); return new Model.Air(s(o,"controller"),chat(o.get("mainChat")),safeString(o,"agent"),b(o,"asks"));
     }
     private static Model.Step step(JsonElement e) {
         JsonObject o=obj(e);
