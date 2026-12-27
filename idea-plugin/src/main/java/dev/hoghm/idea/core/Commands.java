@@ -19,7 +19,10 @@ public final class Commands {
         List<String> out=new ArrayList<>(List.of(python,"-X","utf8","-B",folder.resolve("hoghm.py").toString()));
         out.addAll(List.of(args));if(home!=null && !home.isBlank()){out.add("--hoghm-home");out.add(home);} return List.copyOf(out);
     }
-    public List<String> homeInstall(Path home,Path pythonFolder) {return command("home","install","--hoghm-home",home.toString(),"--python",pythonFolder.toString(),"--json");}
+    /** pythonFolder: the Python that came along, or null: the one that runs this command. */
+    public List<String> homeInstall(Path home,Path pythonFolder) {
+        return pythonFolder==null?command("home","install","--hoghm-home",home.toString(),"--json"):command("home","install","--hoghm-home",home.toString(),"--python",pythonFolder.toString(),"--json");
+    }
     public List<String> homeShow() {return command("home","show","--json");}
     public List<String> homeAdd(Path path) {return command("home","add",path.toString(),"--json");}
     public List<String> homeDrop(Path path) {return command("home","drop",path.toString(),"--json");}
@@ -107,11 +110,13 @@ public final class Commands {
     public List<String> decide(Path run,boolean approve,String id) { return command(approve?"approve":"decline",run.toString(),"--words","-","--message-id",id); }
     public List<String> open(Path run,String step) { return command("open",run.toString(),step); }
     public List<String> airResume(Path run) { return command("air-resume",run.toString()); }
-    /** A Windows command line for the user to paste into an Air chat. */
+    /** A command line for the user to paste into an Air chat. */
     public static String displayCommand(List<String> args) {
         return args.stream().map(Commands::quote).collect(java.util.stream.Collectors.joining(" "));
     }
-    private static String quote(String arg) {
+    static String quote(String arg) { return quote(arg,System.getProperty("os.name","").startsWith("Windows")); }
+    static String quote(String arg,boolean windows) {
+        if(!windows) return arg.matches("[\\w@%+=:,./-]+")?arg:"'"+arg.replace("'","'\"'\"'")+"'";  // like Python's shlex.quote
         if(arg.isEmpty()) return "\"\"";
         if(arg.chars().noneMatch(c->Character.isWhitespace(c) || c=='\"')) return arg;
         StringBuilder b=new StringBuilder("\""); int slashes=0;

@@ -36,7 +36,7 @@ public final class HoghmConfigurable implements Configurable {
         c.gridy++;panel.add(plain("Further homes"),c);c.gridy++;JScrollPane list=new JScrollPane(also);list.setName("hoghm.settings.also.scroll");list.setPreferredSize(new Dimension(400,75));list.setMinimumSize(new Dimension(0,60));c.fill=GridBagConstraints.BOTH;c.weighty=1;panel.add(list,c);
         c.weighty=0;c.fill=GridBagConstraints.HORIZONTAL;c.gridy++;JPanel actions=new JPanel(new FlowLayout(FlowLayout.LEFT,3,0));JButton add=new JButton("Add…"),drop=new JButton("Remove");add.setName("hoghm.settings.also.add");drop.setName("hoghm.settings.also.drop");actions.add(add);actions.add(drop);panel.add(actions,c);
         c.gridy++;panel.add(hint("Their Libraries are used too, for example a team's one on a shared drive."),c);
-        c.gridy++;panel.add(plain("For work on Hoghm itself"),c);c.gridy++;panel.add(plain("Python program (blank = the one that comes with Hoghm)"),c);c.gridy++;panel.add(python,c);
+        c.gridy++;panel.add(plain("For work on Hoghm itself"),c);c.gridy++;panel.add(plain(HoghmSettings.WINDOWS?"Python program (blank = the one that comes with Hoghm)":"Python program, 3.10 or newer (blank = Hoghm finds it)"),c);c.gridy++;panel.add(python,c);
         c.gridy++;panel.add(plain("Program folder (blank = the one in the home)"),c);c.gridy++;panel.add(folder,c);
         c.gridy++;outside.setName("hoghm.settings.outside");outside.setToolTipText("A program on this PC can then see the panel and press its buttons, as you do. Web pages can't. Off when not needed");panel.add(outside,c);
         c.gridy++;panel.add(hint(OutsideService.forced()?"On: IDEA was started with -Dhoghm.outside=on.":"Such a program finds its key in the folder “outside” of the Hoghm home."),c);

@@ -16,6 +16,20 @@ public final class HoghmSettings implements PersistentStateComponent<HoghmSettin
     public static HoghmSettings get() {return ApplicationManager.getApplication().getService(HoghmSettings.class);}
     @Override public Data getState(){return data;}
     @Override public void loadState(Data state){data=state;}
+    public static final boolean WINDOWS=com.intellij.openapi.util.SystemInfo.isWindows;
+    static { if(!WINDOWS) Runner.environment=env->Runner.asInTerminal(env,com.intellij.util.EnvironmentUtil.getEnvironmentMap(),PathManager.getHomePath()); }
+    private static Path systemPython;
+    private static long searched;
+    /** Linux and macOS: the Python of this computer. After a search without success it waits some seconds, because the panel asks again and again. */
+    private static String systemPython() throws InterruptedException {
+        if(systemPython!=null && Files.isExecutable(systemPython)) return systemPython.toString();
+        if(searched==0 || System.nanoTime()-searched>10_000_000_000L) {
+            systemPython=SystemPython.find(SystemPython.places(com.intellij.util.EnvironmentUtil.getValue("PATH"),System.getProperty("user.home"),com.intellij.openapi.util.SystemInfo.isMac));
+            searched=System.nanoTime();
+        }
+        if(systemPython==null) throw new IllegalStateException(SystemPython.MISSING);
+        return systemPython.toString();
+    }
     private static Path pluginFolder() {
         Path jar=PathManager.getJarForClass(HoghmSettings.class);  // PLUGIN/lib/hoghm-idea.jar; asking IDEA's plugin manager would be internal API
         if(jar==null || jar.getParent()==null || jar.getParent().getParent()==null)throw new IllegalStateException("Hoghm plugin folder was not found.");return jar.getParent().getParent();
@@ -26,14 +40,15 @@ public final class HoghmSettings implements PersistentStateComponent<HoghmSettin
         try {
             if(d.folder!=null && !d.folder.isBlank()) {
                 String python=d.python;
-                if(python==null || python.isBlank()) {Path bundled=pluginFolder().resolve("python").resolve("python.exe");python=Files.isRegularFile(bundled)?bundled.toString():System.getProperty("os.name","").startsWith("Windows")?"python":"python3";}
+                if(python==null || python.isBlank()) {Path bundled=pluginFolder().resolve("python").resolve("python.exe");python=!WINDOWS?systemPython():Files.isRegularFile(bundled)?bundled.toString():"python";}
                 return new Commands(python,Path.of(d.folder),d.home);
             }
             Path home=home(d).toAbsolutePath().normalize();Model.Home state=installed.get(home);
-            if(state==null || !Files.isRegularFile(Path.of(state.app(),"hoghm.py"))) {  // somebody may have emptied the home meanwhile
-                Path plugin=pluginFolder(),app=plugin.resolve("app"),pythonFolder=plugin.resolve("python"),python=pythonFolder.resolve("python.exe");
-                if(!Files.isRegularFile(app.resolve("hoghm.py")) || !Files.isRegularFile(python))throw new IllegalStateException("The bundled Hoghm app or Python is missing.");
-                Commands installer=new Commands(python.toString(),app);
+            if(state==null || !Files.isRegularFile(Path.of(state.app(),"hoghm.py")) || !WINDOWS && !Files.isExecutable(Path.of(state.python()))) {  // somebody may have emptied the home meanwhile
+                Path plugin=pluginFolder(),app=plugin.resolve("app"),pythonFolder=WINDOWS?plugin.resolve("python"):null;
+                if(!Files.isRegularFile(app.resolve("hoghm.py")) || WINDOWS && !Files.isRegularFile(pythonFolder.resolve("python.exe")))throw new IllegalStateException("The bundled Hoghm app or Python is missing.");
+                String python=WINDOWS?pythonFolder.resolve("python.exe").toString():d.python==null || d.python.isBlank()?systemPython():d.python;
+                Commands installer=new Commands(python,app);
                 Runner.Result result=Runner.shortCommand(installer.homeInstall(home,pythonFolder),app,null,Duration.ofSeconds(120));
                 String failure=result.problem();if(failure!=null)throw new IllegalStateException(failure);
                 state=Parser.home(result.stdout());if(state.app()==null || state.python()==null)throw new IllegalStateException("Home install did not return app and Python paths.");installed.put(home,state);

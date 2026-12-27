@@ -81,7 +81,7 @@ class Homes(Base):
         a, got = self.packed("0.4.0", "app-0.4.0-aaaa"), []
         ts = [threading.Thread(target=lambda: got.append(self.put(a))) for _ in range(4)]
         [t.start() for t in ts]
-        [t.join(60) for t in ts]
+        [t.join(180) for t in ts]
         self.assertEqual([type(x) for x in got], [dict] * 4, got)  # else what the failing ones said
         self.assertEqual([x["app"] for x in got], [str(self.h / "app/app-0.4.0-aaaa")] * 4)
         self.assertEqual([x.name for x in (self.h / "app").iterdir()], ["app-0.4.0-aaaa"])

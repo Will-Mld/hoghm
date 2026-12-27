@@ -1,0 +1,64 @@
+# Tests Hoghm on a Mac, without a model and without an account.
+name: Mac
+on:
+  push:
+    branches: [linux-mac]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  program:
+    runs-on: macos-15
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: All Python tests, three files at a time
+        run: |
+          mkdir "$RUNNER_TEMP/out"
+          ls tests/test_*.py | sed 's#.*/##; s#\.py##' | xargs -P 3 -I{} sh -c 'python3 -B -m unittest tests.{} > "$RUNNER_TEMP/out/{}.txt" 2>&1 && echo "ok   {}" || { echo "FAIL {}"; echo {} >> "$RUNNER_TEMP/failed"; }'
+          [ ! -f "$RUNNER_TEMP/failed" ] || { for t in $(cat "$RUNNER_TEMP/failed"); do echo "===== $t"; tail -80 "$RUNNER_TEMP/out/$t.txt"; done; exit 1; }
+  panel:
+    runs-on: macos-15
+    timeout-minutes: 60
+    env:
+      IDEA: idea-2026.3.2-aarch64.dmg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: IDEA from jetbrains.com
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSLO --retry 3 "https://download.jetbrains.com/idea/$IDEA"
+          curl -fsSLO --retry 3 "https://download.jetbrains.com/idea/$IDEA.sha256"
+          shasum -a 256 -c "$IDEA.sha256"
+          mkdir dmg && hdiutil attach -quiet -nobrowse -readonly -mountpoint dmg "$IDEA"
+          cp -R dmg/*.app IDEA.app && hdiutil detach -quiet dmg && rm "$IDEA"
+          echo "HOGHM_IDE=$RUNNER_TEMP/IDEA.app/Contents" >> "$GITHUB_ENV"
+          echo "HOGHM_JDK=$RUNNER_TEMP/IDEA.app/Contents/jbr/Contents/Home" >> "$GITHUB_ENV"
+      - name: Build the plugin
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/python-3.14.7-embed-amd64.zip" https://www.python.org/ftp/python/3.14.7/python-3.14.7-embed-amd64.zip
+          python3 -B idea-plugin/pack.py "$RUNNER_TEMP/pack" --python "$RUNNER_TEMP/python-3.14.7-embed-amd64.zip"
+          python3 -X utf8 -B idea-plugin/build.py "$(cat app/VERSION)" --app "$RUNNER_TEMP/pack/app" --python "$RUNNER_TEMP/pack/python"
+      - name: The panel in IDEA, without a window
+        run: |
+          HOGHM_TEST_TMP="$RUNNER_TEMP/panel" bash idea-plugin-tests/run-linux.sh | tee panel.txt
+          grep -q " passed, 0 failed" panel.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: panel
+          path: idea-plugin-tests/evidence
+          if-no-files-found: ignore

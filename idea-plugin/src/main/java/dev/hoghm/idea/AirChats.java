@@ -20,11 +20,20 @@ final class AirChats {
             var action=ActionManager.getInstance().getAction("AgentThreads.OpenThreadByRef");
             java.nio.file.Path jar=action==null?null:com.intellij.openapi.application.PathManager.getJarForClass(action.getClass());
             for(java.nio.file.Path p=jar==null?null:jar.getParent();p!=null;p=p.getParent()) {
-                java.nio.file.Path exe=p.resolve("air-session").resolve("windows-x86_64").resolve("air-ide.exe");
-                if(java.nio.file.Files.isRegularFile(exe)) return exe;
+                java.nio.file.Path exe=in(p.resolve("air-session"));
+                if(exe!=null) return exe;
             }
         } catch(RuntimeException | LinkageError ex) { Logger.getInstance(AirChats.class).warn("Air's program was not found: "+ex.getClass().getName()); }
         return null;
+    }
+
+    /** air-session/SYSTEM-PROCESSOR/air-ide. The one for this processor first: windows-x86_64, linux-aarch64... */
+    static java.nio.file.Path in(java.nio.file.Path folder) {
+        if(!java.nio.file.Files.isDirectory(folder)) return null;
+        String arm=com.intellij.util.system.CpuArch.isArm64()?"aarch64":"x86_64", name=HoghmSettings.WINDOWS?"air-ide.exe":"air-ide";
+        try(var all=java.nio.file.Files.list(folder)) {
+            return all.sorted(java.util.Comparator.comparing((java.nio.file.Path p)->!p.getFileName().toString().endsWith(arm))).map(p->p.resolve(name)).filter(java.nio.file.Files::isExecutable).findFirst().orElse(null);
+        } catch(java.io.IOException ex) { return null; }
     }
 
     private static String openReflectively(Project project,String agent,String session) {

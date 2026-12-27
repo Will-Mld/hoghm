@@ -2,6 +2,7 @@
 // node agent-relay.mjs list|log|pause|resume   for the user
 // node agent-relay.mjs send <agent> <text>     a message from the user
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 import readline from "node:readline";
@@ -14,14 +15,22 @@ const hub = new Hub(process.env.AGENT_RELAY_DATA ?? path.join(HERE, "data"));
 const [cmd, ...rest] = process.argv.slice(2);
 const ADAPTERS = { codex: ["codex-acp", "@agentclientprotocol/codex-acp"], claude: ["claude-acp", "@agentclientprotocol/claude-agent-acp"] };
 
+// Where Air keeps the agent programs that it has installed.
+export function caches(system = process.platform, home = os.homedir()) {
+  if (system === "win32") return [process.env.LOCALAPPDATA ?? ""];
+  return [process.env.XDG_CACHE_HOME || path.join(home, ".cache"), ...(system === "darwin" ? [path.join(home, "Library", "Caches")] : [])];
+}
 // The newest adapter that Air itself has installed. Nothing is downloaded.
 export function findAdapter(kind) {
-  const [folder, pkg] = ADAPTERS[kind], found = [];
-  const jb = path.join(process.env.LOCALAPPDATA ?? "", "JetBrains");
-  for (const ide of fs.existsSync(jb) ? fs.readdirSync(jb) : []) {
+  const [folder, pkg] = ADAPTERS[kind];
+  return newest(folder, ["node_modules", ...pkg.split("/"), "dist", "index.js"]);
+}
+function newest(folder, inside) {
+  const found = [];
+  for (const jb of caches().map((x) => path.join(x, "JetBrains"))) for (const ide of fs.existsSync(jb) ? fs.readdirSync(jb) : []) {
     const dir = path.join(jb, ide, "acp-agents", folder);
     for (const v of fs.existsSync(dir) ? fs.readdirSync(dir) : []) {
-      const js = path.join(dir, v, "node_modules", ...pkg.split("/"), "dist", "index.js");
+      const js = path.join(dir, v, ...inside);
       if (/^\d+(\.\d+)*$/.test(v) && fs.existsSync(js)) found.push({ v: v.split(".").map(Number), js });
     }
   }
@@ -48,7 +57,11 @@ export function agyApart(gemini = path.join(env("USERPROFILE"), ".gemini")) { //
   const to = path.join(gemini, AGY_DATA, "settings.json"), from = path.join(gemini, "antigravity-cli", "settings.json");
   try { if (fs.existsSync(from) && !fs.existsSync(to)) { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to, fs.constants.COPYFILE_EXCL); } } catch { /* agy starts with its defaults */ }
 }
-const OWN = {
+const OWN = process.platform !== "win32" ? { // on Linux and macOS: what Air has installed
+  agy: () => ({ file: newest("antigravity-acp", ["antigravity"]) ?? "", args: ["acp", "--process-per-session"] }),
+  grok: () => ({ file: newest("grok-build", ["node_modules", "@xai-official", "grok", "bin", "grok"]) ?? "", args: ["agent", "stdio"] }),
+  copilot: () => null,
+} : {
   agy: () => ({ file: path.join(env("LOCALAPPDATA"), "agy", "bin", "agy.exe"), args: ["acp", "--process-per-session", "--app-data-dir", AGY_DATA], before: agyApart }),
   grok: () => ({ file: path.join(env("USERPROFILE"), ".grok", "bin", "grok.exe"), args: ["agent", "stdio"] }),
   copilot: () => { const js = path.join(env("APPDATA"), "npm", "node_modules", "@github", "copilot", "npm-loader.js"); return { file: js, command: process.execPath, args: [js, "--acp"] }; },

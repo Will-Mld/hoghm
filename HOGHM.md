@@ -138,11 +138,11 @@ Each agent gets four tools (MCP server `flow`):
 - Closing the project or IDE stops the run. You can continue it later.
 - Settings > Tools > Hoghm: blank fields = Hoghm and Python that came in the ZIP (they are put into the Hoghm home, which can be chosen here too). Another folder or Python can be set, for example while working on Hoghm itself.
 The plugin decides nothing: it reads `view.json` and calls the commands above (`idea-plugin/CONTRACT.md`).
-The panel works on Windows, with projects on a Windows drive.
+The panel works on Windows, Linux and macOS (beta), with projects on that computer; a project in WSL is refused. On Windows it uses the Python of the plugin. On Linux and macOS `SystemPython` looks for one of 3.10 or newer: in the user's PATH, then in the usual folders.
 
 **Build**, without Gradle: the variable `HOGHM_IDE` names the folder of an IDEA 2026.2 or newer. `python idea-plugin/pack.py TARGET --python python-3.14.7-embed-amd64.zip` makes the folders `app` and `python` from what is in Git; then `python -X utf8 -B idea-plugin/build.py VERSION --app TARGET/app --python TARGET/python`. Take the number from the file `app/VERSION`.
 
-**Test** in a separate IDEA without a window: `idea-plugin-tests/run.sh [ZIP]` from WSL for Windows, `idea-plugin-tests/run-linux.sh [ZIP]` on Linux. On Linux the test takes out the check for Windows folders, so it shows how the panel works, not that the plugin runs there.
+**Test** in a separate IDEA without a window: `idea-plugin-tests/run.sh [ZIP]` from WSL for Windows, `idea-plugin-tests/run-linux.sh [ZIP]` on Linux. On Linux the plugin makes its home and finds Python by itself, as it does for a user.
 
 ## The run folder: PROJECT/.hoghm/NAME-TIME/ (ignored by git)
 | Name | What |

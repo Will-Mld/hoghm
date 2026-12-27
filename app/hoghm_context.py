@@ -1,7 +1,6 @@
 """What stands beside a question to the user: who asks, why, what it is about, and what each answer does. And the plan before the start: its steps, what it costs, what is different from the one before.
 It only reads the plan, the state and the files of a run; the controller decides. `item` is always one entry of forMain (idea-plugin/CONTRACT.md, 0.6.0)."""
 import re
-import subprocess
 from pathlib import Path
 
 import hoghm as ho
@@ -54,7 +53,7 @@ def task_of(plan, n, folder):
         return ho.without_mark((Path(folder) / d["promptTemplate"]).read_text(encoding="utf-8")).strip()
     if d["kind"] == "gate":
         return "\n".join(q["prompt"] + (" [%s]" % ", ".join(q["choices"]) if q.get("choices") else "") for q in plan.gates[d["gateRef"]].get("questions") or []) or d["title"]
-    return subprocess.list2cmdline(plan.tools[d["toolRef"]]["command"]).replace("{python}", "python")
+    return ho.af.typed([x.replace("{python}", "python") for x in plan.tools[d["toolRef"]]["command"]])
 
 
 def loops(plan):

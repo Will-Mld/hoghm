@@ -410,6 +410,7 @@ final class HoghmTurn extends JPanel {
             @Override public void changedUpdate(DocumentEvent e) { save(); }
         });
         a.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,InputEvent.CTRL_DOWN_MASK),"send");
+        a.getInputMap().put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,InputEvent.META_DOWN_MASK),"send");  // Cmd on a Mac
         a.getActionMap().put("send",new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { if(enter!=null && enter.isEnabled()) enter.doClick(); }
         });

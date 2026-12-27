@@ -52,9 +52,9 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         service=HoghmService.get(project);
         folder=Path.of(Objects.toString(project.getBasePath(),"."));
         setName("hoghm.panel");
-        if(!service.windowsProject()) {
+        if(!service.localProject()) {
             setLayout(new BorderLayout());
-            add(Ui.label("Hoghm needs a Windows folder."),BorderLayout.NORTH);
+            add(Ui.label(PanelRules.NOT_LOCAL),BorderLayout.NORTH);
             return;
         }
         air=new HoghmAir(project,service,this);

@@ -362,7 +362,7 @@ def first_words(w, project, x):
         raise Trouble(str(e))
     guide = h.filled((parts.GUIDE / "START.md").read_text(encoding="utf-8"), project)
     af.write_text(w / GUIDE, guide)
-    line = lambda *a: h.filled("{{hoghm}} ", project) + subprocess.list2cmdline(list(map(str, a)))  # noqa: E731
+    line = lambda *a: h.filled("{{hoghm}} ", project) + h.af.typed(list(map(str, a)))  # noqa: E731
     known = runs(w, x["project"])
     waits = next((d for d, _, st in known if not st.get("planApproved", True) and not st["over"]), None)
     start = line("air-run", x["plan"], "--project", x["project"], *(("--instead", waits) if waits else ()))

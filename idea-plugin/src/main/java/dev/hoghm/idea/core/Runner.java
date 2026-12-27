@@ -13,6 +13,19 @@ import java.util.function.Consumer;
 /** All output is drained; callers invoke start/await away from the UI thread. */
 public final class Runner {
     private Runner() {}
+    /** Changes IDEA's environment into the one that the programs get. */
+    public static volatile Consumer<java.util.Map<String,String>> environment=env->{};
+    /** On Linux and macOS an IDE that was not started in a terminal doesn't know the user's PATH: shell is what a terminal would have.
+        And an IDE on a server brings its own libraries and fonts. Another program, such as Python, can break with them. */
+    public static void asInTerminal(java.util.Map<String,String> env,java.util.Map<String,String> shell,String ide) {
+        env.putAll(shell);
+        for(String name:List.of("LD_LIBRARY_PATH","DYLD_LIBRARY_PATH")) {
+            String all=env.get(name); if(all==null) continue;
+            String rest=java.util.Arrays.stream(all.split(":")).filter(x->!x.isEmpty() && !Path.of(x).startsWith(ide)).collect(java.util.stream.Collectors.joining(":"));
+            if(rest.isEmpty()) env.remove(name); else env.put(name,rest);
+        }
+        env.remove("FONTCONFIG_FILE");
+    }
     private static final int MAX_OUTPUT=8*1024*1024;
     public record Result(int exitCode, boolean timedOut, String stdout, String stderr, List<String> tail) {
         /** What went wrong in words that are never empty; null when all is well. */
@@ -49,7 +62,7 @@ public final class Runner {
     public static Handle start(List<String> command,Path directory,String words,Consumer<String> listener) throws IOException {
         if (System.getProperty("os.name", "").startsWith("Windows"))
             for (String arg:command) if (arg.indexOf('"')>=0) throw new IllegalArgumentException("Quotes in command arguments are unsupported; send text on stdin");
-        ProcessBuilder b=new ProcessBuilder(command); b.directory(directory.toFile());
+        ProcessBuilder b=new ProcessBuilder(command); b.directory(directory.toFile()); environment.accept(b.environment());
         b.environment().put("PYTHONUTF8","1"); b.environment().put("PYTHONIOENCODING","utf-8");
         return new Handle(b.start(),words,listener);
     }

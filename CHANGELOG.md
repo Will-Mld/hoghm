@@ -1,5 +1,10 @@
 # What is new in Hoghm
 
+## 0.8.0
+- The panel works in IDEA on Linux and macOS, too. There it uses the Python of the computer, 3.10 or newer, and finds it also when IDEA was not started in a terminal. If there is none, the panel says what to do. macOS is a beta.
+- Hoghm finds Air on Linux and macOS.
+- On Linux and macOS, Hoghm goes on when an update has moved Python to another place.
+
 ## 0.7.6
 - The Library no longer gives up after 15 seconds when the PC is busy: it waits longer, tries again by itself, and keeps the list that it has. If it still can't be read, there is a button to try again.
 - With real agents in Air, Hoghm asks for one chat at a time whether it may join the group, and waits for your answer. So "Allow for This Session" also counts for the other chats. After a no it doesn't ask again.

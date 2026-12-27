@@ -61,9 +61,8 @@ def codex_home():
 
 def node():
     """Node.js: the one of this PC, else the one that Air has brought."""
-    from hoghm_bus import newest
-    homes = [Path(os.environ[x]) for x in ("LOCALAPPDATA", "XDG_CACHE_HOME") if os.environ.get(x)] + [Path.home() / ".cache"]
-    return shutil.which("node") or newest(homes, ".runtimes/node/*/" + ("node.exe" if os.name == "nt" else "bin/node"), 0 if os.name == "nt" else 1)
+    from hoghm_bus import air_caches, newest
+    return shutil.which("node") or newest(air_caches() + [Path.home() / ".cache"], ".runtimes/node/*/" + ("node.exe" if os.name == "nt" else "bin/node"), 0 if os.name == "nt" else 1)
 
 
 def hub():
@@ -135,8 +134,13 @@ def program():
     noted = hoghm_home.read("air-ide.json").get("path")
     if isinstance(noted, str) and Path(noted).is_file():  # the panel writes down where the Air of its IDEA is; it can also be the one that comes with IDEA
         return [noted]
-    base = Path(os.environ.get("APPDATA") or "/nowhere")
-    return next(([str(p)] for p in base.glob("JetBrains/*/plugins/air-plugin/air-session/windows-x86_64/air-ide.exe") if p.is_file()), None)
+    if os.name == "nt":
+        found = Path(os.environ.get("APPDATA") or "/nowhere").glob("JetBrains/*/plugins/air-plugin/air-session/windows-*/air-ide.exe")
+    elif sys.platform == "darwin":
+        found = (Path.home() / "Library/Application Support/JetBrains").glob("*/plugins/air-plugin/air-session/*/air-ide")
+    else:
+        found = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share").glob("JetBrains/*/air-plugin/air-session/*/air-ide")
+    return next(([str(p)] for p in sorted(found, reverse=True) if p.is_file() and os.access(p, os.X_OK)), None)
 
 
 def too_old():

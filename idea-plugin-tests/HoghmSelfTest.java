@@ -277,7 +277,9 @@ public final class HoghmSelfTest implements ApplicationStarter {
         check("settings: Check names the home in the user's folder and the version", waitFor(90, () -> ask(() -> said.getText().startsWith("Home: " + home + "\nVersion: "))), ask(said::getText));
         boolean own = "bundled".equals(System.getProperty("hoghm.test.flow"));
         if (own) check("settings: all fields are blank, and Hoghm from the ZIP lies in the home", ask(() -> homeField.getText().isEmpty() && said.getText().contains("Program: " + home.resolve("app"))), ask(said::getText));
-        if (own) check("the small Python from the ZIP is there, nothing half copied", Files.isRegularFile(only(home.resolve("python"), "python-").resolve("python.exe")) && only(home.resolve("app"), ".") == null && only(home.resolve("python"), ".") == null, null);
+        boolean windows = System.getProperty("os.name", "").startsWith("Windows");
+        if (own && windows) check("the small Python from the ZIP is there, nothing half copied", Files.isRegularFile(only(home.resolve("python"), "python-").resolve("python.exe")) && only(home.resolve("app"), ".") == null && only(home.resolve("python"), ".") == null, null);
+        if (own && !windows) check("Hoghm works with the Python of this computer, and nothing is half copied", !Files.exists(home.resolve("python")) && Files.readString(home.resolve("home.json")).contains("/python3") && only(home.resolve("app"), ".") == null, Files.readString(home.resolve("home.json")));
         check("nothing is written to the place of older versions", !Files.exists(Path.of(Objects.toString(System.getenv("LOCALAPPDATA"), ""), "Hoghm")), null);
         // a team's home: its Library counts too
         Path team = env.resolve("projects").resolve("team home Ա"), gone = team.resolveSibling("gone");
@@ -443,11 +445,12 @@ public final class HoghmSelfTest implements ApplicationStarter {
             int n = NOTICES.size();
             click("hoghm.run.continue");
             check("Continue gives the line for the Main chat", waitFor(10, () -> NOTICES.size() == n + 1) && clip().contains("air-resume") && clip().contains(run.getFileName().toString()), clip() + " " + titles());
+            boolean opens = com.intellij.openapi.actionSystem.ActionManager.getInstance().getAction("AgentThreads.OpenThreadByRef") != null;  // Air comes with IDEA since 2026.3; in 2026.2 the user installs it
             check("Open Main chat is on without a controller", on("hoghm.mainchat"), null);
             click("hoghm.mainchat");
-            check("a chat that this Air doesn't know: it says so, in plain words", waitFor(15, () -> text("hoghm.status.text").startsWith("Air doesn't have the chat 'Main' in its list.")), text("hoghm.status.text"));
+            check("a chat that this Air doesn't know: it says so, in plain words", waitFor(15, () -> text("hoghm.status.text").startsWith(opens ? "Air doesn't have the chat 'Main' in its list." : "This IDEA can't open the chat from here. In Air it is the chat in which you started")), text("hoghm.status.text"));
             openStep("look");
-            check("the same for a step, with the title of the chat", waitFor(15, () -> text("hoghm.status.text").startsWith("Air doesn't have the chat 'Look at the game' in its list.")), text("hoghm.status.text"));
+            check("the same for a step, with the title of the chat", waitFor(15, () -> text("hoghm.status.text").startsWith(opens ? "Air doesn't have the chat 'Look at the game' in its list." : "This IDEA can't open the chat from here. In Air's list it is 'Look at the game'.")), text("hoghm.status.text"));
             airsAction();
             click("hoghm.mainchat");
             check("with Air's action: the Main chat of a stopped run opens", waitFor(10, () -> OPENED.size() == 1), text("hoghm.status.text"));

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """agent-flow: a small workflow controller. Python decides the order, the gates and the end of every step.
 Agents (spoken to over ACP) only do the work inside a step. Standard library only. See README.md."""
-import argparse, hashlib, html, json, os, re, signal, subprocess, sys, threading, time
+import argparse, calendar, errno, hashlib, html, json, os, re, shlex, signal, subprocess, sys, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
@@ -320,6 +320,30 @@ def step_uses(step):
     return u
 
 
+def mac_start(pid):
+    """macOS: when this process began, in seconds since 1970; None: it isn't running. The system's own library first, because a sandbox can forbid 'ps'."""
+    try:
+        import ctypes
+        lib = ctypes.CDLL("/usr/lib/libproc.dylib", use_errno=True)
+        lib.proc_pidinfo.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_uint64, ctypes.c_void_p, ctypes.c_int]
+        b = ctypes.create_string_buffer(136)  # struct proc_bsdinfo of sys/proc_info.h: pbi_status at 4, pbi_start_tvsec at 120
+        if lib.proc_pidinfo(pid, 3, 0, b, 136) == 136:
+            return None if int.from_bytes(b[4:8], sys.byteorder) == 5 else int.from_bytes(b[120:128], sys.byteorder)
+        if ctypes.get_errno() == errno.ESRCH:
+            return None
+    except (OSError, AttributeError, ImportError):
+        pass
+    r = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "stat=,lstart="], capture_output=True, text=True, errors="replace",
+                       stdin=subprocess.DEVNULL, env={"LC_ALL": "C", "TZ": "UTC"}, timeout=20)
+    words = r.stdout.split()  # Ss Sun Dec 27 21:09:11 2026
+    return None if len(words) != 6 or words[0].startswith("Z") else calendar.timegm(time.strptime(" ".join(words[1:]), "%a %b %d %H:%M:%S %Y"))
+
+
+def typed(args):
+    """A command as one can type it: for cmd and PowerShell on Windows, for a shell on Linux and macOS."""
+    return subprocess.list2cmdline(args) if os.name == "nt" else shlex.join(args)
+
+
 def proc_identity(pid):
     """A text that names one running process: its start time and program name. None if it is not running."""
     try:
@@ -348,11 +372,14 @@ def proc_identity(pid):
                 return "%d|%s" % ((t[0].dwHighDateTime << 32) | t[0].dwLowDateTime, os.path.basename(buf.value).lower())
             finally:
                 k.CloseHandle(h)
+        if not os.path.isdir("/proc/self"):  # macOS
+            began = mac_start(pid)
+            return None if began is None else "%d|" % began
         with open("/proc/%d/stat" % pid) as f:
             data = f.read()
         comm, rest = data[data.index("(") + 1:data.rindex(")")], data[data.rindex(")") + 1:].split()
         return None if rest[0] == "Z" else "%s|%s" % (rest[19], comm)
-    except (OSError, ValueError, IndexError):
+    except (OSError, ValueError, IndexError, subprocess.TimeoutExpired):
         return None
 
 

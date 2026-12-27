@@ -7,7 +7,7 @@ HOME/keeper/keeper.py       this file. A new version of Hoghm never replaces it,
 HOME/keeper/log.jsonl       what it did with the versions
 HOME/keeper/loops/NAME/     an outer loop: loop.json (the user's), log.jsonl (its state: nothing else is remembered), jobs/ (what it started, with the output)
 HOME/home.json              which version counts: {version, app, python, since, before: the one to go back to, trial: {until, fails} or null, refused: {build: {at, why}}}; written only here"""
-import contextlib, hashlib, json, os, re, shutil, signal, subprocess, sys, tempfile, time, uuid, zipfile
+import contextlib, hashlib, json, os, re, shlex, shutil, signal, subprocess, sys, tempfile, time, uuid, zipfile
 from pathlib import Path
 
 FORMAT = 1    # of the home. Nobody works in a home with a higher one
@@ -371,7 +371,8 @@ def launchers(h, python):
         if WIN:  # one line: cmd reads a batch file again after each command, and by then it may be another file
             text(h / "bin" / (name + ".cmd"), '@set "HOGHM_HOME=%s" & %s%s %%* & exit /b\n' % (str(h).replace("%", "%%"), start.replace("%", "%%"), more))
         else:
-            text(h / "bin" / name, "#!/bin/sh\nHOGHM_HOME='%s' exec %s%s \"$@\"\n" % (str(h).replace("'", "'\\''"), start, more))
+            text(h / "bin" / name, "#!/bin/sh\npython=%s\n[ -x \"$python\" ] || python=python3  # an update of Python can change its place\nHOGHM_HOME=%s exec \"$python\" -X utf8 -B %s run%s \"$@\"\n"
+                 % (*[shlex.quote(str(x)) for x in (python, h, keeper)], more))
             (h / "bin" / name).chmod(0o755)
     text(h / "bin" / "hoghm-air.py", '"""Air starts this for its agent "Hoghm". The keeper chooses the version."""\nimport os, runpy, sys\nfrom pathlib import Path\n\n'
          'home = Path(__file__).resolve().parent.parent\nos.environ["HOGHM_HOME"] = str(home)\nsys.argv = [str(home / "keeper" / "keeper.py"), "run", "_air-chat"]\nrunpy.run_path(sys.argv[0], run_name="__main__")\n')
@@ -470,7 +471,9 @@ def put(h, source, python=None, sha256=None, projects=(), trial=None, force=Fals
         if source.is_file():
             if sha256 and hashlib.sha256(source.read_bytes()).hexdigest() != sha256:
                 raise Trouble("This ZIP is not the one that was tested: %s" % source)
-            d = after.enter_context(tempfile.TemporaryDirectory(prefix="hoghm-zip-", ignore_cleanup_errors=True))
+            t = tempfile.TemporaryDirectory(prefix="hoghm-zip-", ignore_cleanup_errors=True)
+            after.callback(t.cleanup)
+            d = t.name
             with zipfile.ZipFile(source) as z:
                 z.extractall(d)
             source = Path(d) / "hoghm-idea" / "app"

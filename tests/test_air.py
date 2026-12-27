@@ -124,7 +124,7 @@ class AirTest(unittest.TestCase):
         exe = self.d / "bundled" / "air-ide.exe"
         exe.parent.mkdir()
         exe.touch()
-        with patch.dict(os.environ, {"HOGHM_HOME": str(self.d / "home"), "HOGHM_AIR_IDE": "", "APPDATA": str(self.d / "none")}), patch.object(air.shutil, "which", lambda x: None):
+        with patch.dict(os.environ, {"HOGHM_HOME": str(self.d / "home"), "HOGHM_AIR_IDE": "", "APPDATA": str(self.d / "none"), "XDG_DATA_HOME": str(self.d / "none"), "HOME": str(self.d)}), patch.object(air.shutil, "which", lambda x: None):
             self.assertIsNone(air.program())
             hoghm_home.home().mkdir(parents=True, exist_ok=True)
             (hoghm_home.home() / "air-ide.json").write_text(json.dumps({"path": str(exe)}))

@@ -169,9 +169,9 @@ class MakeTest(unittest.TestCase):
         for extra, source in (([], "guide/START.md"), (["--start-line"], "air/START-LINE.txt")):
             result = self.cli("guide", "--project", self.dir, *extra)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('"' + str(self.dir) + '"', result.stdout)
+            self.assertIn(ho.af.typed([str(self.dir)]), result.stdout)
             if not extra:
-                self.assertIn('"' + str(self.dir) + r'\.hoghm\work\NAME\plan\short.json"'.replace("\\", os.sep), result.stdout)
+                self.assertIn(ho.af.typed([os.path.join(str(self.dir), ".hoghm", "work", "NAME", "plan", "short.json")]), result.stdout)
             self.assertIn("hoghm.py", result.stdout)
             self.assertNotIn("{{project}}", result.stdout)
             self.assertNotIn("{{hoghm}}", result.stdout)

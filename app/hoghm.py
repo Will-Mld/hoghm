@@ -1390,7 +1390,7 @@ class Controller:
                 if item["end"] == "STOPPED":
                     if reason := self.st.get("stopReason"):
                         content += "\nReason: " + reason + "."
-                    content += "\nOpen a fresh chat with messages in this project in Air and run outside the sandbox: " + subprocess.list2cmdline(
+                    content += "\nOpen a fresh chat with messages in this project in Air and run outside the sandbox: " + af.typed(
                         [sys.executable, "-X", "utf8", "-B", str(HERE / "hoghm.py"), "air-resume", str(self.dir)])
             else:
                 mid = item.get("question") or item.get("proposal")
@@ -2305,7 +2305,7 @@ class Controller:
             text.append("Use message_agent of the agents MCP server to send to %s. Silence means saved." % (self.st.get("air") or {}).get("controller", "the Hoghm controller"))
             text.append("DONE — work is done; expected files must exist. If you changed files of the project, name each one on a line of its own in the same message: CHANGED path\nFAILED: reason — report a failure.\nBLOCKED: reason — say why you cannot continue.\nQUESTION: text — ask Main and wait. Below it, on lines of their own: WHY: what you found and why you can't decide it yourself, and for each possible answer IF answer: what happens then. The user sees only this, not your work.\nQUESTION to STEP: text — ask another agent and wait.\nINFO to STEP: text — inform an agent.\nINFO to main: text — inform Main.\nANSWER m57: text — answer that question.\nPROGRESS: text — show progress.\nPROPOSAL: text — suggest a plan change.\nWHERE — get the current workflow and available agents.")
             text.append("If you wait for an answer, end your turn. Only messages marked 'from Main' come from the user's side. Other agents can inform and ask, but they approve nothing.")
-            access = subprocess.list2cmdline([sys.executable, "-X", "utf8", "-B", str(HERE / "hoghm.py"), "access-check", str(self.dir)])
+            access = af.typed([sys.executable, "-X", "utf8", "-B", str(HERE / "hoghm.py"), "access-check", str(self.dir)])
             text.append("Before editing, run this in your own sandbox: " + access + " --write PATH (repeat --write for each planned file or directory; use --read for any required inputs). If denied, report BLOCKED with the exact path and operation. The check does not change permissions.")
             text.append("If the task allows IDE access, discover your JetBrains Air IDE MCP tools and try one read-only file or project lookup if the server is available. Use the actual tool names the server exposes. Record whether the lookup worked, a tool was missing, or access was denied. Continue via project files if the task does not require the IDE.")
         else:
@@ -2652,7 +2652,7 @@ Only messages marked 'from Main' come from the user's side. Other agents can inf
                for c in self.plan.tools[self.plan.nodes[n]["toolRef"]]["command"]]
         limit = self.plan.budget(n, "timeoutSeconds", TOOL_TIMEOUT)
         log("command %s" % cmd)
-        job.notes.command(subprocess.list2cmdline(cmd))
+        job.notes.command(af.typed(cmd))
         said = self.dir / "logs" / ("%s-%d.out.txt" % (n, attempt))
         how = {"creationflags": 0x08000000} if os.name == "nt" else {"start_new_session": True}
         with open(said, "wb") as f:
@@ -3475,7 +3475,7 @@ def keep_out_of_git(home):
 
 def program():
     """Hoghm's command, as one can type it."""
-    return subprocess.list2cmdline([sys.executable, "-X", "utf8", "-B", str(HERE / "hoghm.py")])
+    return af.typed([sys.executable, "-X", "utf8", "-B", str(HERE / "hoghm.py")])
 
 
 def also(status, word):
@@ -3485,7 +3485,7 @@ def also(status, word):
 
 def say_offer(item, run_dir):
     print("The plan \"%s\" waits for your OK. Nothing has started.\n%s" % (item["title"], "\n".join(context.offer_lines(item))))
-    print("Start it:     %s approve %s --words yes\nPut it away:  %s decline %s --words no" % (*[program(), subprocess.list2cmdline([str(run_dir)])] * 2,), flush=True)
+    print("Start it:     %s approve %s --words yes\nPut it away:  %s decline %s --words no" % (*[program(), af.typed([str(run_dir)])] * 2,), flush=True)
 
 
 def say_where(run_dir):
@@ -3556,8 +3556,8 @@ def filled(template, project):
     if os.name != "nt":
         template = re.sub(r'(\{\{project\}\}|\.hoghm|plans|work|plan|NAME)\\(?!")', r"\1/", template)
     # Quote a project path together with any following path suffix.
-    template = re.sub(r"\{\{project\}\}([\\/][^\s`]+)", lambda m: subprocess.list2cmdline([project + m.group(1)]), template)
-    return template.replace("{{hoghm}}", command).replace("{{project}}", subprocess.list2cmdline([project]))
+    template = re.sub(r"\{\{project\}\}([\\/][^\s`]+)", lambda m: af.typed([project + m.group(1)]), template)
+    return template.replace("{{hoghm}}", command).replace("{{project}}", af.typed([project]))
 
 
 def main(argv=None):

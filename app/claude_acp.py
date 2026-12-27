@@ -2,10 +2,20 @@
 Behind it runs the user's own, unchanged 'claude' program with its documented options ('claude -p', JSON lines). It signs in by itself
 with the user's plan; this file never sees a sign-in. Before every tool Claude asks here (a hook), and here the controller is asked,
 so the same rights hold as for every other agent. Standard library only."""
-import glob, json, os, subprocess, sys, threading, uuid
+import contextlib, glob, json, os, subprocess, sys, tempfile, threading, uuid
 from multiprocessing.connection import Client, Listener
 
 FAMILY = "AF_PIPE" if os.name == "nt" else "AF_UNIX"
+
+
+def door(chat):
+    """Where Claude's hook asks. On Windows and Linux it is only a name; macOS has no such names, so there it is a file in the user's own temporary folder."""
+    if os.name == "nt":
+        return r"\\.\pipe\hoghm-ask-" + chat
+    if sys.platform == "linux":
+        return "\0hoghm-ask-" + chat
+    path = os.path.join(tempfile.gettempdir(), "hoghm-ask-" + chat)
+    return path if len(os.fsencode(path)) < 104 else "/tmp/hoghm-ask-" + chat
 TOOLS = {"Read": "read", "Glob": "search", "Grep": "search", "Edit": "edit", "Write": "edit", "NotebookEdit": "edit"}  # no commands: nothing here could fence them in
 EFFORTS = ["low", "medium", "high", "xhigh", "max"]
 KEPT = ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "CLAUDE_CODE_GIT_BASH_PATH")  # the user's own settings of Claude
@@ -141,10 +151,13 @@ class Adapter:
     # -- towards Claude
     def start(self):
         key = uuid.uuid4().hex
-        address = r"\\.\pipe\hoghm-ask-" + self.chat if os.name == "nt" else "\0hoghm-ask-" + self.chat  # neither leaves a file behind
+        address = door(self.chat)
+        if address.startswith("/"):
+            with contextlib.suppress(OSError):  # left by a chat that was killed
+                os.unlink(address)
         self.door = Listener(address, family=FAMILY, backlog=16, authkey=bytes.fromhex(key))
         threading.Thread(target=self.doorman, daemon=True).start()
-        hook = {"type": "command", "command": sys.executable, "args": ["-X", "utf8", "-B", os.path.abspath(__file__), "--ask", self.chat], "timeout": 60}
+        hook = {"type": "command", "command": sys.executable, "args": ["-X", "utf8", "-B", os.path.abspath(__file__), "--ask", address if address.startswith("/") else self.chat], "timeout": 60}
         argv = [self.exe, "-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--resume" if self.old else "--session-id", self.chat,
                 "--tools", ",".join(TOOLS), "--permission-mode", "dontAsk", "--permission-prompts", "none", "--disable-slash-commands", "--setting-sources", "project",
                 "--strict-mcp-config", "--mcp-config", json.dumps({"mcpServers": self.servers}),
@@ -227,7 +240,7 @@ class Adapter:
 
 if __name__ == "__main__":
     if sys.argv[1] == "--ask":
-        ask((r"\\.\pipe\hoghm-ask-" if os.name == "nt" else "\0hoghm-ask-") + sys.argv[2])
+        ask(sys.argv[2] if sys.argv[2].startswith("/") else door(sys.argv[2]))
     else:
         sys.stdin.reconfigure(encoding="utf-8")
         sys.stdout.reconfigure(encoding="utf-8")

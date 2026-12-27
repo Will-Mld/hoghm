@@ -108,10 +108,10 @@ def main():
         tmp = Path(t)
         classes, tests, temp = (tmp / x for x in ("classes", "tests", "temp"))
         for d in (classes, tests, temp): d.mkdir()
-        own = IDE / "plugins/remote-dev-server/selfcontained"
+        own, fonts = IDE / "plugins/remote-dev-server/selfcontained", {}
         if not WINDOWS and own.is_dir():  # a server without fonts: the checks use the libraries and fonts that IDEA brings for this
             (tmp / "fonts.conf").write_text('<?xml version="1.0"?><!DOCTYPE fontconfig SYSTEM "fonts.dtd"><fontconfig><dir>%s</dir><dir>%s</dir><cachedir>%s</cachedir></fontconfig>' % (IDE / "jbr/lib/fonts", own, temp))
-            os.environ.update(FONTCONFIG_FILE=str(tmp / "fonts.conf"), LD_LIBRARY_PATH=str(own / "lib"))
+            fonts.update(os.environ, FONTCONFIG_FILE=str(tmp / "fonts.conf"), LD_LIBRARY_PATH=str(own / "lib"))
         sources = sorted((ROOT / "src/main/java").rglob("*.java"))
         test_sources = sorted((ROOT / "src/test/java").rglob("*.java"))
         if not sources or not test_sources: raise RuntimeError("Missing sources or core checks")
@@ -127,7 +127,7 @@ def main():
         swing = [JAVA, "-Xmx256m", "-XX:ActiveProcessorCount=2", "--add-opens=java.desktop/javax.swing=ALL-UNNAMED", "--add-opens=java.desktop/javax.swing.plaf.basic=ALL-UNNAMED",
                  "-Djava.awt.headless=true", "-Dhoghm.plugin="+str(ROOT), "-cp", str(classes)+os.pathsep+str(tests)+os.pathsep+cp]  # IDEA's scroll panes reach into Swing
         for checks in ("TextAreaChecks", "PictureChecks", "ConsoleChecks", "OutsideChecks"):
-            execute([*swing, "dev.hoghm.idea." + checks])
+            execute([*swing, "dev.hoghm.idea." + checks], env=fonts or None)
         manifest = (ROOT / "src/main/resources/META-INF/plugin.xml").read_text(encoding="utf-8-sig")
         manifest = manifest.replace("<version>0.1.0</version>", "<version>"+version+"</version>")
         jar = tmp / "hoghm-idea.jar"

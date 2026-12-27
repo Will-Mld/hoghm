@@ -21,15 +21,14 @@ class Bus:
             # always the same folder for a run, so a crash leaves at most one behind; the run's lock keeps a second controller away
             name = "hoghm-bus-" + hashlib.sha256(str(run_dir).encode()).hexdigest()[:16]
             self.dir = os.path.join(tempfile.gettempdir(), name)
-            if sys.platform == "linux":
-                if len(os.fsencode(os.path.join(self.dir, "bus"))) > 107:  # one byte is reserved for the terminator
-                    self.dir = os.path.join("/tmp", name)
-                try:
-                    if os.lstat(self.dir).st_uid != os.getuid():
-                        raise PermissionError("The folder %s belongs to another user of this PC, so Hoghm can't open its messages there. "
-                                              "Delete that folder, or set TMPDIR to a folder of your own, then: resume" % self.dir)
-                except FileNotFoundError:
-                    pass
+            if len(os.fsencode(os.path.join(self.dir, "bus"))) > (107 if sys.platform == "linux" else 103):  # one byte is reserved for the terminator
+                self.dir = os.path.join("/tmp", name)
+            try:
+                if os.lstat(self.dir).st_uid != os.getuid():
+                    raise PermissionError("The folder %s belongs to another user of this PC, so Hoghm can't open its messages there. "
+                                          "Delete that folder, or set TMPDIR to a folder of your own, then: resume" % self.dir)
+            except FileNotFoundError:
+                pass
             shutil.rmtree(self.dir, ignore_errors=True)
             os.mkdir(self.dir, 0o700)  # only this user can enter it
             self.family, self.address = "AF_UNIX", self.dir + "/bus"
@@ -84,9 +83,14 @@ def newest(homes, pattern, up):
     return max(found)[1] if found else None
 
 
+def air_caches():
+    """The folders in which Air may keep the agent programs that it has brought."""
+    return [Path(os.environ.get("LOCALAPPDATA") or "/nowhere"), Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")] + ([Path.home() / "Library" / "Caches"] if sys.platform == "darwin" else [])
+
+
 def codex_program():
     """Codex itself: the one that Air has brought along with its agent program, else one of this PC. None: there is none."""
-    homes = [Path(os.environ.get("LOCALAPPDATA") or "/nowhere"), Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")]
+    homes = air_caches()
     js = newest(homes, "codex-acp/*/node_modules/@agentclientprotocol/codex-acp/dist/index.js", 4)
     found = sorted(Path(js).parents[3].glob("@openai/codex-*/vendor/*/bin/codex" + (".exe" if os.name == "nt" else ""))) if js else []
     return str(found[0]) if found else shutil.which("codex.exe" if os.name == "nt" else "codex")
@@ -114,7 +118,7 @@ def agent_command(kind):
     env = lambda n: Path(os.environ.get(n) or "/nowhere")
     node = shutil.which("node")
     if kind == "codex":  # the newest adapter that JetBrains Air has installed, and Air's own Node if this PC has no other
-        homes = [env("LOCALAPPDATA"), Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")]
+        homes = air_caches()
         js = newest(homes, "codex-acp/*/node_modules/@agentclientprotocol/codex-acp/dist/index.js", 4)
         node = node or newest(homes, ".runtimes/node/*/" + ("node.exe" if os.name == "nt" else "bin/node"), 0 if os.name == "nt" else 1)
         return [node, js] if js and node else None
@@ -129,7 +133,7 @@ def agent_command(kind):
     if os.name == "nt":
         exe = {"agy": env("LOCALAPPDATA") / "agy/bin/agy.exe", "grok": env("USERPROFILE") / ".grok/bin/grok.exe"}[kind]
         return [str(exe)] + args + (["--app-data-dir", AGY_DATA] if kind == "agy" else []) if exe.is_file() else None
-    exe = newest([Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache")], *{"agy": ("antigravity-acp/*/antigravity", 0), "grok": ("grok-build/*/node_modules/@xai-official/grok/bin/grok", 4)}[kind])
+    exe = newest(air_caches(), *{"agy": ("antigravity-acp/*/antigravity", 0), "grok": ("grok-build/*/node_modules/@xai-official/grok/bin/grok", 4)}[kind])
     return [exe] + args if exe else None
 
 

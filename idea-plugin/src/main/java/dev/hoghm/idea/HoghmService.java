@@ -47,8 +47,9 @@ public final class HoghmService implements Disposable {
         poll.scheduleWithFixedDelay(this::tick,0,500,TimeUnit.MILLISECONDS);
     }
     public static HoghmService get(Project project) { return project.getService(HoghmService.class); }
-    public boolean windowsProject() {
-        return projectPath!=null && !projectPath.startsWith("\\\\wsl$") && !projectPath.toLowerCase(Locale.ROOT).startsWith("\\\\wsl.localhost") && !projectPath.startsWith("/" );
+    /** The project is on this system. On Windows a folder of WSL is not. */
+    public boolean localProject() {
+        return PanelRules.local(projectPath,HoghmSettings.WINDOWS);
     }
     private Commands commands() {
         return HoghmSettings.commands(HoghmSettings.get().getState());
@@ -92,7 +93,7 @@ public final class HoghmService implements Disposable {
     }
     private void tick() {
         try {
-            if(disposed || !windowsProject()) return;
+            if(disposed || !localProject()) return;
             if(beginning.values().removeIf(since->System.currentTimeMillis()-since>60_000)) deliver();
             boolean active=visible || !owned.isEmpty() || runs.stream().anyMatch(r->"alive".equals(r.controller()));
             if((refresh || (active && System.currentTimeMillis()-lastList>3000)) && listing.compareAndSet(false,true)) {
@@ -194,7 +195,7 @@ public final class HoghmService implements Disposable {
     private void launch(java.util.function.Function<Commands,List<String>> args) { launch(args,()->{}); }
     /** over: when the program has ended, whatever came of it. */
     private void launch(java.util.function.Function<Commands,List<String>> args,Runnable over) {
-        if(!windowsProject()) { over.run(); errors.actionFailed("Hoghm needs a Windows folder."); deliver(); return; }
+        if(!localProject()) { over.run(); errors.actionFailed(PanelRules.NOT_LOCAL); deliver(); return; }
         starting.incrementAndGet(); deliver();
         Thread controller=new Thread(()->{
             java.util.concurrent.atomic.AtomicReference<String> started=new java.util.concurrent.atomic.AtomicReference<>();

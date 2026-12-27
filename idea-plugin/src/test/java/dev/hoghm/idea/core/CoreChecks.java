@@ -14,6 +14,31 @@ public final class CoreChecks {
     private static final String PY=System.getProperty("hoghm.python");
     private static void ok(boolean b,String label) { checks++; if(!b) throw new AssertionError(label); System.out.println("PASS " + label); }
     private static String sample(String name) throws IOException { return Files.readString(ROOT.resolve("samples").resolve(name),StandardCharsets.UTF_8); }
+    private static void systems() throws Exception {
+        for(String p:List.of("C:\\work\\x","C:/work/x")) ok(PanelRules.local(p,true),"a project on Windows "+p);
+        for(String p:List.of("\\\\wsl$\\Ubuntu\\x","//wsl.localhost/Ubuntu/x","\\\\WSL.LOCALHOST\\U","//server/share/x","/lin")) ok(!PanelRules.local(p,true),"no project for Windows "+p);
+        ok(PanelRules.local("/mac/work",false) && PanelRules.local("/lin",false) && !PanelRules.local(null,false) && !PanelRules.local(null,true),"projects on Linux and macOS");
+        ok(new Commands("p",Path.of("a")).homeInstall(Path.of("h"),null).stream().noneMatch("--python"::equals),"without a Python that came along the home takes the one that runs");
+        ok(Commands.quote("/a/R&D's $x",false).equals("'/a/R&D'\"'\"'s $x'") && Commands.quote("/a/b-c.d",false).equals("/a/b-c.d") && Commands.quote("C:\\a b",true).equals("\"C:\\a b\""),"a command to paste, for each system");
+        ok(SystemPython.good(PY) && !SystemPython.good("no-such-python-here"),"a good Python and none");
+        if(!System.getProperty("os.name","").startsWith("Windows")) {
+            List<Path> linux=SystemPython.places("/my/bin:relative:/usr/bin","/lin",false), mac=SystemPython.places("/usr/bin:/bin","/mac",true);
+            ok(linux.getFirst().equals(Path.of("/my/bin/python3")) && linux.contains(Path.of("/usr/bin/python3")) && linux.contains(Path.of("/lin/.local/bin/python3")) && linux.stream().allMatch(Path::isAbsolute),"the user's PATH comes first");
+            ok(mac.stream().noneMatch(x->x.startsWith("/usr/bin")) && mac.contains(Path.of("/opt/homebrew/bin/python3")) && !SystemPython.places(null,"/h",true).isEmpty(),"macOS: not Apple's stand-in");
+            Path d=Files.createTempDirectory("hoghm-python"), old=d.resolve("python3"), fine=d.resolve("python3.13");
+            try {
+                Files.writeString(old,"#!/bin/sh\necho False\n"); Files.writeString(fine,"#!/bin/sh\necho True\n");
+                ok(old.toFile().setExecutable(true) && fine.toFile().setExecutable(true) && fine.equals(SystemPython.find(List.of(d,d.resolve("none"),old,fine))),"an old Python is passed over");
+                ok(SystemPython.find(List.of(old))==null,"only an old one is none");
+                Runner.environment=env->Runner.asInTerminal(env,Map.of("HOGHM_CHECK","from the shell"),"/ide");
+                ok(Runner.shortCommand(List.of("/bin/sh","-c","echo $HOGHM_CHECK"),d,null,Duration.ofSeconds(20)).stdout().strip().equals("from the shell"),"programs get the environment of the user's shell");
+                Map<String,String> env=new HashMap<>(Map.of("LD_LIBRARY_PATH","/ide/lib:/my/lib:/idea2/lib","PATH","/bin","FONTCONFIG_FILE","/ide/x"));
+                Runner.asInTerminal(env,Map.of("PATH","/shell"),"/ide");
+                ok(env.equals(Map.of("LD_LIBRARY_PATH","/my/lib:/idea2/lib","PATH","/shell")),"IDEA's own libraries are not for other programs");
+                env.put("LD_LIBRARY_PATH","/ide/lib"); Runner.asInTerminal(env,Map.of(),"/ide"); ok(!env.containsKey("LD_LIBRARY_PATH"),"only IDEA's libraries: none");
+            } finally { Runner.environment=env->{}; for(Path x:List.of(old,fine,d)) Files.deleteIfExists(x); }
+        }
+    }
     private static void parsing() throws Exception {
         for(String name:List.of("view-running.json","view-question.json","view-gate.json","view-done.json","view-failed-and-proposal.json")) {
             Model.View v=Parser.view(sample(name)); ok(!v.steps().isEmpty() && v.viewVersion()==1,"sample "+name);
@@ -62,7 +87,7 @@ public final class CoreChecks {
         ok(commands.guide(r).containsAll(List.of("guide","--start-line","--project")),"guide command");
         ok(commands.decide(r,true,"id").containsAll(List.of("approve","--words","-","--message-id")) && commands.decide(r,false,"id").contains("decline"),"plan commands use stdin");
         ok(commands.again(r,"step","id").containsAll(List.of("again","step","--words","-","--message-id")),"redo work uses stdin");
-        ok(commands.open(r,"main").containsAll(List.of("open","main")) && Commands.displayCommand(commands.airResume(r)).contains("\"C:\\project space\\run\""),"open and quoted Air resume commands");
+        ok(commands.open(r,"main").containsAll(List.of("open","main")) && Commands.displayCommand(commands.airResume(r)).contains(Commands.quote("C:\\project space\\run")) && !Commands.quote("a b").equals("a b"),"open and quoted Air resume commands");
         Model.View failed=Parser.view(sample("view-failed-and-proposal.json"));
         ok(Selection.first(failed.forMain()).orElseThrow().kind().equals("failed"),"failed beats proposal");
         Model.Item gate=Parser.view(sample("view-gate.json")).forMain().getFirst();
@@ -321,6 +346,7 @@ public final class CoreChecks {
         }
     }
     public static void main(String[] args) throws Exception {
+        systems();
         Path temp=Files.createTempDirectory("hoghm-core-");
         try { parsing(); panel021(); consoleChecks(); panel030(temp); panel040(); panel060(); runner(temp); boolean skipDemo=Boolean.getBoolean("hoghm.skipDemo");if(!skipDemo)demo(temp); System.out.println("PASS all " + checks + " checks"+(skipDemo?" (scripted demo skipped)":"")); }
         finally { try(var s=Files.walk(temp)) { for(Path p:s.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p); } }

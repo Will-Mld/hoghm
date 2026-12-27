@@ -35,6 +35,12 @@ public final class PanelRules {
     public static boolean approved(Model.View v) { return v!=null && !offered(v) && !Set.of("ENDED_BY_MAIN","STOPPED").contains(Objects.toString(v.status(),"")); }
     /** The plan waited for its OK a moment ago and has it now. */
     public static boolean begins(Model.View before,Model.View now) { return before!=null && offered(before) && approved(now); }
+    public static final String NOT_LOCAL="Hoghm needs a project folder on this computer. A folder in WSL doesn't work yet.";
+    public static boolean local(String project,boolean windows) {
+        if(project==null) return false;
+        String p=project.replace('\\','/').toLowerCase(Locale.ROOT);
+        return windows!=p.startsWith("/");  // on Windows neither WSL nor another computer
+    }
     /** The same folder can be written in two ways on Windows. */
     public static boolean same(String a,String b) {
         if(a==null || b==null)return false;

@@ -142,6 +142,7 @@ final class HoghmConsole extends JPanel {
         InputMap keys=field.getInputMap();
         keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,0),"ask");
         keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,InputEvent.CTRL_DOWN_MASK),"ask");
+        keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,InputEvent.META_DOWN_MASK),"ask");  // Cmd on a Mac
         keys.put(KeyStroke.getKeyStroke(KeyEvent.VK_ENTER,InputEvent.SHIFT_DOWN_MASK),javax.swing.text.DefaultEditorKit.insertBreakAction);
         field.getActionMap().put("ask",new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) { send(); }
