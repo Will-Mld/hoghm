@@ -151,7 +151,7 @@ class SessionsSurvive(test_hoghm.Survive):
                 for _ in range(5):
                     if self.go() == "DONE":
                         break
-                self.assertEqual(self.st()["over"], "DONE", "event %d %s" % (n, how))
+                self.assertEqual(self.st()["over"], "DONE", "event %d %s\n%s" % (n, how, (self.rd / "events.jsonl").read_text()[-5000:]))
                 self.assertEqual(self.st()["nodes"]["again"]["rounds"], 1)
                 uses = self.ev("session")
                 # a session that was written down is never lost: everything after it goes on there

@@ -1067,7 +1067,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         waitFor(20, () -> PanelRules.same(service.snapshot().selected(), single.toString()) && on("hoghm.turn.plan.ok"));
         long approved = count("approve");
         click("hoghm.turn.plan.ok");
-        check("one press on Start: the button waits, the workflow runs to its end", waitFor(5, () -> !on("hoghm.turn.plan.ok")) && waitFor(90, () -> "DONE".equals(status(single))), status(single) + " " + text("hoghm.status.text"));
+        check("one press on Start: the button waits, the workflow runs to its end", waitFor(5, () -> !on("hoghm.turn.plan.ok")) && waitFor(90, () -> "DONE".equals(status(single))), status(single) + " " + text("hoghm.status.text") + " " + lastEvents(single) + " " + calls());
         check("and the OK was given once", count("approve") == approved + 1, calls().toString());
         Model.Run stopped = ask(() -> service.snapshot().runs().stream().filter(r -> PanelRules.same(r.runDir(), demo.toString())).findFirst().orElseThrow());
         Path out = env.resolve("saved.hoghm.json");
@@ -1262,6 +1262,8 @@ public final class HoghmSelfTest implements ApplicationStarter {
     /** The run that is not in this older list. */
     private static Path newRun(Path dir, List<Path> old) { try { return runs(dir).stream().filter(p -> !old.contains(p)).findFirst().orElse(null); } catch (IOException e) { return null; } }
     private Rectangle place(Component c) { return ask(() -> c == null ? new Rectangle() : SwingUtilities.convertRectangle(c.getParent(), c.getBounds(), panel)); }
+    private static String lastEvents(Path run) throws IOException { String all = Files.readString(run.resolve("events.jsonl")).replace('\n', ' '); return all.substring(Math.max(0, all.length() - 3000)); }
+
     private boolean inside(String name) { return ask(() -> { // not cut off by any parent
         Component c = named(name); Rectangle r = new Rectangle(c.getSize());
         for (Component x = c; x != panel; x = x.getParent()) { r.translate(x.getX(), x.getY()); Rectangle box = new Rectangle(x.getParent().getSize()); if (!box.contains(r)) return false; }

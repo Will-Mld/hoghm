@@ -27,6 +27,21 @@ jobs:
           mkdir "$RUNNER_TEMP/out"
           ls tests/test_*.py | sed 's#.*/##; s#\.py##' | xargs -P 3 -I{} sh -c 'python3 -B -m unittest tests.{} > "$RUNNER_TEMP/out/{}.txt" 2>&1 && echo "ok   {}" || { echo "FAIL {}"; echo {} >> "$RUNNER_TEMP/failed"; }'
           [ ! -f "$RUNNER_TEMP/failed" ] || { for t in $(cat "$RUNNER_TEMP/failed"); do echo "===== $t"; tail -80 "$RUNNER_TEMP/out/$t.txt"; done; exit 1; }
+  repeat:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - name: What fails only now and then
+        run: |
+          for i in 1 2 3; do python3 -B tests/repeat_start.py 240 > "$RUNNER_TEMP/r$i.txt" 2>&1 & done
+          for i in 4 5; do python3 -B -m unittest tests.test_parts.SessionsSurvive tests.test_hoghm.Survive > "$RUNNER_TEMP/r$i.txt" 2>&1 & done
+          wait
+          cat "$RUNNER_TEMP"/r?.txt
+          ! grep -E "[1-9][0-9]* not done|^FAILED" "$RUNNER_TEMP"/r?.txt
   panel:
     runs-on: macos-15
     timeout-minutes: 60
