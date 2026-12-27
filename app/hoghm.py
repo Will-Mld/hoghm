@@ -260,8 +260,12 @@ def scenario_runner_errors(sd):
 
 
 def inside(path, base):
-    path, base = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(base))
-    return path == base or path.startswith(base.rstrip(os.sep) + os.sep)
+    """Also when one of them is written with a link in it, as /tmp on a Mac."""
+    for name in (os.path.abspath, os.path.realpath):
+        p, b = os.path.normcase(name(path)), os.path.normcase(name(base))
+        if p == b or p.startswith(b.rstrip(os.sep) + os.sep):
+            return True
+    return False
 
 
 def without_mark(text):

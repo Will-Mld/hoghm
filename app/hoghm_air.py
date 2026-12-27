@@ -74,7 +74,8 @@ def hub():
 
 
 def project_key(folder):
-    s = str(folder).replace("\\", "/").rstrip("/")
+    s = str(folder) if os.name == "nt" else os.path.realpath(folder)  # as in the messages program: the same folder can also be reached through a link
+    s = s.replace("\\", "/").rstrip("/")
     return s.lower() if re.match(r"^[a-z]:", s, re.I) else s
 
 

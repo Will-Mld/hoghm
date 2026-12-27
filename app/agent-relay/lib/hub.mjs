@@ -13,7 +13,9 @@ export const LIMITS = { textLength: 8000, sentSinceUser: 10, staleMs: 15000 };
 const NAME = /^[a-z][a-z0-9-]{1,40}$/;
 
 export function projectKey(cwd) {
-  const p = String(cwd ?? "").replace(/\\/g, "/").replace(/\/+$/, "");
+  let real = String(cwd ?? "");
+  if (process.platform !== "win32" && real) try { real = fs.realpathSync(real); } catch { /* the folder is not there now */ } // the same folder can also be reached through a link
+  const p = real.replace(/\\/g, "/").replace(/\/+$/, "");
   return /^[a-z]:/i.test(p) ? p.toLowerCase() : p;
 }
 

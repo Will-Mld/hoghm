@@ -652,8 +652,7 @@ def permission_policy(project, write_dir, log):
     project, write_dir = _norm(project), _norm(write_dir)
 
     def inside(p, base):
-        p = _norm(p)
-        return p == base or p.startswith(base + os.sep)
+        return any(x == base or x.startswith(base + os.sep) for x in (_norm(p), _norm(os.path.realpath(p))))  # also through a link to the project
 
     def paths(tc):
         out = [l.get("path") for l in tc.get("locations") or [] if isinstance(l, dict) and l.get("path")]

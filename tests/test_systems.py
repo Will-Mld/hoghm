@@ -12,6 +12,7 @@ from unittest import mock
 
 import agent_flow as af
 import claude_acp
+import hoghm as ho
 import hoghm_air as air
 import hoghm_bus as bus
 import hoghm_keeper as keeper
@@ -92,6 +93,20 @@ class Systems(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if not k.startswith("AGENT_RELAY")}
         r = subprocess.run(["node", "-e", ask, "x", "list"], capture_output=True, text=True, env=dict(env, XDG_CACHE_HOME=str(self.d), AGENT_RELAY_DATA=str(self.d / "data")), timeout=30)
         self.assertEqual([str(js), str(grok), None, [str(self.d), "/mac/Library/Caches"]], json.loads(r.stdout.splitlines()[-1]), r.stderr)
+
+    def test_a_project_behind_a_link(self):
+        real, link = self.d / "real", self.d / "link"
+        (real / "sub").mkdir(parents=True)
+        link.symlink_to(real)
+        self.assertEqual(air.project_key(real), air.project_key(str(link) + "/"))
+        for inside in (ho.inside, lambda p, b: af.permission_policy(b, b, lambda m: None)({"toolCall": {"kind": "edit", "locations": [{"path": str(p)}]}, "options": [{"kind": "allow_once", "optionId": "y"}]})["outcome"] == "selected"):
+            self.assertTrue(inside(link / "sub" / "new.txt", real))
+            self.assertFalse(inside(self.d / "other.txt", real))
+            self.assertFalse(inside(link / ".." / ".." / "x", real))
+        if shutil.which("node"):
+            hub = Path(af.__file__).parent / "agent-relay" / "lib" / "hub.mjs"
+            r = subprocess.run(["node", "-e", "import(%r).then(m => console.log(m.projectKey(%r)))" % (hub.as_uri(), str(link))], capture_output=True, text=True, timeout=30)
+            self.assertEqual(air.project_key(real), r.stdout.strip(), r.stderr)
 
     def test_a_command_to_paste(self):
         path = "/a/R&D's $x"

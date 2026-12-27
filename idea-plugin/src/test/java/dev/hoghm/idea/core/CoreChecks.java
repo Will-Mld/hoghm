@@ -27,6 +27,8 @@ public final class CoreChecks {
             ok(mac.stream().noneMatch(x->x.startsWith("/usr/bin")) && mac.contains(Path.of("/opt/homebrew/bin/python3")) && !SystemPython.places(null,"/h",true).isEmpty(),"macOS: not Apple's stand-in");
             Path d=Files.createTempDirectory("hoghm-python"), old=d.resolve("python3"), fine=d.resolve("python3.13");
             try {
+                Path link=d.resolve("link"); Files.createSymbolicLink(link,d);
+                ok(PanelRules.same(link.toString(),d.toString()) && !PanelRules.same(link.toString(),"/no/such"),"a folder behind a link is the same one"); Files.delete(link);
                 Files.writeString(old,"#!/bin/sh\necho False\n"); Files.writeString(fine,"#!/bin/sh\necho True\n");
                 ok(old.toFile().setExecutable(true) && fine.toFile().setExecutable(true) && fine.equals(SystemPython.find(List.of(d,d.resolve("none"),old,fine))),"an old Python is passed over");
                 ok(SystemPython.find(List.of(old))==null,"only an old one is none");

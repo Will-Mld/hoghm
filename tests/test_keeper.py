@@ -1,6 +1,6 @@
 """The keeper: which version runs, a new one on trial, the way back, the outer loop. No model:
     python3 -B -m unittest tests.test_keeper"""
-import hashlib, io, json, os, re, shutil, signal, subprocess, sys, tarfile, time, unittest, zipfile
+import contextlib, hashlib, io, json, os, re, shutil, signal, subprocess, sys, tarfile, time, unittest, zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -154,7 +154,7 @@ class Versions(Kept):
         self.assertEqual(self.put(self.packed("0.4.2"), "--project", p)["version"], "0.4.2")
         self.hoghm("answer", run, "ok", "--action", "RESUME", "--words", "yes", "--message-id", "t")
         r = self.hoghm("resume", run, "--no-wait")
-        self.assertIn("started by app-0.4.1-x and goes on with it", r.stderr)
+        self.assertIn("started by app-0.4.1-x and goes on with it", r.stderr, (r.returncode, r.stdout))
         self.assertIn("DONE", self.hoghm("runs", "--project", p).stdout)
 
     @unittest.skipUnless(subprocess.run(["git", "-C", str(ROOT), "rev-parse", "-q", "--verify", "hoghm-0.5.1^{commit}"], capture_output=True).returncode == 0, "this clone has no tag hoghm-0.5.1")
@@ -340,8 +340,12 @@ json.dump({"round": r["id"], "zip": str(z), "sha256": hashlib.sha256(z.read_byte
         p = self.start()
         self.until("the workflow runs", lambda: (self.p / ".release/calls.txt").exists())
         p.kill()
-        pids = [x for x in os.listdir("/proc") if x.isdigit()]
-        for x in pids:
+        if sys.platform == "darwin":
+            for line in subprocess.run(["/bin/ps", "-axww", "-o", "pid=,command="], capture_output=True, text=True, errors="replace").stdout.splitlines():
+                if str(self.d) in line or ".release/inner.py" in line:
+                    with contextlib.suppress(OSError):
+                        os.kill(int(line.split()[0]), signal.SIGKILL)
+        for x in [x for x in os.listdir("/proc") if x.isdigit()] if os.path.isdir("/proc") else []:
             try:
                 words = Path("/proc/%s/cmdline" % x).read_bytes()
                 if str(self.d).encode() in words or b".release/inner.py" in words and os.readlink("/proc/%s/cwd" % x) == str(self.p):

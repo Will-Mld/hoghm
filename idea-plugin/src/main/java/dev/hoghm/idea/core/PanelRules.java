@@ -41,11 +41,14 @@ public final class PanelRules {
         String p=project.replace('\\','/').toLowerCase(Locale.ROOT);
         return windows!=p.startsWith("/");  // on Windows neither WSL nor another computer
     }
-    /** The same folder can be written in two ways on Windows. */
+    /** The same folder can be written in two ways on Windows, and reached through a link on Linux and macOS. */
     public static boolean same(String a,String b) {
         if(a==null || b==null)return false;
         if(a.equals(b))return true;
-        try {return java.nio.file.Path.of(a).normalize().equals(java.nio.file.Path.of(b).normalize());}catch(java.nio.file.InvalidPathException ex){return false;}
+        try {
+            java.nio.file.Path x=java.nio.file.Path.of(a).normalize(),y=java.nio.file.Path.of(b).normalize();
+            return x.equals(y) || java.io.File.separatorChar=='/' && x.toRealPath().equals(y.toRealPath());
+        }catch(java.nio.file.InvalidPathException | java.io.IOException ex){return false;}
     }
     private static Model.Run find(List<Model.Run> runs,String path) {
         return runs.stream().filter(r->same(path,r.runDir())).findFirst().orElse(null);

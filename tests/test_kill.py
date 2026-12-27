@@ -17,6 +17,12 @@ time.sleep(600)
 def alive(tag):
     """numbers of the living processes that carry this tag in their environment"""
     out = []
+    if sys.platform == "darwin":
+        for line in subprocess.run(["/bin/ps", "-Eaxww", "-o", "pid=,stat=,command="], capture_output=True, text=True, errors="replace").stdout.splitlines():
+            pid, stat, words = (line.split(None, 2) + ["", ""])[:3]
+            if "HKILL=%s" % tag in words.split() and not stat.startswith("Z"):
+                out.append(int(pid))
+        return out
     for q in Path("/proc").iterdir():
         if q.name.isdigit():
             try:
@@ -167,6 +173,8 @@ class Controller(unittest.TestCase):
             while ghost.poll() is None and time.time() < end:
                 time.sleep(0.1)
             self.assertIsNotNone(ghost.poll(), "the old process was not ended")
+            while not [e for e in self.events() if e["event"] == "old-process-ended"] and time.time() < end:  # it is written after the end
+                time.sleep(0.1)
             self.assertTrue([e for e in self.events() if e["event"] == "old-process-ended"])
         finally:
             q.kill()
