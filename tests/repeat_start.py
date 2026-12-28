@@ -1,5 +1,7 @@
-"""Not a test of the suite: one small run with one command, again and again, to find what fails only now and then. python tests/repeat_start.py SECONDS"""
-import json, os, subprocess, sys, tempfile, time
+"""Not a test of the suite: something again and again, to find what fails only now and then. Needs Python 3.11 or newer.
+python tests/repeat_start.py SECONDS                      one small run with one command
+python tests/repeat_start.py SECONDS tests.test_x.Y.z     this test; when it fails, the events of its run and the logs of its steps are printed"""
+import json, os, subprocess, sys, tempfile, time, unittest
 from pathlib import Path
 
 APP = Path(__file__).resolve().parent.parent / "app" / "hoghm.py"
@@ -34,5 +36,44 @@ def main(seconds):
     return bad > 0
 
 
+class Record(unittest.TestResult):
+    """It is told of a failure before the test cleans up."""
+
+    def show(self, test, err):
+        test = getattr(test, "test_case", test)
+        print("FAILED", test.id(), self._exc_info_to_string(err, test)[-1500:])
+        rd = getattr(test, "rd", None)
+        for f in [rd / "events.jsonl", *sorted((rd / "logs").glob("*"))] if rd and rd.is_dir() else []:
+            if f.is_file():
+                print("-----", f.name, f.read_text(errors="replace")[-6000:], sep="\n", flush=True)
+
+    def addFailure(self, test, err):
+        self.show(test, err)
+        super().addFailure(test, err)
+
+    def addError(self, test, err):
+        self.show(test, err)
+        super().addError(test, err)
+
+    def addSubTest(self, test, subtest, err):
+        if err:
+            self.show(test, err)
+        super().addSubTest(test, subtest, err)
+
+
+def again(seconds, name):
+    sys.path.insert(0, str(APP.parent.parent))
+    until, n = time.time() + seconds, 0
+    while time.time() < until:
+        n += 1
+        r = Record()
+        unittest.defaultTestLoader.loadTestsFromName(name).run(r)
+        if not r.wasSuccessful():
+            print("%s: 1 not done, round %d" % (name, n))
+            return 1
+    print("%s: %d rounds, 0 not done" % (name, n))
+    return 0
+
+
 if __name__ == "__main__":
-    sys.exit(main(float(sys.argv[1])))
+    sys.exit(again(float(sys.argv[1]), sys.argv[2]) if len(sys.argv) > 2 else main(float(sys.argv[1])))

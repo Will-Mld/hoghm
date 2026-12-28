@@ -37,11 +37,13 @@ jobs:
           python-version: "3.14"
       - name: What fails only now and then
         run: |
-          for i in 1 2 3; do python3 -B tests/repeat_start.py 240 > "$RUNNER_TEMP/r$i.txt" 2>&1 & done
-          for i in 4 5; do python3 -B -m unittest tests.test_parts.SessionsSurvive tests.test_hoghm.Survive > "$RUNNER_TEMP/r$i.txt" 2>&1 & done
+          n=0
+          for t in "" "" tests.test_samefile.NotAsked.test_an_edit_goes_along_with_a_rename tests.test_samefile.NotAsked.test_an_edit_goes_along_with_a_rename tests.test_samefile.NotAsked tests.test_samefile.Noticed tests.test_parts.SessionsSurvive.test_crash_after_every_event tests.test_hoghm.Survive; do
+            n=$((n+1)); python3 -B tests/repeat_start.py 420 $t > "$RUNNER_TEMP/r$n.txt" 2>&1 &
+          done
           wait
           cat "$RUNNER_TEMP"/r?.txt
-          ! grep -E "[1-9][0-9]* not done|^FAILED" "$RUNNER_TEMP"/r?.txt
+          ! grep -E "[1-9][0-9]* not done|^Traceback" "$RUNNER_TEMP"/r?.txt
   panel:
     runs-on: macos-15
     timeout-minutes: 60
