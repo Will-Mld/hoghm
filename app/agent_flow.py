@@ -339,6 +339,21 @@ def mac_start(pid):
     return None if len(words) != 6 or words[0].startswith("Z") else calendar.timegm(time.strptime(" ".join(words[1:]), "%a %b %d %H:%M:%S %Y"))
 
 
+def leave(code):
+    """End this program. Python before 3.13 can crash at its end when a thread is just beginning, so off Windows (there Hoghm has its own, newer Python) its clean-up is left out."""
+    if os.name == "nt" or sys.version_info >= (3, 13):
+        sys.exit(code)
+    for t in threading.enumerate():
+        if not t.daemon and t is not threading.current_thread():
+            t.join()
+    for f in (sys.stdout, sys.stderr):
+        try:
+            f.flush()
+        except (OSError, ValueError, AttributeError):
+            pass
+    os._exit(code if isinstance(code, int) else 0 if code is None else 1)
+
+
 def typed(args):
     """A command as one can type it: for cmd and PowerShell on Windows, for a shell on Linux and macOS."""
     return subprocess.list2cmdline(args) if os.name == "nt" else shlex.join(args)

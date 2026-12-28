@@ -118,7 +118,10 @@ def try_program(entry, cwd, until):
         p.stdin.flush()
 
     def ask(number, method, params):
-        say(id=number, method=method, params=params)
+        try:
+            say(id=number, method=method, params=params)
+        except OSError:
+            pass  # it has ended already; below its own words say why
         while True:
             try:
                 line = lines.get(timeout=max(0.01, until - time.time()))

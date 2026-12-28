@@ -111,6 +111,13 @@ class Systems(unittest.TestCase):
             r = subprocess.run(["node", "-e", "import(%r).then(m => console.log(m.projectKey(%r)))" % (hub.as_uri(), str(link))], capture_output=True, text=True, timeout=30)
             self.assertEqual(air.project_key(real), r.stdout.strip(), r.stderr)
 
+    def test_the_end_of_a_program(self):
+        """All is written and the threads that count are over, also where Python's own clean-up is left out."""
+        code = "import sys, threading, time; sys.path.insert(0, %r); import agent_flow as af; %s; threading.Thread(target=lambda: (time.sleep(0.3), print('late'))).start(); print('text'); af.leave(3)"
+        for old in ("pass", "af.sys = type('S', (), dict(version_info=(3, 10), stdout=sys.stdout, stderr=sys.stderr))"):
+            r = subprocess.run([sys.executable, "-c", code % (str(Path(af.__file__).parent), old)], capture_output=True, text=True, timeout=30)
+            self.assertEqual((r.returncode, r.stdout.split()), (3, ["text", "late"]), r.stderr)
+
     def test_a_command_to_paste(self):
         path = "/a/R&D's $x"
         self.assertEqual([path, "b"], subprocess.run(["/bin/sh", "-c", "printf '%s\\n' " + af.typed([path, "b"])], capture_output=True, text=True).stdout.splitlines())

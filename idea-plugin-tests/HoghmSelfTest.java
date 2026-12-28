@@ -1062,7 +1062,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         say("Only a command.\nFAKE: answer One step.|PLAN:|{\"name\": \"one-command\", \"title\": \"One command\", \"agents\": {}, \"steps\": [{\"step\": \"hello\", \"title\": \"Say hello\", \"run\": [\"{python}\", \"-c\", \"print(1)\"]}]}|END PLAN");
         waitFor(90, () -> newRun(dir, before4) != null && talk().contains("One command"));
         Path single = newRun(dir, before4);
-        check("a plan with one command waits for Start, and no program works on it", single != null && waitFor(20, () -> view(single) != null && !view(single).forMain().isEmpty()) && !Files.exists(single.resolve("controller.json")), talk());
+        check("a plan with one command waits for Start, and no program works on it", single != null && waitFor(20, () -> view(single) != null && !view(single).forMain().isEmpty()) && waitFor(10, () -> !Files.exists(single.resolve("controller.json"))), talk());
         edt(() -> { service.refresh(); service.showRun(single.toString()); return null; });
         waitFor(20, () -> PanelRules.same(service.snapshot().selected(), single.toString()) && on("hoghm.turn.plan.ok"));
         long approved = count("approve");

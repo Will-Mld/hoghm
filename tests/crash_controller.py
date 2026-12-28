@@ -25,3 +25,4 @@ def add(self, ev):
 hoghm.EventLog.add = add
 status = hoghm.Controller(run_dir, wait=False).run()
 print(status)
+hoghm.af.leave(0)

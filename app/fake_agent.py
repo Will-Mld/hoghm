@@ -362,3 +362,5 @@ while True:
         send({"jsonrpc": "2.0", "id": mid, "result": {}})
     elif mid is not None and meth:
         send({"jsonrpc": "2.0", "id": mid, "error": {"code": -32601, "message": "no"}})
+sys.stdout.flush()
+os._exit(0)  # Python before 3.13 can crash at its end when a thread is just beginning
