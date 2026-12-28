@@ -278,7 +278,7 @@ json.dump({"round": r["id"], "zip": str(z), "sha256": hashlib.sha256(z.read_byte
         self.assertEqual(self.counts(), "0.4.9")
         self.me("loop", "start", "own", code=2)  # only one
         self.say("yes")
-        out = p.communicate(timeout=120)[0]
+        out = p.communicate(timeout=300)[0]  # two minutes with half a processor
         self.assertIn("Hoghm 0.5.1 counts now", out)
         self.assertEqual((self.counts(), keeper.load(self.h)["trial"], keeper.load(self.h)["before"]["version"]), ("0.5.1", None, "0.4.9"))
         self.assertEqual((self.p / ".release/seen").read_text(), "0.5.1 0.5.1")
