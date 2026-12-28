@@ -1608,7 +1608,7 @@ class Controller:
         what = {"lost": "is not there any more", "back": "was undone: what it had taken out is there again", "gone": "is lost: the file does not exist any more",
                 "unknown": "may be lost: both changed the file, and Hoghm could not see the text", "moved": "is still in the file, but under another condition or loop, so it does something else now",
                 "renamed": "is half undone: it gave this file the new name %s, but the old name is there again, with other work in it"}
-        how = {"edit": "changed the file after it", "said": "says that it changed the file too", "command": "ran a command with the name of this file", None: "worked at the same time"}  # None: the file is gone, or the step was cut off
+        how = {"edit": "changed the file after it", "moment": "changed the file at the same moment", "said": "says that it changed the file too", "command": "ran a command with the name of this file", None: "worked at the same time"}  # None: the file is gone, or the step was cut off
         short, long = [], ["# Two steps, one file", "", "These steps worked at the same time. Nothing new starts until Main has decided.", ""]
         for c in found:
             rivals = "; ".join("%s %s" % (name(a), how[h]) for a, h in c["rivals"])

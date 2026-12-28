@@ -205,6 +205,26 @@ class Noticed(Files):
         self.assertEqual(self.go(), "DONE")
 
 
+class Swapped(Files):
+    def test_the_reports_come_in_the_wrong_order(self):
+        """b writes its old copy a moment after a has changed the file, but Hoghm hears of b's change first."""
+        real = ho.edits.Notes.tool
+
+        def late(notes, u):
+            if notes.file.name.startswith("a-"):
+                time.sleep(0.4)
+            real(notes, u)
+        self.new(self.two(*self.race()))
+        with mock.patch.object(ho.edits.Notes, "tool", late):
+            self.assertEqual(self.go(), "WAITING_FOR_MAIN")
+        self.asked("a", "changed the file at the same moment")
+
+    def test_a_moment_before_and_nothing_lost(self):
+        """b's change and then a's in the same second, both there: nobody is asked."""
+        self.new(self.two([self.wait("b"), self.rmw(2, 0, "A-edit")], [self.rmw(5, 0, "B-edit"), self.set("b")]))
+        self.quiet()
+
+
 class NotAsked(Files):
     def test_an_edit_goes_along_with_a_rename(self):
         """b renames the file after a has changed it: a's change is in the new file."""

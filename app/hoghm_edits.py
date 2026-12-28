@@ -549,6 +549,10 @@ def fate(owner, edits, path, names=()):
     return (*judge(texts, now, ext), path if there else names[0])
 
 
+def a_moment_before(at, seconds=1):
+    return (datetime.datetime.fromisoformat(at.replace("Z", "+00:00")) - datetime.timedelta(seconds=seconds)).isoformat(timespec="milliseconds")
+
+
 def explained(everyone, owner, rival, key, path, what, gone):
     """Did a step that began after the owner had ended change this on purpose? It has seen the owner's work."""
     for a in everyone:
@@ -603,7 +607,7 @@ def look(run_dir, project, step, attempt, known=()):
                 continue
             for key, all_edits in owner.edits.items():
                 end = rival.ended or af.now()
-                during = [i for i, x in enumerate(all_edits) if rival.started <= x["at"] and x["from"] <= end]
+                during = [i for i, x in enumerate(all_edits) if rival.started <= x["at"] and a_moment_before(x["from"]) <= end]
                 if not during:
                     continue
                 edits = all_edits[during[0]:]
@@ -614,6 +618,10 @@ def look(run_dir, project, step, attempt, known=()):
                     blames[one] = {a: blame(a, owner, kept, {key, same(path)}, path, os.path.splitext(path)[1].lower()) for a in everyone if a is not owner} if what in ("lost", "back", "moved") else {}
                 what, gone, path = fates[one]
                 how = rival.touched(same(path), path, since) or rival.touched(key, all_edits[-1]["path"], since)
+                if not how and what in ("lost", "back", "moved") and any(a_moment_before(since) <= x["at"] for k in {key, same(path)} for x in rival.edits.get(k, [])):
+                    how = "moment"  # two reports of the same moment can come in the wrong order
+                if how != "moment" and since > end:
+                    continue  # the rival had ended before
                 name = "|".join((owner.run.name, owner.step, str(owner.attempt), key, rival.run.name, rival.step, str(rival.attempt), str(what),
                                  hashlib.sha256("\n".join(sorted(gone)).encode("utf-8", "replace")).hexdigest()[:12]))
                 if not what or name in known or what == "unknown" and how not in ("edit", "said") or explained(everyone, owner, rival, same(path), path, what, gone):
