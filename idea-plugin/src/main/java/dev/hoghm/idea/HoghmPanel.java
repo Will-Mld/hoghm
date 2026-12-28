@@ -38,6 +38,8 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
     /** The user writes an answer, so the panel stays where it is and only says it. */
     private final Consumer<Model.Run> heldBack=this::sayNew;
     private String newRun, newWords;  // the run that this line is about, and the line
+    private HoghmDemoHere demo;
+    private boolean demoAway;
     private HoghmAir air;
     private HoghmWorkspaces workspaces;
     private HoghmConsole console;
@@ -57,6 +59,7 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
             add(Ui.label(PanelRules.NOT_LOCAL),BorderLayout.NORTH);
             return;
         }
+        demo=new HoghmDemoHere(folder,service);
         air=new HoghmAir(project,service,this);
         workspaces=new HoghmWorkspaces(service,this,air,folder);
         console=new HoghmConsole(backend(),project.getBasePath(),air::hoghm);
@@ -68,6 +71,7 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         pages.add(library,LIBRARY);
         top();
         status.whenClosed(service::actionSucceeded);
+        notice.whenClosed(()->demoAway=true);
         add(status);
         add(notice);
         add(pages);
@@ -350,6 +354,7 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         workspaces.update(state);
         newIsShown(state);
         tabs.get(WORKFLOWS).number(workflows.waiting());
+        demoHere(state);
         String error=state.error();
         if(!error.equals(lastError)) {
             lastError=error;
@@ -358,6 +363,21 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
         if(state.starting() && !notice.works()) notice.put(HoghmNotice.Kind.WORKS,"Starting the workflow…");
         else if(!state.starting() && starting && notice.works()) notice.put(null);
         starting=state.starting();
+    }
+
+    /** A project that is a demo says so, as long as none of its runs is working. */
+    private void demoHere(HoghmService.Snapshot state) {
+        if(!demo.there()) return;
+        if(state.runs().stream().anyMatch(r->!r.hidden() && "alive".equals(r.controller()))) demoAway=false;
+        else if(!demoAway && !state.starting() && notice.words().isEmpty()) sayDemo(state);
+    }
+
+    private void sayDemo(HoghmService.Snapshot state) {
+        notice.put(HoghmNotice.Kind.GOOD,demo.about(),new HoghmNotice.Choice(state.runs().isEmpty()?"Play it":"Play it again","hoghm.demo.here",()->{
+            demoAway=true;
+            notice.put(null);
+            demo.play();
+        }));
     }
 
     // ---- the place of everything

@@ -2659,7 +2659,7 @@ Only messages marked 'from Main' come from the user's side. Other agents can inf
 
     def run_tool(self, n, attempt, job, log):
         stop = job.stop
-        cmd = [c.replace("{python}", sys.executable).replace("{project}", self.st["project"]).replace("{out}", str(self.dir / "out"))
+        cmd = [c.replace("{python}", sys.executable).replace("{hoghm}", str(HERE)).replace("{project}", self.st["project"]).replace("{out}", str(self.dir / "out"))
                for c in self.plan.tools[self.plan.nodes[n]["toolRef"]]["command"]]
         limit = self.plan.budget(n, "timeoutSeconds", TOOL_TIMEOUT)
         log("command %s" % cmd)
@@ -3611,6 +3611,7 @@ def main(argv=None):
         (("--away",), dict(action="store_true", help="with hello: the panel doesn't open with it any more")), (("--project",), {}), (("--json",), dict(action="store_true")))
     add("memory", "what the user decided in this project's runs: search, or --retire an entry", (("what",), dict(nargs="*")), (("--project",), {}), (("--json",), dict(action="store_true")),
         (("--retire",), dict(metavar="ID", help="take an entry out of use; it stays, marked")), (("--words",), dict(help="why (with --retire)")))
+    add("concerned", "a caller on the list of concerned places is fine as it is", (("run_dir",), dict(metavar="RUN")), (("--fine",), dict(required=True, metavar="CALLER")), (("--words",), dict(required=True, help="why; '-' reads them from the standard input")))
     add("_helpers", "the helpers' program", (("--project",), {}))
     add("_air-chat", "the agent 'Hoghm' in Air's list")
     add("home", "the Hoghm home: where Hoghm, its helpers and your Library are; add or drop a further home; use before|VERSION: another version that is there", (("what",), dict(nargs="?", choices=("show", "add", "drop", "install", "use"), default="show")), (("path",), dict(nargs="?")),
@@ -3730,6 +3731,13 @@ def main(argv=None):
         elif a.cmd == "memory":
             import hoghm_memory
             return hoghm_memory.command(a)
+        elif a.cmd == "concerned":
+            import hoghm_concerned
+            try:
+                hoghm_concerned.fine(a.run_dir, a.fine, a.words)
+            except hoghm_concerned.Trouble as e:
+                raise Problem(str(e))
+            print("Saved.")
         elif a.cmd == "home":
             return hoghm_home.command(a)
         elif a.cmd == "_air-chat":

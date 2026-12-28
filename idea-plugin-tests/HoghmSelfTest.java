@@ -57,7 +57,8 @@ public final class HoghmSelfTest implements ApplicationStarter {
             env = Path.of(System.getProperty("user.home")).getParent();
             Thread ping = new Thread(this::watchUi); ping.setDaemon(true); ping.start();
             String plan = System.getProperty("hoghm.test.plan");
-            if (plan == null) all(); else real(Path.of(System.getProperty("hoghm.test.project")), Path.of(plan), System.getProperty("hoghm.test.words"));
+            if (System.getProperty("hoghm.test.demos") != null) demos(Path.of(System.getProperty("hoghm.test.demos")));
+            else if (plan == null) all(); else real(Path.of(System.getProperty("hoghm.test.project")), Path.of(plan), System.getProperty("hoghm.test.words"));
             code = fail == 0 ? 0 : 1;
         } catch (Throwable t) {
             StringWriter w = new StringWriter(); t.printStackTrace(new PrintWriter(w));
@@ -1384,6 +1385,108 @@ public final class HoghmSelfTest implements ApplicationStarter {
         shot("end-details", new int[][]{{1600, 700}});
         edt(() -> { service.select(null); return null; }); Thread.sleep(1000); shot("end-glance", new int[][]{{1600, 420}});
         line("INFO slowest answer of the screen " + slowest.get() + " ms");
+        edt(() -> { ProjectManager.getInstance().closeAndDispose(project); return null; });
+    }
+
+    // ---- the two demo projects: IDEA's index, its editor and its comparison (HOGHM_DEMOS=1)
+    private void demos(Path folder) throws Exception {
+        theme("ExperimentalLight", false);
+        structure(folder.resolve("structure"));
+        takeover(folder.resolve("takeover"));
+    }
+    private boolean opened(String file, int line) {
+        return ask(() -> { var e = FileEditorManager.getInstance(project).getSelectedTextEditor(); return e != null && e.getVirtualFile() != null && e.getVirtualFile().getName().equals(file) && (line < 0 || e.getCaretModel().getLogicalPosition().line + 1 == line); });
+    }
+    /** What the panel hands to IDEA for a comparison. Without a window IDEA can't show one, so this stands in the place of its tab. */
+    private final List<com.intellij.openapi.vfs.VirtualFile> comparisons = new CopyOnWriteArrayList<>();
+    private void watchComparisons() throws Exception {
+        Class<?> tabs = Class.forName("com.intellij.diff.editor.DiffEditorTabFilesManager");
+        Object spy = java.lang.reflect.Proxy.newProxyInstance(tabs.getClassLoader(), new Class<?>[]{tabs}, (self, m, a) -> {
+            if (m.getName().equals("showDiffFile")) { comparisons.add((com.intellij.openapi.vfs.VirtualFile) a[0]); return new com.intellij.openapi.fileEditor.FileEditor[0]; }
+            return m.getReturnType() == boolean.class ? (Object) false : m.getName().equals("hashCode") ? (Object) 1 : null;
+        });
+        for (var m : project.getClass().getMethods()) if (m.getName().equals("replaceServiceInstance")) { m.invoke(project, tabs, spy, project); return; }
+        throw new IllegalStateException("no replaceServiceInstance");
+    }
+    /** Both sides of the last comparison: [title, left, right]. */
+    private List<String> sides() {
+        return ask(() -> {
+            if (comparisons.isEmpty()) return List.of("", "", "");
+            var chain = ((com.intellij.diff.editor.ChainDiffVirtualFile) comparisons.get(comparisons.size() - 1)).getChain();
+            var r = (com.intellij.diff.requests.SimpleDiffRequest) ((com.intellij.diff.chains.SimpleDiffRequestChain.DiffRequestProducerWrapper) chain.getRequests().get(0)).getRequest();
+            List<String> out = new ArrayList<>(List.of(String.valueOf(r.getTitle())));
+            for (var c : r.getContents()) out.add(((com.intellij.diff.contents.DocumentContent) c).getDocument().getText());
+            return out;
+        });
+    }
+    private String editors() { return ask(() -> { StringBuilder b = new StringBuilder(); for (var f : FileEditorManager.getInstance(project).getOpenFiles()) b.append(f.getClass().getSimpleName()).append(' ').append(f.getName()).append("; "); return b.toString(); }); }
+    /** The row of a caller in the list, or 0. */
+    private int row(String name) { for (int i = 1; i < 30; i++) if (shown("hoghm.concerned.place." + i) && text2("hoghm.concerned.place." + i).equals(name)) return i; return 0; }
+    private Path playDemo(Path dir) throws Exception {
+        if (project == null || project.isDisposed() || !Path.of(project.getBasePath()).equals(dir)) { newPanel(open(dir)); watchComparisons(); }
+        check("a demo project offers itself", waitFor(40, () -> shown("hoghm.demo.here")), text("hoghm.notice.text"));
+        Thread.sleep(3000);
+        shot("d0-" + dir.getFileName());
+        Set<Path> before = Files.isDirectory(dir.resolve(".hoghm")) ? new HashSet<>(runs(dir)) : Set.of();
+        click("hoghm.demo.here");
+        check("one press starts it", waitFor(60, () -> { try { return runs(dir).stream().anyMatch(x -> !before.contains(x)); } catch (IOException e) { return false; } }), text("hoghm.status.text"));
+        click("hoghm.tab.workflows");
+        must("its plan is shown before it begins", waitFor(40, () -> on("hoghm.turn.plan.ok")), text("hoghm.turn.text"));
+        click("hoghm.turn.plan.ok");
+        return runs(dir).stream().filter(x -> !before.contains(x)).findFirst().orElseThrow();
+    }
+    /** Without this the rest makes no sense. */
+    private void must(String name, boolean ok, String detail) { check(name, ok, detail); if (!ok) throw new IllegalStateException(name); }
+    private void structure(Path dir) throws Exception {
+        Path run = playDemo(dir);
+        click("hoghm.tab.workflows");
+        must("the list of IDEA is there while the agent works", waitFor(90, () -> row("Refund.amount") > 0), text("hoghm.turn.text") + " " + text("hoghm.status.text"));
+        shot("d1-structure-works");
+        must("a place that nobody has looked at stops the run", waitFor(120, () -> text("hoghm.turn.text").equals("Nobody has looked at Refund.amount yet") && on("hoghm.failed.again")), status(run) + ": " + text("hoghm.turn.text"));
+        shot("d2-structure-open", new int[][]{{1400, 340}, {1000, 760}, {300, 900}});
+        int refund = row("Refund.amount");
+        check("it stands on top, and the others are looked at", refund == 1 && text("hoghm.concerned.state.1").equals("nobody has looked at it") && text("hoghm.concerned.state.2").startsWith("changed: ") && text("hoghm.concerned.state.3").startsWith("changed: ") && named("hoghm.concerned.place.4") == null, text("hoghm.concerned"));
+        click("hoghm.concerned.place.1");
+        Path file = Files.walk(dir.resolve("modules")).filter(x -> x.endsWith("Refund.java")).findFirst().orElseThrow();
+        int line = 1; for (String l : Files.readAllLines(file)) { if (l.contains("Tariff.price(") ) break; line++; }
+        int at = line;
+        check("a click opens the editor at that line (" + at + ")", waitFor(20, () -> opened("Refund.java", at)), editors());
+        click("hoghm.concerned.change.2");
+        check("Show the change: IDEA's comparison, before on the left and now on the right", waitFor(20, () -> sides().get(0).equals("Invoice.java")) && !sides().get(1).equals(sides().get(2)) && sides().get(2).contains("Tariff.price"), sides().toString());
+
+        // the user corrects it in the editor, without saving, and checks again
+        String code = Files.readString(file);
+        click("hoghm.concerned.place.1");
+        waitFor(20, () -> opened("Refund.java", at));
+        edt(() -> { var d = FileEditorManager.getInstance(project).getSelectedTextEditor().getDocument(); com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project, () -> d.setText(d.getText().replace("Tariff.price(", "1 * Tariff.price("))); return null; });
+        check("the text is not on the disk yet", Files.readString(file).equals(code), null);
+        click("hoghm.retry");
+        check("a correction in the editor counts, also unsaved: the run is done", waitFor(90, () -> "DONE".equals(status(run))), status(run) + ": " + text("hoghm.turn.text"));
+        check("the list is still there, and all is green", waitFor(20, () -> text("hoghm.turn.text").startsWith("Every place that uses Tariff.price")) && !text("hoghm.concerned").contains("nobody"), text("hoghm.turn.text") + " " + text("hoghm.concerned"));
+        shot("d3-structure-green", new int[][]{{1400, 340}, {1000, 760}, {300, 900}});
+
+        Path second = playDemo(dir);
+        check("play again begins with the first state", !Files.readString(file).contains("1 * Tariff"), null);
+        waitFor(120, () -> !second.equals(run) && on("hoghm.failed.again") && text("hoghm.turn.text").equals("Nobody has looked at Refund.amount yet"));
+        click("hoghm.failed.again");
+        check("Send back without own words: the agent gets the open place, and all is green", waitFor(120, () -> text("hoghm.turn.text").startsWith("Every place that uses Tariff.price")), status(second) + ": " + text("hoghm.turn.text"));
+        check("the letter was corrected by the agent", !Files.readString(file).equals(code), null);
+        edt(() -> { ProjectManager.getInstance().closeAndDispose(project); return null; });
+    }
+    private void takeover(Path dir) throws Exception {
+        Path run = playDemo(dir);
+        click("hoghm.tab.workflows");
+        must("after two tries it is the user's turn", waitFor(180, () -> text("hoghm.turn.text").equals("What counts for a parcel of exactly 30 kg?")), status(run) + ": " + text("hoghm.turn.text"));
+        shot("d4-takeover", new int[][]{{1400, 340}, {1000, 760}, {300, 900}});
+        check("both tries are there with what failed", shown("hoghm.concerned.try.1") && shown("hoghm.concerned.try.2") && !text("hoghm.concerned.failed.1").equals(text("hoghm.concerned.failed.2")), text("hoghm.concerned.tries"));
+        click("hoghm.concerned.try.2");
+        check("a try opens as IDEA's comparison", waitFor(20, () -> sides().get(0).contains("try 2")) && !sides().get(1).equals(sides().get(2)), sides().toString());
+        click("hoghm.concerned.way.1");
+        check("a way fills the field", waitFor(5, () -> !text("hoghm.answer").isBlank()), text("hoghm.answer"));
+        click("hoghm.failed.again");
+        check("with the decision the tests pass, and the run is done", waitFor(120, () -> !shown("hoghm.failed.again") && "DONE".equals(status(run))), status(run) + ": " + text("hoghm.turn.text"));
+        check("the headline says so", waitFor(10, () -> text("hoghm.turn.text").equals("It works now, after 2 failed tries")), text("hoghm.turn.text"));
+        shot("d5-takeover-done", new int[][]{{1400, 340}, {1000, 760}});
         edt(() -> { ProjectManager.getInstance().closeAndDispose(project); return null; });
     }
 

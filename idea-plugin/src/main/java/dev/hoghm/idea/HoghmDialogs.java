@@ -25,6 +25,7 @@ final class HoghmDialogs {
         String prompt="Describe what you did."+(paths.isEmpty()?"":" Result files that must exist:\n"+String.join("\n",paths));
         return Messages.showMultilineInputDialog(project,prompt,"I did it by hand","",null,null);
     }
+    static String words(Project project,String question,String title) { return Messages.showInputDialog(project,question,title,null); }
     static void start(Project project,HoghmService service) {new Start(project,service).show();}
     static final class Start extends DialogWrapper {
         private final Project project;

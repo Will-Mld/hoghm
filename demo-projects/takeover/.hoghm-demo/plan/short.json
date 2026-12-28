@@ -1,0 +1,93 @@
+{
+ "name": "takeover",
+ "title": "Heavy parcels",
+ "parallel": 1,
+ "agents": {
+  "worker": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  }
+ },
+ "steps": [
+  {
+   "step": "begin",
+   "title": "Who uses this rule?",
+   "run": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "begin",
+    "parcels.core.Tariff.heavy",
+    "--out",
+    "{out}",
+    "--question",
+    "{project}/question.json"
+   ]
+  },
+  {
+   "step": "heavy",
+   "title": "Heavy parcels",
+   "agent": "worker",
+   "after": [
+    "begin"
+   ],
+   "reads": [
+    "begin"
+   ],
+   "task": "Heavy parcels cost 5 euros more, and two people carry them. Write it in Tariff.java and Loading.java. The tests in tests/parcels/HeavyTest.java say what is wanted; don't change them. If Main has written a decision, follow it. Say in two sentences what you did."
+  },
+  {
+   "step": "first",
+   "title": "The tests, first time",
+   "after": [
+    "heavy"
+   ],
+   "says": [
+    "PASS",
+    "FAIL"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "try",
+    "--out",
+    "{out}",
+    "--",
+    "{project}/tools/tests.py"
+   ]
+  },
+  {
+   "step": "second",
+   "title": "The second try",
+   "agent": "worker",
+   "after": [
+    "first"
+   ],
+   "when": "first is FAIL",
+   "reads": [
+    "first"
+   ],
+   "task": "Heavy parcels cost 5 euros more, and two people carry them. Write it in Tariff.java and Loading.java. The tests in tests/parcels/HeavyTest.java say what is wanted; don't change them. If Main has written a decision, follow it. Say in two sentences what you did. The tests have failed; read what the step 'first' says."
+  },
+  {
+   "step": "check",
+   "title": "The tests, second time",
+   "after": [
+    "first",
+    "second"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "try",
+    "--out",
+    "{out}",
+    "--",
+    "{project}/tools/tests.py"
+   ]
+  }
+ ]
+}

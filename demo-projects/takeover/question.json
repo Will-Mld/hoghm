@@ -1,0 +1,9 @@
+{
+ "text": "What counts for a parcel of exactly 30 kg?",
+ "why": "The contract says: up to 30 kg the normal price. The depot says: from 30 kg on two people. The two tries fail for opposite reasons, because one single border can't satisfy both.",
+ "ways": [
+  "Two borders: normal price up to 30 kg, and two people from 30 kg on. Both rules hold.",
+  "One border at 30 kg: the parcel costs more. Then the contract must be changed.",
+  "One border above 30 kg: one person carries it. Then the safety rule must be changed."
+ ]
+}

@@ -1,0 +1,5 @@
+<idea-plugin>
+  <extensions defaultExtensionNs="com.intellij">
+    <projectService serviceInterface="dev.hoghm.idea.CodeIndex" serviceImplementation="dev.hoghm.idea.JavaIndex"/>
+  </extensions>
+</idea-plugin>

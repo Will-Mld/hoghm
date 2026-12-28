@@ -1,0 +1,8 @@
+{
+ "about": "This project is a demo: an agent fails twice because two rules contradict each other. You see both tries in IDEA, and you decide.",
+ "plan": "plan.scenario.json",
+ "fresh": [
+  "modules",
+  "tests"
+ ]
+}

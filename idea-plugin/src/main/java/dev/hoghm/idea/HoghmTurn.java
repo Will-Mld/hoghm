@@ -53,6 +53,7 @@ final class HoghmTurn extends JPanel {
     private Model.View view;
     private Model.Item item;
     private boolean editable, modern;
+    private Concern concern, builtWith;
 
     HoghmTurn(Project project,HoghmService service,Consumer<String> open,Runnable changeWithMain,Runnable changed) {
         super(null);
@@ -81,6 +82,8 @@ final class HoghmTurn extends JPanel {
     }
 
     boolean hasItem() { return item!=null; }
+    /** Something waits for the user, or there is a list of places to look at. */
+    boolean shows() { return item!=null || concern!=null; }
     String failedStep() { return item!=null && "failed".equals(item.kind())?item.failed():null; }
     void modern(boolean value) {
         if(modern==value) return;
@@ -97,18 +100,24 @@ final class HoghmTurn extends JPanel {
         }
         run=nextRun;
         view=nextView;
+        concern=run==null?null:service.concern(run.runDir());
         forget();
         Model.Item next=choose();
         String key=run==null || next==null?"":key(run.runDir(),next);
         boolean canEdit=TurnRules.answerable(run,next);
         item=next;
-        if(!key.equals(shown)) {
+        if(!key.equals(shown) || !Objects.equals(concern,builtWith)) {
+            builtWith=concern;
             shown=key;
             editable=canEdit;
             build();
         }
         editable=canEdit;
         if(item!=null) describe();
+        else {
+            who.setText(concern==null?"":"Who is concerned");
+            more.setVisible(false);
+        }
         availability();
         service.typing(hasDraft(shown));
         changed.run();
@@ -192,7 +201,12 @@ final class HoghmTurn extends JPanel {
         enter=null;
         dropEditor();
         error.setText("");
-        if(item==null) return;
+        if(item==null) {
+            if(concern!=null) places().fill(body,null);
+            revalidate();
+            repaint();
+            return;
+        }
         Map<String,String> draft=drafts.computeIfAbsent(shown,x->new HashMap<>());
         switch(item.kind()) {
             case "plan" -> plan();
@@ -255,7 +269,24 @@ final class HoghmTurn extends JPanel {
         if(item.actions().contains("STOP")) answer("End for good","hoghm.gate.stop","Ends this workflow. It can't go on later",item.context().effect("STOP"),false,()->{if(sure()) sendGate("STOP","End for good");});
     }
 
+    private HoghmConcerned places() { return new HoghmConcerned(project,service,run.runDir(),concern); }
+
+    /** The step has failed because a place was left out, or because the tries don't fit: the user sees the code, not the output. */
+    private void concerned(Map<String,String> draft) {
+        Model.Context c=item.context();
+        String path=run.runDir(), step=item.failed();
+        footer(editor(draft,TEXT,"hoghm.answer",concern.words().isEmpty()?"What should the agent do? For “Send back”":"Your words to the agent, if you like. For “Send back”"));
+        places().fill(body,way->editor.setText(way));
+        answer("Check again","hoghm.retry","You have changed the code yourself: only the check works once more","Only the check works once more, with the code as it is now.",true,()->send(x->x.retry(Path.of(path),step),null));
+        enter=answer("Send back","hoghm.failed.again","The agent works again, with your words",c.effect("AGAIN"),false,this::sendBack);
+        if(c.effect("STOP")!=null) answer("End for good","hoghm.gate.stop","Ends this workflow. It can't go on later",c.effect("STOP"),false,this::endForGood);
+    }
+
     private void failed(Map<String,String> draft) {
+        if(concern!=null && !item.again().isEmpty() && (!concern.open().isEmpty() || concern.stuck())) {
+            concerned(draft);
+            return;
+        }
         Model.Context c=item.context();
         String run=this.run.runDir(), step=item.failed();
         text("“"+Objects.toString(item.title(),TurnRules.stepTitle(view,step))+"” has failed");
@@ -506,7 +537,7 @@ final class HoghmTurn extends JPanel {
     }
 
     private void sendBack() {
-        String words=typed(TEXT), path=run.runDir(), step=item.failed();
+        String own=typed(TEXT), words=own.isEmpty() && concern!=null?concern.words():own, path=run.runDir(), step=item.failed();
         if(words.isEmpty()) {
             fail("Say what should be different first.");
             return;

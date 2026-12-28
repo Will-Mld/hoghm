@@ -115,7 +115,7 @@ def main():
         sources = sorted((ROOT / "src/main/java").rglob("*.java"))
         test_sources = sorted((ROOT / "src/test/java").rglob("*.java"))
         if not sources or not test_sources: raise RuntimeError("Missing sources or core checks")
-        cp = str(IDE / "lib" / "*")
+        cp = os.pathsep.join(str(IDE / x) for x in ("lib/*", "lib/modules/*", "plugins/java/lib/*", "plugins/java/lib/modules/*"))
         execute([JAVAC, "-J-Xmx512m", "-J-XX:ActiveProcessorCount=2", "--release", "21",
                  "-Xlint:deprecation,removal", "-encoding", "UTF-8", "-cp", cp, "-d", classes, *sources])
         execute([JAVAC, "-J-Xmx512m", "-J-XX:ActiveProcessorCount=2", "--release", "21",

@@ -53,7 +53,7 @@ def task_of(plan, n, folder):
         return ho.without_mark((Path(folder) / d["promptTemplate"]).read_text(encoding="utf-8")).strip()
     if d["kind"] == "gate":
         return "\n".join(q["prompt"] + (" [%s]" % ", ".join(q["choices"]) if q.get("choices") else "") for q in plan.gates[d["gateRef"]].get("questions") or []) or d["title"]
-    return ho.af.typed([x.replace("{python}", "python") for x in plan.tools[d["toolRef"]]["command"]])
+    return ho.af.typed([x.replace("{python}", "python").replace("{hoghm}", "Hoghm") for x in plan.tools[d["toolRef"]]["command"]])
 
 
 def loops(plan):

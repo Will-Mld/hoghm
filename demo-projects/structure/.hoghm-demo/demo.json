@@ -1,0 +1,8 @@
+{
+ "about": "This project is a demo: prices change from euros to cents, all tests stay green, and IDEA still finds a place that nobody has looked at.",
+ "plan": "plan.scenario.json",
+ "fresh": [
+  "modules",
+  "tests"
+ ]
+}

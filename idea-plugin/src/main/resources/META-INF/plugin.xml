@@ -31,6 +31,11 @@ Agents can change project files. Keep your project in Git.</p>
 <p><a href="https://github.com/Will-Mld/hoghm/blob/main/README.md">Documentation</a> | <a href="https://github.com/Will-Mld/hoghm">Source code</a> | <a href="https://github.com/Will-Mld/hoghm/issues">Questions and problems</a></p>
   ]]></description>
   <change-notes><![CDATA[
+<p><b>0.9.0</b></p>
+<ul>
+  <li>Who is concerned: a plan can ask IDEA who uses a method that changes. The panel lists these places, and the ones that nobody has looked at stop the workflow. A click opens the editor there, or shows the change. Java projects, for now.</li>
+  <li>When an agent fails again and again, you see its tries, compare them in IDEA, and decide.</li>
+</ul>
 <p><b>0.8.0</b></p>
 <ul>
   <li>Hoghm works in IDEA on Linux and macOS, too. There it uses the Python of your computer, 3.10 or newer, and says so when there is none. Both are a beta: please tell us what doesn't work.</li>
@@ -118,6 +123,7 @@ On Linux a run starts also when the path of the temporary folder is long.</p>
   ]]></change-notes>
   <idea-version since-build="262"/>
   <depends>com.intellij.modules.platform</depends>
+  <depends optional="true" config-file="hoghm-java.xml">com.intellij.modules.java</depends>
   <extensions defaultExtensionNs="com.intellij">
     <applicationService serviceImplementation="dev.hoghm.idea.HoghmSettings"/>
     <applicationService serviceImplementation="dev.hoghm.idea.OutsideService"/>

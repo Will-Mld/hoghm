@@ -1,0 +1,72 @@
+{
+ "name": "structure",
+ "title": "Prices in cents",
+ "parallel": 1,
+ "agents": {
+  "worker": {
+   "agent": "codex",
+   "model": "gpt-6.1-terra",
+   "effort": "low"
+  }
+ },
+ "steps": [
+  {
+   "step": "begin",
+   "title": "Who uses the price?",
+   "run": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "begin",
+    "parcels.core.Tariff.price",
+    "--out",
+    "{out}"
+   ]
+  },
+  {
+   "step": "change",
+   "title": "Prices in cents",
+   "agent": "worker",
+   "after": [
+    "begin"
+   ],
+   "reads": [
+    "begin"
+   ],
+   "task": "Tariff.price shall return cents in place of whole euros, so that prices like 4.94 are possible: 3.99 euros and 0.95 for each kilogram that has begun. Read what the step 'begin' has found: who calls it. Money is shown as 5.89 euros everywhere. Change the tests with the code. Say in a few lines what you changed."
+  },
+  {
+   "step": "tests",
+   "title": "The tests run",
+   "after": [
+    "change"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{project}/tools/tests.py"
+   ],
+   "back": {
+    "to": [
+     "change"
+    ],
+    "atMost": 2
+   }
+  },
+  {
+   "step": "places",
+   "title": "Has every place been looked at?",
+   "after": [
+    "tests"
+   ],
+   "run": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "check",
+    "--out",
+    "{out}"
+   ]
+  }
+ ]
+}

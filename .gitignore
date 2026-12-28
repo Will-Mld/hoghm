@@ -8,3 +8,5 @@ idea-plugin-tests/evidence/
 app/demo/runs/
 /docs/
 *.iml
+!/demo-projects/*/*.iml
+!/demo-projects/*/.idea/

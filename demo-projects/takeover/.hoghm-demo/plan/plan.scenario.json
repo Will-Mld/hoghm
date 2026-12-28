@@ -1,0 +1,237 @@
+{
+ "version": "0.1",
+ "scenarioId": "takeover",
+ "title": "Heavy parcels",
+ "source": {
+  "kind": "direct-graph",
+  "identity": "hoghm-make-v1"
+ },
+ "parameters": {},
+ "roles": [
+  {
+   "roleId": "worker",
+   "kind": "agent-cli",
+   "adapter": "codex",
+   "policyRef": "agents.worker"
+  }
+ ],
+ "policies": {
+  "maxParallel": 1,
+  "agents": {
+   "worker": {
+    "model": "gpt-6.1-terra",
+    "effort": "low",
+    "where": "air"
+   }
+  },
+  "outcomes": {
+   "first": [
+    "PASS",
+    "FAIL"
+   ]
+  }
+ },
+ "tools": [
+  {
+   "toolId": "tool-begin",
+   "version": "1",
+   "effect": "workspace-write",
+   "command": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "begin",
+    "parcels.core.Tariff.heavy",
+    "--out",
+    "{out}",
+    "--question",
+    "{project}/question.json"
+   ]
+  },
+  {
+   "toolId": "tool-first",
+   "version": "1",
+   "effect": "workspace-write",
+   "command": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "try",
+    "--out",
+    "{out}",
+    "--",
+    "{project}/tools/tests.py"
+   ]
+  },
+  {
+   "toolId": "tool-check",
+   "version": "1",
+   "effect": "workspace-write",
+   "command": [
+    "{python}",
+    "-B",
+    "{hoghm}/hoghm_concerned.py",
+    "try",
+    "--out",
+    "{out}",
+    "--",
+    "{project}/tools/tests.py"
+   ]
+  }
+ ],
+ "artifacts": [
+  {
+   "artifactId": "artifact-1",
+   "path": "heavy.md",
+   "mediaType": "text/markdown"
+  },
+  {
+   "artifactId": "artifact-2",
+   "path": "second.md",
+   "mediaType": "text/markdown"
+  }
+ ],
+ "pointers": [],
+ "ledgers": [],
+ "nodes": [
+  {
+   "nodeId": "hoghm-start",
+   "kind": "fan-out",
+   "phase": "work",
+   "title": "Start the plan"
+  },
+  {
+   "nodeId": "begin",
+   "kind": "deterministic-check",
+   "phase": "work",
+   "title": "Who uses this rule?",
+   "toolRef": "tool-begin"
+  },
+  {
+   "nodeId": "heavy",
+   "kind": "agent",
+   "phase": "work",
+   "title": "Heavy parcels",
+   "roleRef": "worker",
+   "promptTemplate": "prompts/heavy.md",
+   "outputs": [
+    "artifact-1"
+   ],
+   "inputs": [
+    {
+     "name": "input-begin",
+     "sourceType": "node-output",
+     "sourceRef": "begin"
+    }
+   ],
+   "budget": {
+    "timeoutSeconds": 1800,
+    "retries": 1
+   }
+  },
+  {
+   "nodeId": "first",
+   "kind": "deterministic-check",
+   "phase": "work",
+   "title": "The tests, first time",
+   "toolRef": "tool-first"
+  },
+  {
+   "nodeId": "second",
+   "kind": "agent",
+   "phase": "work",
+   "title": "The second try",
+   "roleRef": "worker",
+   "promptTemplate": "prompts/second.md",
+   "outputs": [
+    "artifact-2"
+   ],
+   "inputs": [
+    {
+     "name": "input-first",
+     "sourceType": "node-output",
+     "sourceRef": "first"
+    }
+   ],
+   "budget": {
+    "timeoutSeconds": 1800,
+    "retries": 1
+   },
+   "condition": "first is FAIL"
+  },
+  {
+   "nodeId": "check",
+   "kind": "deterministic-check",
+   "phase": "work",
+   "title": "The tests, second time",
+   "toolRef": "tool-check"
+  },
+  {
+   "nodeId": "hoghm-join-check",
+   "kind": "fan-in",
+   "phase": "work",
+   "title": "Wait, then: The tests, second time"
+  },
+  {
+   "nodeId": "hoghm-end",
+   "kind": "terminal",
+   "phase": "work",
+   "title": "Plan complete"
+  }
+ ],
+ "edges": [
+  {
+   "edgeId": "edge-1",
+   "from": "hoghm-start",
+   "to": "begin",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-2",
+   "from": "begin",
+   "to": "heavy",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-3",
+   "from": "heavy",
+   "to": "first",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-4",
+   "from": "first",
+   "to": "second",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-5",
+   "from": "first",
+   "to": "hoghm-join-check",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-6",
+   "from": "second",
+   "to": "hoghm-join-check",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-7",
+   "from": "hoghm-join-check",
+   "to": "check",
+   "type": "control"
+  },
+  {
+   "edgeId": "edge-8",
+   "from": "check",
+   "to": "hoghm-end",
+   "type": "control"
+  }
+ ],
+ "gates": [],
+ "entryNodeId": "hoghm-start",
+ "terminalNodeIds": [
+  "hoghm-end"
+ ]
+}

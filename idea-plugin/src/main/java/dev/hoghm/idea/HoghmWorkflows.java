@@ -502,7 +502,7 @@ final class HoghmWorkflows extends JPanel {
         @Override public void doLayout() {
             int w=getWidth(), h=getHeight();
             lines.clear();
-            boolean beside=h<260 && w>=900 && turn.hasItem();  // low and wide: what waits for the user gets the whole height
+            boolean beside=h<260 && w>=900 && turn.shows();  // low and wide: what waits for the user gets the whole height
             int x=beside?(int)(w*0.55):0, y=header(x,w-x);
             if(!beside) {
                 lines.add(new Rectangle(0,y,w,1));
@@ -535,7 +535,7 @@ final class HoghmWorkflows extends JPanel {
         }
 
         private void place(Rectangle r) {
-            boolean asks=turn.hasItem(), said=!messagesText.isEmpty(), narrow=r.width<560, low=r.height<430;
+            boolean asks=turn.shows(), said=!messagesText.isEmpty(), narrow=r.width<560, low=r.height<430;
             List<String> there=new ArrayList<>();
             if(asks) there.add(QUESTION);
             there.add(PICTURE);

@@ -1,5 +1,11 @@
 # What is new in Hoghm
 
+## 0.9.0
+A trial.
+- Who is concerned: a step of a plan can ask IDEA's index who uses a method (`hoghm_concerned.py`, `{hoghm}` in a step's command). The panel lists these places; those that nobody has looked at stop the workflow. A click opens the editor at the line, or the change as IDEA's comparison. "It is fine…" says why a place stays as it is. Java only.
+- When an agent has failed twice, the panel shows both tries with what failed, their changes, the question behind it and the possible answers.
+- Two demo projects for IDEA in `demo-projects`. A project with a folder `.hoghm-demo` offers its demo in the panel.
+
 ## 0.8.0
 - The panel works in IDEA on Linux and macOS, too. There it uses the Python of the computer, 3.10 or newer, and finds it also when IDEA was not started in a terminal. If there is none, the panel says what to do. Linux and macOS are a beta.
 - Hoghm finds Air on Linux and macOS.
