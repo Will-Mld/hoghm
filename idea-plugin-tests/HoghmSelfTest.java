@@ -328,6 +328,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         int before = NOTICES.size();
         edt(() -> { service.startPlan(env.resolve("projects").resolve("plan").resolve("test.scenario.json"), dir, false); return null; });
         check("an own plan starts", waitFor(40, () -> rows() == 3), "rows " + rows());
+        waitFor(10, () -> runs(dir).stream().anyMatch(p -> p.getFileName().toString().startsWith("t-"))); // it is in the list a moment before its view.json is there
         passReview(runs(dir).stream().filter(p -> p.getFileName().toString().startsWith("t-")).findFirst().orElseThrow());
         check("the question of the first agent is shown", waitFor(40, () -> text("hoghm.turn.text").contains("Which color?")), text("hoghm.turn.text"));
         check("with its reason", text("hoghm.turn.why").contains("names no color"), text("hoghm.turn.why"));

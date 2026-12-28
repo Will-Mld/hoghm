@@ -1,5 +1,5 @@
 """Two steps that work at the same time and change the same file (D19): the loss is noticed, nothing new starts, Main decides. No model is used."""
-import contextlib, datetime, difflib, io, itertools, os, re, shutil, subprocess, sys, time, unittest
+import contextlib, datetime, difflib, io, itertools, json, os, re, shutil, subprocess, sys, time, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -327,7 +327,8 @@ class Crashes(Files):
             for _ in range(6):
                 if self.go() == "DONE":
                     break
-                q = next(m for m in self.questions() if m["open"])
+                q = next((m for m in self.questions() if m["open"]), None)
+                self.assertTrue(q, "event %d\n%s" % (n, "\n".join(json.dumps(e)[:700] for e in self.ev())))
                 self.reply(re.search(r"AGAIN \w+", q["text"]).group(), q)
             # Either the loss was noticed and repaired, or the steps started again after the crash and nothing was lost.
             self.assertEqual(set(self.states().values()), {"DONE"}, n)
