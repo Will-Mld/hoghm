@@ -4,6 +4,7 @@
 - The panel works in IDEA on Linux and macOS, too. There it uses the Python of the computer, 3.10 or newer, and finds it also when IDEA was not started in a terminal. If there is none, the panel says what to do. macOS is a beta.
 - Hoghm finds Air on Linux and macOS.
 - The talk with Hoghm stays at its end when a message arrives while the panel changes its size.
+- After a crash Hoghm waits until the old agents are really gone, so that a last change of theirs is not missed.
 - A tool server that ends at once: its own words are shown, not "Broken pipe".
 - Start pressed at once after a plan appeared: the workflow begins now. Sometimes only the OK was saved.
 - When one step renames a file that another step has just changed, Hoghm no longer asks because the report of the rename came a moment later.

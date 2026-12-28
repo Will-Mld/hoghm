@@ -111,6 +111,16 @@ class Systems(unittest.TestCase):
             r = subprocess.run(["node", "-e", "import(%r).then(m => console.log(m.projectKey(%r)))" % (hub.as_uri(), str(link))], capture_output=True, text=True, timeout=30)
             self.assertEqual(air.project_key(real), r.stdout.strip(), r.stderr)
 
+    @unittest.skipIf(os.name == "nt", "groups of processes")
+    def test_an_old_agent_is_gone_with_its_children(self):
+        p = subprocess.Popen(["/bin/sh", "-c", "sleep 0.8 & exit 0"], start_new_session=True)
+        began = time.time()
+        p.wait(5)
+        af.wait_gone(p.pid, "x")
+        self.assertGreater(time.time() - began, 0.6)
+        af.wait_gone(p.pid, "x")
+        self.assertLess(time.time() - began, 3)
+
     def test_the_end_of_a_program(self):
         """All is written and the threads that count are over, also where Python's own clean-up is left out."""
         code = "import sys, threading, time; sys.path.insert(0, %r); import agent_flow as af; %s; threading.Thread(target=lambda: (time.sleep(0.3), print('late'))).start(); print('text'); af.leave(3)"

@@ -1541,11 +1541,13 @@ class Controller:
 
     def end_old_processes(self):
         """After a crash an agent may still run. End it only if it is surely the one we started."""
-        for n, x in self.st["nodes"].items():
-            p = x["process"]
-            if x["state"] in ("RUNNING", "ASKING") and p and p["ident"] and af.same_process(p["pid"], p["ident"]):
+        old = [(n, x["process"]) for n, x in self.st["nodes"].items() if x["state"] in ("RUNNING", "ASKING") and x["process"] and x["process"]["ident"]]
+        for n, p in old:
+            if af.same_process(p["pid"], p["ident"]):
                 af.kill_tree_pid(p["pid"])
                 self.emit("old-process-ended", node=n, pid=p["pid"])
+        for n, p in old:  # what they still write must be there before the files are looked at
+            af.wait_gone(p["pid"], p["ident"])
 
     # -- two steps, one file
     def files_before(self, n):

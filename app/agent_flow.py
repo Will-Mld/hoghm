@@ -416,6 +416,21 @@ def kill_tree_pid(pid):
         pass
 
 
+def wait_gone(pid, ident, seconds=5):
+    """After kill_tree_pid: a process that was told to die can still finish what it is just writing. Off Windows also its children, which are in its group."""
+    def there():
+        if os.name == "nt":
+            return same_process(pid, ident)
+        try:
+            os.killpg(int(pid), 0)
+            return True
+        except OSError:  # nobody is left, or (macOS) only dead ones that nobody has collected
+            return False
+    until = time.monotonic() + seconds
+    while there() and time.monotonic() < until:
+        time.sleep(0.02)
+
+
 # ---------------------------------------------------------------- ACP client
 class AgentError(Exception):
     pass

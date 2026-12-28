@@ -527,7 +527,7 @@ class Survive(Base):
         self.assertEqual([self.st()["nodes"][n]["attempt"] for n in "abc"], [1, 2, 1])
 
     def test_pause(self):
-        self.new(Build().agent("a", [], "sleep 1").agent("b", ["a"]))
+        self.new(Build().agent("a", [], "sleep 3").agent("b", ["a"]))
         p = self.cli("resume", self.rd, bg=True)
         self.wait_for(lambda: self.states()["a"] == "RUNNING")
         self.cli("pause", self.rd)

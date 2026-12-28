@@ -45,7 +45,7 @@ jobs:
       - name: What fails only now and then
         run: |
           n=0
-          for t in "" tests.test_parts tests.test_parts tests.test_parts tests.test_hoghm.Survive tests.test_hoghm.Survive tests.test_samefile.Crashes; do
+          for t in "" tests.test_parts tests.test_hoghm.Survive tests.test_samefile.Crashes tests.test_samefile.Crashes tests.test_samefile.Crashes tests.test_samefile.Crashes tests.test_samefile.Crashes; do
             n=$((n+1)); python3 -B tests/repeat_start.py 420 $t > "$RUNNER_TEMP/r$n.txt" 2>&1 &
           done
           wait
