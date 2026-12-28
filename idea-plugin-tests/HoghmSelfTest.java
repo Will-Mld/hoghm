@@ -508,8 +508,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         check("same file: both changes are in the file", now.contains("A-edit") && now.contains("B-edit"), now);
         check("same file: the typed words were sent with it", Files.readString(run.resolve("events.jsonl")).contains("\"words\": \"both must be in\""), null);
         check("same file: step a worked twice, the others once", step(run, "a").attempt() == 2 && step(run, "b").attempt() == 1 && step(run, "last").attempt() == 1, null);
-        String tip = tip("a");
-        check("the tooltip of a step tells about its session", tip.contains("session"), tip);
+        check("the tooltip of a step tells about its session", waitFor(10, () -> tip("a").contains("session")), tip("a")); // the file is there a moment before the panel shows it
     }
 
     /** The talk with Hoghm, End step, I did it by hand. The Hoghm agent is played: a card in the project replaces it, and it answers what the question tells it to. */
