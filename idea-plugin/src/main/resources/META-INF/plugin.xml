@@ -23,7 +23,7 @@ planning the change, and deployment to a test system with your approval.</p>
   <li><b>Share:</b> give someone a plan, a finished run with its results, or a workspace as one file.</li>
 </ul>
 <p><b>How to begin your own workflow.</b> Say in Hoghm's chat what you want to get done, and Hoghm makes the plan. Or describe the work to an agent in JetBrains Air, and it writes the plan there. Either way, you see the plan before any workflow steps start.</p>
-<p><b>Requirements.</b> The panel needs a JetBrains IDE at version 2026.2 or newer and a project on this computer (not in WSL). It works on Windows, Linux and macOS; macOS is new and still a beta. On Windows the plugin brings its own Python. On Linux and macOS it uses yours: Python 3.10 or newer. To run agent steps, install and sign in to an agent program such as the Codex CLI or Claude Code. Set up JetBrains Air with Codex to open workspace chats there. Agent work counts against your own plans with their providers.</p>
+<p><b>Requirements.</b> The panel needs a JetBrains IDE at version 2026.2 or newer and a project on this computer (not in WSL). It works on Windows, Linux and macOS; Linux and macOS are new and still a beta. On Windows the plugin brings its own Python. On Linux and macOS it uses yours: Python 3.10 or newer. To run agent steps, install and sign in to an agent program such as the Codex CLI or Claude Code. Set up JetBrains Air with Codex to open workspace chats there. Agent work counts against your own plans with their providers.</p>
 <p><b>Privacy.</b> Hoghm has no telemetry. Your agents send tasks, messages and files they read to their providers under your account.
 In Air, this includes workflow questions and your replies, with the round number. Opening a workspace chat can send the task, plan, context and paths to the Codex provider before you start the workflow. The panel's welcome message is generated locally. Hoghm contacts tool servers named in your plan to check that they are available.
 Agents and commands can send data to the services they use. Runs, messages and results are stored on your computer. If you allow programs on this PC to use the panel (Settings, off by default), the panel listens on this computer only, and only for a key that it writes into your Hoghm home.
@@ -33,7 +33,10 @@ Agents can change project files. Keep your project in Git.</p>
   <change-notes><![CDATA[
 <p><b>0.8.0</b></p>
 <ul>
-  <li>Hoghm works in IDEA on Linux and macOS, too. There it uses the Python of your computer, 3.10 or newer, and says so when there is none. macOS is a beta: please tell us what doesn't work.</li>
+  <li>Hoghm works in IDEA on Linux and macOS, too. There it uses the Python of your computer, 3.10 or newer, and says so when there is none. Both are a beta: please tell us what doesn't work.</li>
+  <li>When you press Start right after a plan appears, the workflow begins. Before, sometimes only your OK was saved.</li>
+  <li>When two agents change the same file in the same moment and one change gets lost, Main is always asked. When a step only renames the file, nobody is asked any more.</li>
+  <li>After a crash, Hoghm waits until the old agents are really gone before it goes on.</li>
 </ul>
 <p><b>0.7.6</b></p>
 <ul>

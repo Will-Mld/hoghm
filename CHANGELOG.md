@@ -1,7 +1,7 @@
 # What is new in Hoghm
 
 ## 0.8.0
-- The panel works in IDEA on Linux and macOS, too. There it uses the Python of the computer, 3.10 or newer, and finds it also when IDEA was not started in a terminal. If there is none, the panel says what to do. macOS is a beta.
+- The panel works in IDEA on Linux and macOS, too. There it uses the Python of the computer, 3.10 or newer, and finds it also when IDEA was not started in a terminal. If there is none, the panel says what to do. Linux and macOS are a beta.
 - Hoghm finds Air on Linux and macOS.
 - The talk with Hoghm stays at its end when a message arrives while the panel changes its size.
 - Two agents that change the same file within the same moment: Main is asked about a lost change also when the reports come in the wrong order.

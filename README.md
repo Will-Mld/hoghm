@@ -13,7 +13,7 @@ Hoghm runs workflows with several coding agents (Codex, Claude Code, Gemini, Gro
 ```
 
 ## Start
-1. Install the plugin's ZIP: Settings | Plugins | ⚙ | Install Plugin from Disk. You need an IDE of the version 2026.2 or newer, on Windows, Linux or macOS (beta), and a project on this computer, not in WSL. On Linux and macOS you also need Python 3.10 or newer; on Windows the plugin brings its own.
+1. Install the plugin's ZIP: Settings | Plugins | ⚙ | Install Plugin from Disk. You need an IDE of the version 2026.2 or newer, on Windows, Linux (beta) or macOS (beta), and a project on this computer, not in WSL. On Linux and macOS you also need Python 3.10 or newer; on Windows the plugin brings its own.
 2. Install at least one agent program and sign in, for example the Codex CLI or Claude Code.
 3. Open **Hoghm** at the bottom. The welcome message shows what you can do with your setup. Try a demo in **Library**, or say what you want to get done: Hoghm makes the plan, and it waits under **Workflows** until you press **Start**. With JetBrains Air and Codex you can also describe the work to Main, a chat in Air, which makes the plan there.
 
@@ -32,7 +32,7 @@ Hoghm built, tested and deployed a ticket sale on Apache Ignite: three servers, 
 - Agents can change files of the project. Keep it in Git.
 - Use the panel and the Hoghm program from the same release. When answering a workflow question from the terminal, use `answer --round` with the round shown by `where`. The default is round 1.
 - Hoghm comes with three demos and a Library: five examples and five ready agents. Each example is a workspace, with a wish, a plan and the files it needs: `workspace open NAME --project FOLDER` copies it into your project. Your own go into the `library` of the Hoghm home or into the project's `.hoghm/library`.
-- The panel and the terminal program work on Windows and Linux. macOS is a beta. Projects in WSL don't work in the panel yet. To open a workspace chat in Air, set up JetBrains Air with Codex.
+- The panel and the terminal program work on Windows, Linux and macOS. In IDEA, Linux and macOS are a beta: real agents in Air were not tried there yet. Projects in WSL don't work in the panel yet. To open a workspace chat in Air, set up JetBrains Air with Codex.
 - What leaves your computer, and what doesn't: [PRIVACY.md](PRIVACY.md). Other people's work in the ZIP: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Folders
