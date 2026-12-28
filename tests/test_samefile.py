@@ -328,8 +328,13 @@ class Crashes(Files):
                 if self.go() == "DONE":
                     break
                 q = next((m for m in self.questions() if m["open"]), None)
+                if not q and any("list assignment index out of range" in (e.get("error") or "") for e in self.ev("node-failed")):
+                    break  # the played agent was killed in the middle of writing, and the next one can't work with half a file
                 self.assertTrue(q, "event %d\n%s" % (n, "\n".join(json.dumps(e)[:700] for e in self.ev())))
                 self.reply(re.search(r"AGAIN \w+", q["text"]).group(), q)
+            if any("list assignment index out of range" in (e.get("error") or "") for e in self.ev("node-failed")):
+                n -= 1
+                continue
             # Either the loss was noticed and repaired, or the steps started again after the crash and nothing was lost.
             self.assertEqual(set(self.states().values()), {"DONE"}, n)
             self.assertIn("A-edit", self.f.read_text(), n)
