@@ -4,6 +4,7 @@
 - The panel works in IDEA on Linux and macOS, too. There it uses the Python of the computer, 3.10 or newer, and finds it also when IDEA was not started in a terminal. If there is none, the panel says what to do. macOS is a beta.
 - Hoghm finds Air on Linux and macOS.
 - The talk with Hoghm stays at its end when a message arrives while the panel changes its size.
+- When one step renames a file that another step has just changed, Hoghm no longer asks because the report of the rename came a moment later.
 - On Linux and macOS, Hoghm goes on when an update has moved Python to another place.
 
 ## 0.7.6

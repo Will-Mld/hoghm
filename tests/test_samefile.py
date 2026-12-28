@@ -239,6 +239,19 @@ class NotAsked(Files):
         self.quiet()
         self.assertEqual(self.f.read_text(), START.replace("two", "A-edit").replace("five", "B-edit"))
 
+    def test_a_rename_that_is_reported_a_moment_later(self):
+        """a ends after b has renamed the file and before Hoghm hears of it."""
+        moved, real = self.project / "moved.txt", ho.edits.Notes.tool
+
+        def late(notes, u):
+            if notes.file.name.startswith("b-"):
+                time.sleep(0.5)
+            real(notes, u)
+        self.new(self.two([self.rmw(2, 0, "A-edit"), self.set("wrote"), self.wait("renamed")], [self.wait("wrote"), 'mv_sh "%s" %s' % (self.f, moved), self.set("renamed")]))
+        with mock.patch.object(ho.edits.Notes, "tool", late):
+            self.quiet()
+        self.assertEqual(moved.read_text(), START.replace("two", "A-edit"))
+
     def test_renamed_with_permission(self):
         self.new(self.two([self.set("a"), self.wait("b")], [self.wait("a"), 'mv_ask "%s" %s' % (self.f, self.project / "moved.txt"), self.set("b")]))
         self.quiet()

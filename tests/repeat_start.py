@@ -25,7 +25,7 @@ def main(seconds):
             run = p / ".hoghm" / ("r%d" % n)
             first = call("run", plan, "--project", p, "--run-dir", run, "--no-wait")
             second = call("approve", run, "--words", "yes")
-            third = call("resume", run, "--no-wait")
+            third = call("resume", run, "--stop-with", os.getpid())
             text = (run / "events.jsonl").read_text() if (run / "events.jsonl").exists() else ""
             if '"run-done"' not in text:
                 bad += 1

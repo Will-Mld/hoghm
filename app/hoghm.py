@@ -1560,7 +1560,12 @@ class Controller:
         try:
             notes.end(at)
             known = {k for m in self.st["messages"].values() if m.get("clash") for k in m["clash"]["keys"]}
-            found, unclear = edits.look(self.dir, self.st["project"], n, attempt, known)
+            until = time.monotonic() + 1
+            while True:
+                found, unclear = edits.look(self.dir, self.st["project"], n, attempt, known)
+                if time.monotonic() >= until or not any(how is None and r.mine and r.step in self.working and not self.working[r.step].idle for c in found for r, how in c["rivals"]):
+                    break
+                time.sleep(0.2)  # an agent that still works may have done it a moment ago, and its report is on the way
             if self.files_seen is not None and not self.working:  # nobody works any more, so everybody has reported
                 now, seen, self.files_seen = edits.changed_files(self.st["project"]), self.files_seen, None
                 self.files_watched = now is not None
