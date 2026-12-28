@@ -314,6 +314,10 @@ while True:
         servers[:] = m["params"].get("mcpServers") or []
         sid = "s-" + uuid.uuid4().hex if KEEP else "s1"
         mine[0] = os.path.join(SESSIONS, sid)
+        if KEEP:  # it is there before anybody hears of it: the controller can be killed right after
+            os.makedirs(SESSIONS, exist_ok=True)
+            with open(mine[0], "w", encoding="utf-8") as f:
+                f.write("{}")
         send({"jsonrpc": "2.0", "id": mid, "result": {"sessionId": sid}})
     elif meth == "session/resume" and KEEP:
         servers[:] = m["params"].get("mcpServers") or []
@@ -338,6 +342,9 @@ while True:
                 with open(mine[0], encoding="utf-8") as f:
                     tasks = json.load(f)
             if "the task is the same" in text:
+                if step not in tasks:  # it was cut off before it had read the task: it reads the file, as the text says
+                    with open(re.search(r"Its whole text is in (.+?): read it again", text)[1], encoding="utf-8") as f:
+                        tasks[step] = [x for x in f.read().splitlines() if x.startswith("FAKE:")]
                 before = "\n".join(tasks[step]) + "\n"
             else:
                 tasks[step] = [x for x in text.splitlines() if x.startswith("FAKE:")]

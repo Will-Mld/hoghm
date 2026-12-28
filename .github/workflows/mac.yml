@@ -33,15 +33,19 @@ jobs:
   repeat:
     runs-on: macos-15
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.14"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.14"
+          python-version: ${{ matrix.python }}
       - name: What fails only now and then
         run: |
           n=0
-          for t in "" tests.test_parts tests.test_parts tests.test_parts tests.test_parts tests.test_parts tests.test_samefile; do
+          for t in "" tests.test_parts tests.test_parts tests.test_parts tests.test_hoghm.Survive tests.test_hoghm.Survive tests.test_samefile; do
             n=$((n+1)); python3 -B tests/repeat_start.py 420 $t > "$RUNNER_TEMP/r$n.txt" 2>&1 &
           done
           wait
