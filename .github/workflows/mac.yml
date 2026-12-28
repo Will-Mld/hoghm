@@ -27,6 +27,9 @@ jobs:
           mkdir "$RUNNER_TEMP/out"
           ls tests/test_*.py | sed 's#.*/##; s#\.py##' | xargs -P 3 -I{} sh -c 'python3 -B -m unittest tests.{} > "$RUNNER_TEMP/out/{}.txt" 2>&1 && echo "ok   {}" || { echo "FAIL {}"; echo {} >> "$RUNNER_TEMP/failed"; }'
           [ ! -f "$RUNNER_TEMP/failed" ] || { for t in $(cat "$RUNNER_TEMP/failed"); do echo "===== $t"; tail -80 "$RUNNER_TEMP/out/$t.txt"; done; exit 1; }
+      - name: What crashed
+        if: always()
+        run: python3 -B tests/repeat_start.py crashes
   repeat:
     runs-on: macos-15
     timeout-minutes: 20
@@ -38,12 +41,15 @@ jobs:
       - name: What fails only now and then
         run: |
           n=0
-          for t in "" "" "" "" tests.test_parts.SessionsSurvive.test_crash_after_every_event tests.test_parts.SessionsSurvive.test_crash_after_every_event tests.test_parts.SessionsSurvive.test_crash_after_every_event tests.test_samefile.NotAsked; do
+          for t in "" tests.test_parts tests.test_parts tests.test_parts tests.test_parts tests.test_parts tests.test_samefile; do
             n=$((n+1)); python3 -B tests/repeat_start.py 420 $t > "$RUNNER_TEMP/r$n.txt" 2>&1 &
           done
           wait
           cat "$RUNNER_TEMP"/r?.txt
           ! grep -E "[1-9][0-9]* not done|^Traceback" "$RUNNER_TEMP"/r?.txt
+      - name: What crashed
+        if: always()
+        run: python3 -B tests/repeat_start.py crashes
   panel:
     runs-on: macos-15
     timeout-minutes: 60

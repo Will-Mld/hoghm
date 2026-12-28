@@ -252,13 +252,15 @@ public final class HoghmService implements Disposable {
         });
     }
     public void command(java.util.function.Function<Commands,List<String>> args,String words,Consumer<String> done) { command(args,words,Duration.ofSeconds(15),done); }
-    public void command(java.util.function.Function<Commands,List<String>> args,String words,Duration timeout,Consumer<String> done) {
-        workers.execute(()->{ String failure=null; try {
+    public void command(java.util.function.Function<Commands,List<String>> args,String words,Duration timeout,Consumer<String> done) { command(args,words,timeout,(failure,said)->done.accept(failure)); }
+    /** done: what went wrong, or null; and what Hoghm said. */
+    public void command(java.util.function.Function<Commands,List<String>> args,String words,Duration timeout,java.util.function.BiConsumer<String,String> done) {
+        workers.execute(()->{ String failure=null, said=""; try {
             Commands c=commands(); Runner.Result r=Runner.shortCommand(args.apply(c),c.workingDirectory(),words,timeout);
-            failure=r.problem();
+            failure=r.problem(); said=r.stdout();
         } catch(Exception e) { failure=Objects.toString(e.getMessage(),e.toString()); }
-        if(failure==null) errors.actionSucceeded(); else errors.actionFailed(failure); refresh=true; String result=failure; deliver();
-        ApplicationManager.getApplication().invokeLater(()->{if(!disposed && !project.isDisposed()) done.accept(result);});
+        if(failure==null) errors.actionSucceeded(); else errors.actionFailed(failure); refresh=true; String result=failure, words1=said; deliver();
+        ApplicationManager.getApplication().invokeLater(()->{if(!disposed && !project.isDisposed()) done.accept(result,words1);});
         });
     }
     private void stopOwned(String run) {

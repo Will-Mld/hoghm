@@ -41,6 +41,8 @@ public final class PanelRules {
         String p=project.replace('\\','/').toLowerCase(Locale.ROOT);
         return windows!=p.startsWith("/");  // on Windows neither WSL nor another computer
     }
+    /** Hoghm has saved an answer, and no program works on the run: it must be started again. */
+    public static boolean standsStill(String said) { return said!=null && said.contains("No controller is working on this run now"); }
     /** The same folder can be written in two ways on Windows, and reached through a link on Linux and macOS. */
     public static boolean same(String a,String b) {
         if(a==null || b==null)return false;

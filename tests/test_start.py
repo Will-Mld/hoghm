@@ -1,6 +1,6 @@
 """Every new run waits for the user's review: what is shown, that nothing works before the OK, and a plan in the place of another one.
     python3 -B -m unittest tests.test_start"""
-import json, os, sys, unittest
+import json, os, sys, threading, unittest
 from pathlib import Path
 from unittest import mock
 
@@ -46,6 +46,18 @@ class Start(Base):
         f.parent.mkdir(exist_ok=True)
         f.write_text(json.dumps(short), encoding="utf-8")
         return maker.make(f, ho.check_plan)[0]
+
+
+class JustEnding(Start):
+    def test_an_ok_while_the_controller_ends(self):
+        """The program that made the run is just ending: the OK is not taken for heard."""
+        self.assertEqual(self.run_it(self.plan()).returncode, 0)
+        lock = self.rd / "controller.json"
+        lock.write_text(json.dumps({"os": os.name, "pid": os.getpid(), "ident": af.proc_identity(os.getpid()), "id": "x"}))
+        threading.Timer(1.5, lock.unlink).start()
+        self.assertIn("No controller is working on this run now", self.ok().stdout)
+        self.assertEqual(self.cli("resume", self.rd, "--no-wait").returncode, 0)
+        self.assertTrue(self.ev("plan-approved"))
 
 
 class Waits(Start):

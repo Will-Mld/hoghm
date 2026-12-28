@@ -463,7 +463,11 @@ final class HoghmTurn extends JPanel {
         boolean alone=approve && !"alive".equals(run.controller());  // nothing waits for the OK: the run is started after it
         if(alone) service.begins(path);  // it is seen at once; the program may need some seconds
         if(approve) service.startedHere(path);
-        send(c->c.decide(Path.of(path),approve,Commands.messageId()),label,Duration.ofSeconds(15),()->{if(alone) service.continueRun(path);});
+        send(c->c.decide(Path.of(path),approve,Commands.messageId()),label,Duration.ofSeconds(15),said->{
+            if(!alone && !(approve && PanelRules.standsStill(said))) return;  // the list can be some seconds old: what Hoghm says now counts
+            if(!alone) service.begins(path);
+            service.continueRun(path);
+        });
     }
 
     private void reply(String words) {
@@ -535,16 +539,16 @@ final class HoghmTurn extends JPanel {
 
     private void send(Function<Commands,List<String>> command,String words) { send(command,words,Duration.ofSeconds(15)); }
 
-    private void send(Function<Commands,List<String>> command,String words,Duration timeout) { send(command,words,timeout,()->{}); }
+    private void send(Function<Commands,List<String>> command,String words,Duration timeout) { send(command,words,timeout,said->{}); }
 
-    private void send(Function<Commands,List<String>> command,String words,Duration timeout,Runnable then) {
+    private void send(Function<Commands,List<String>> command,String words,Duration timeout,Consumer<String> then) {
         if(pending.containsKey(shown)) return;
         String key=shown, path=run.runDir();
         pending.put(key,0L);
         failures.remove(key);
         availability();
-        service.command(command,words,timeout,failure->{
-            if(failure==null) then.run();  // whatever the page shows by now: what belongs to a saved answer is done
+        service.command(command,words,timeout,(failure,said)->{
+            if(failure==null) then.accept(said);  // whatever the page shows by now: what belongs to a saved answer is done
             if(!pending.containsKey(key)) {
                 if(failure!=null) service.begun(path);
                 return;

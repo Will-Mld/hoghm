@@ -75,5 +75,18 @@ def again(seconds, name):
     return 0
 
 
+def crashes():
+    """What macOS wrote down about programs that crashed: which one, why, and where."""
+    for f in sorted((Path.home() / "Library/Logs/DiagnosticReports").glob("*.ips"))[:4]:
+        d = json.loads(f.read_text().split("\n", 1)[1])
+        images = [i.get("name", "?") for i in d.get("usedImages", [])]
+        print("=====", f.name, d.get("exception"), d.get("termination"), d.get("asi"), d.get("parentProc"), sep="\n")
+        for t in d.get("threads", []):
+            if t.get("triggered"):
+                print(*("  %s  %s + %s" % (images[x["imageIndex"]], x.get("symbol"), x.get("symbolLocation")) for x in t["frames"][:45]), sep="\n")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "crashes":
+        sys.exit(crashes())
     sys.exit(again(float(sys.argv[1]), sys.argv[2]) if len(sys.argv) > 2 else main(float(sys.argv[1])))

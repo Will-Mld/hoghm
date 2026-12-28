@@ -3421,6 +3421,14 @@ def put_away(run_dir, by):
     (Path(run_dir) / "hidden").touch()
 
 
+def taken(run_dir, mid, seconds=5):
+    """Does a controller take this message? One that is just ending perhaps doesn't: then nobody works on the run, and it must be started again."""
+    until, f = time.monotonic() + seconds, Path(run_dir) / "inbox" / (mid + ".json")
+    while f.exists() and lock_owner(run_dir) == "alive" and time.monotonic() < until:
+        time.sleep(0.05)
+    return not f.exists() or lock_owner(run_dir) != "gone"
+
+
 def over_now(run_dir, mid):
     """An answer that ends a run needs no controller. Where none works, it is taken here; nothing starts."""
     if lock_owner(run_dir) == "gone":
@@ -3810,7 +3818,7 @@ def main(argv=None):
             if not a.words.strip() or not a.message_id.strip():
                 raise Problem("The plan answer needs Main's words and a message id.")
             mid = send(a.run_dir, "PLAN", {"action": "OK" if a.cmd == "approve" else "NO", "words": a.words, "messageId": a.message_id})
-            print("Saved." if a.cmd == "decline" and over_now(a.run_dir, mid) or lock_owner(a.run_dir) != "gone" else "Saved. No controller is working on this run now; it takes the message at: resume")
+            print("Saved." if a.cmd == "decline" and over_now(a.run_dir, mid) or taken(a.run_dir, mid) else "Saved. No controller is working on this run now; it takes the message at: resume")
         elif a.cmd == "open":
             plan, st = load_run(a.run_dir)
             info = (st.get("air") or {}).get("mainChat") if a.step == "main" else st["nodes"].get(a.step, {}).get("air")

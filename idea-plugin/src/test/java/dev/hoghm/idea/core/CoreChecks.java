@@ -28,6 +28,7 @@ public final class CoreChecks {
             Path d=Files.createTempDirectory("hoghm-python"), old=d.resolve("python3"), fine=d.resolve("python3.13");
             try {
                 Path link=d.resolve("link"); Files.createSymbolicLink(link,d);
+                ok(PanelRules.standsStill("Saved. No controller is working on this run now; it takes the message at: resume") && !PanelRules.standsStill("Saved.") && !PanelRules.standsStill(null),"after an OK Hoghm says whether the run must be started");
                 ok(PanelRules.same(link.toString(),d.toString()) && !PanelRules.same(link.toString(),"/no/such"),"a folder behind a link is the same one"); Files.delete(link);
                 Files.writeString(old,"#!/bin/sh\necho False\n"); Files.writeString(fine,"#!/bin/sh\necho True\n");
                 ok(old.toFile().setExecutable(true) && fine.toFile().setExecutable(true) && fine.equals(SystemPython.find(List.of(d,d.resolve("none"),old,fine))),"an old Python is passed over");
