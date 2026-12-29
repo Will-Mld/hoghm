@@ -24,6 +24,30 @@
     "where": "air"
    }
   },
+  "checks": {
+   "places": {
+    "name": "concerned-places",
+    "card": {
+     "about": "A method or field changes: was every place that uses it changed too, or has somebody said why it can stay? IDEA's index finds the places; no model.",
+     "when": "The plan changes existing Java code. It matters most when the meaning changes: a unit, a format, null, the order, a limit.",
+     "finds": {
+      "ide": "callers"
+     },
+     "files": [
+      "*.java"
+     ],
+     "question": "Does it still fit?",
+     "good to know": [
+      "The project must be open in IDEA with the Hoghm plugin, and its source folders must be marked.",
+      "New methods, comments and the insides of tests don't count as a change.",
+      "Uses by reflection or from other languages may be missing: IDEA finds what 'Find Usages' finds."
+     ]
+    },
+    "of": [
+     "change"
+    ]
+   }
+  },
   "outcomes": {
    "tests": [
     "PASS",
@@ -39,9 +63,11 @@
    "command": [
     "{python}",
     "-B",
-    "{hoghm}/hoghm_concerned.py",
-    "begin",
+    "{hoghm}/hoghm_places.py",
+    "before",
     "parcels.core.Tariff.price",
+    "--step",
+    "who",
     "--out",
     "{out}"
    ]
@@ -62,11 +88,16 @@
    "effect": "workspace-write",
    "command": [
     "{python}",
-    "-B",
-    "{hoghm}/hoghm_concerned.py",
+    "{hoghm}/hoghm_places.py",
     "check",
     "--out",
-    "{out}"
+    "{out}",
+    "--step",
+    "places",
+    "--",
+    "{python}",
+    "-B",
+    "{project}/tools/tests.py"
    ]
   }
  ],
@@ -137,7 +168,7 @@
    "nodeId": "places",
    "kind": "deterministic-check",
    "phase": "work",
-   "title": "Has every place been looked at?",
+   "title": "Does everything still fit?",
    "toolRef": "tool-places"
   },
   {

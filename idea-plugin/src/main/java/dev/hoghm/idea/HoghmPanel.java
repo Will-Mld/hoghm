@@ -297,6 +297,13 @@ public final class HoghmPanel extends JPanel implements Disposable, Front {
                 else if(!modern) service.startDemo(null,false);
             }
             @Override public void use(Model.LibraryEntry example) { workspaces.use(example.workspace(),example.shownName()); }
+            @Override public void get(String name) {
+                notice.put(HoghmNotice.Kind.WORKS,"Getting the project…");
+                service.command(c->c.getProject(name),"",Duration.ofMinutes(2),(failure,said)->{
+                    notice.put(null);
+                    if(failure==null) com.intellij.ide.impl.ProjectUtil.openOrImport(Path.of(said.trim()),project,true);
+                });
+            }
             @Override public void open(String file) { openFile(file); }
             @Override public void ask(String helper) {
                 if("hoghm".equals(helper)) air.hoghm();

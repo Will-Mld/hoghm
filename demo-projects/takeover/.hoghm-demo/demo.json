@@ -4,5 +4,14 @@
  "fresh": [
   "modules",
   "tests"
- ]
+ ],
+ "look": {
+  "check waits": [
+   "The agent has tried twice, and a different test failed each time. Click “Show the change” beside a try to compare.",
+   "Choose one of the answers, or write your own, and press “Send back”."
+  ],
+  "check done": [
+   "Your decision went to the agent as its task, and all tests pass."
+  ]
+ }
 }

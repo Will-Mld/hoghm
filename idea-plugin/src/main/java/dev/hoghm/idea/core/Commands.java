@@ -128,7 +128,9 @@ public final class Commands {
         return b.append("\\".repeat(slashes*2)).append('\"').toString();
     }
     public List<String> again(Path run,String step,String id) { return command("again",run.toString(),step,"--words","-","--message-id",id); }
-    public List<String> concernedFine(Path run,String caller) { return command("concerned",run.toString(),"--fine",caller,"--words","-"); }
+    public List<String> getProject(String name) { return command("get",name); }
+    public List<String> placeFine(Path run,String step,String place) { return command("places",run.toString(),step,"--fine",place,"--words","-"); }
+    public List<String> placeDebug(Path run,String step,String place) { return command("places",run.toString(),step,"--debug",place); }
     public List<String> retry(Path run,String step) { return command("retry",run.toString(),step); }
     public static String messageId() { return "idea-" + System.currentTimeMillis() + "-" + UUID.randomUUID(); }
 }

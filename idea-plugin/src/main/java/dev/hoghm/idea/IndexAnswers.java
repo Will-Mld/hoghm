@@ -36,7 +36,7 @@ final class IndexAnswers {
         JsonObject said;
         try {
             JsonObject question=JsonParser.parseString(Files.readString(ask)).getAsJsonObject();
-            said="callers".equals(question.get("ask").getAsString())?callers(question.get("name").getAsString()):CodeIndex.no("This Hoghm plugin doesn't know the question.");
+            said="concerned".equals(question.get("ask").getAsString())?concerned(question):CodeIndex.no("This Hoghm plugin doesn't know the question.");
         } catch(ProcessCanceledException | IOException e) {
             known.remove(ask);  // once more at the next look
             return;
@@ -48,7 +48,13 @@ final class IndexAnswers {
         } catch(IOException e) { known.remove(ask); }
     }
 
-    private JsonObject callers(String name) {
+    private static List<String> strings(JsonObject o,String key) {
+        List<String> out=new ArrayList<>();
+        for(var e:o.getAsJsonArray(key)) out.add(e.getAsString());
+        return out;
+    }
+
+    private JsonObject concerned(JsonObject question) {
         CodeIndex index=project.getService(CodeIndex.class);
         if(index==null) return CodeIndex.no("The Java plugin is switched off, or this IDE has none.");
         Path folder=Path.of(Objects.toString(project.getBasePath(),"."));
@@ -56,6 +62,6 @@ final class IndexAnswers {
         VirtualFile root=LocalFileSystem.getInstance().refreshAndFindFileByNioFile(folder);
         if(root==null) return CodeIndex.no("IDEA doesn't see the folder of this project.");
         VfsUtil.markDirtyAndRefresh(false,true,true,root);  // agents write files behind IDEA's back
-        return index.callers(name,root.toNioPath());
+        return index.concerned(Path.of(question.get("before").getAsString()),strings(question,"files"),strings(question,"names"),root.toNioPath());
     }
 }

@@ -1,0 +1,12 @@
+{
+ "about": "A method or field changes: was every place that uses it changed too, or has somebody said why it can stay? IDEA's index finds the places; no model.",
+ "when": "The plan changes existing Java code. It matters most when the meaning changes: a unit, a format, null, the order, a limit.",
+ "finds": {"ide": "callers"},
+ "files": ["*.java"],
+ "question": "Does it still fit?",
+ "good to know": [
+  "The project must be open in IDEA with the Hoghm plugin, and its source folders must be marked.",
+  "New methods, comments and the insides of tests don't count as a change.",
+  "Uses by reflection or from other languages may be missing: IDEA finds what 'Find Usages' finds."
+ ]
+}

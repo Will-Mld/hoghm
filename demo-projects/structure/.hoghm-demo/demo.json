@@ -1,8 +1,20 @@
 {
- "about": "This project is a demo: prices change from euros to cents, all tests stay green, and IDEA still finds a place that nobody has looked at.",
+ "about": "This project is a demo: prices change from euros to cents, all tests stay green, and IDEA still finds a place that was left out.",
  "plan": "plan.scenario.json",
  "fresh": [
   "modules",
   "tests"
- ]
+ ],
+ "look": {
+  "places waits": [
+   "All tests are green. Still, the red line below shows a place that uses the new price and was not changed. The index of IDEA has found it.",
+   "Click “Refund.letter”: it writes the number with the word euros. The grey line says what the tests got from it under the debugger.",
+   "“Stop there in the debugger” runs the tests again and stops at that line. (Press Resume in IDEA's debugger afterwards.)",
+   "Then press “Send back”: the agent gets this place as its next task. Or correct it yourself and press “Check again”."
+  ],
+  "places done": [
+   "Every place is green now. “Show the change” opens the change as IDEA's comparison.",
+   "In your own Java project: say in Hoghm's chat what shall change, and add “check that every place still fits”. The plan then has this check as a step, and you see it before you press Start."
+  ]
+ }
 }

@@ -8,7 +8,7 @@ APP = ROOT / "app"
 sys.path.insert(0, str(ROOT / "tools" / "release"))
 import private  # noqa: E402
 
-WANTED = re.compile(r"[^/]+\.py|VERSION|air/(START-LINE\.txt|GUIDE\.md)|(guide|library|agent-relay)/.*|demo/[^/]+/.*")
+WANTED = re.compile(r"[^/]+\.py|HoghmWatch\.java|VERSION|air/(START-LINE\.txt|GUIDE\.md)|(guide|library|agent-relay)/.*|demo/[^/]+/.*")
 EMBED = {"python-3.14.7-embed-amd64.zip": "d297e5ff019966817ad8502465176139f2d3d840fa4ed84b13bed399a6ab1f15"}  # from https://www.python.org/downloads/release/python-3147/
 
 

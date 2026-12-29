@@ -1,5 +1,16 @@
 # What is new in Hoghm
 
+## 0.9.1
+A trial.
+- Checks are a part of the Library now (`checks/NAME.json`, page `checks`). A step names one: `"check": "concerned-places", "of": ["change"]`. Hoghm keeps the files before the work and finds by itself which methods and fields have changed; no names in the plan. What finds the places is IDEA's index or any program. `make` says when a check fits the project but isn't in the plan, and refuses a plan without a check that the project always wants.
+- Agents have a fifth tool, `flow_places`: which places use what I have changed, and which are open? "Done" is answered with the open places first. An agent can say why a place can stay; the panel shows its reason as the agent's words.
+- With `watch`, the tests run once more under the debugger when places are open: the panel shows what they returned there, or that no test runs them. "Stop there in the debugger" runs the tests until the program uses this class, and IDEA's debugger stops at the line.
+- Any step can show rows, comparisons and choices in the panel (page `show`).
+- Clearer words: "Refund.amount uses Tariff.price, but was not changed." The users of a result stand below it, with their own links.
+- Demo projects say step by step what to look at. The Library can get them from an address and open them; none is public yet.
+- `run` of a step may contain the same word twice.
+- Replaces `hoghm_concerned.py` and the command `concerned` of 0.9.0.
+
 ## 0.9.0
 A trial.
 - Who is concerned: a step of a plan can ask IDEA's index who uses a method (`hoghm_concerned.py`, `{hoghm}` in a step's command). The panel lists these places; those that nobody has looked at stop the workflow. A click opens the editor at the line, or the change as IDEA's comparison. "It is fine…" says why a place stays as it is. Java only.

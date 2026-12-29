@@ -13,7 +13,7 @@ from hoghm_flow import WORD, condition_text, parse_condition
 NAME = re.compile(r"[A-Za-z][A-Za-z0-9._-]{0,63}\Z")
 MARK = "hoghm-make-v1"
 PROMPT_MARK = "<!-- Made by hoghm make. -->\n"
-TOP = {"name", "title", "parallel", "messages", "agents", "steps", "mcp", "session", "supervisor"}
+TOP = {"name", "title", "parallel", "messages", "agents", "steps", "mcp", "session", "supervisor", "checks"}
 FIELDS = {"step", "title", "agent", "task", "ask", "run", "after", "reads", "makes", "minutes", "retries", "choices", "why", "pick", "for", "says", "when", "back", "session", "mcp", "skills", "instructions"}
 AGENT = {"card", "agent", "model", "effort", "where", "mcp", "skills", "instructions", "session"}
 WITH = ("mcp", "skills", "instructions")
@@ -36,14 +36,14 @@ def path_ok(v):
     return text(v) and not ntpath.isabs(v) and not ntpath.splitdrive(v)[0] and all(x not in ("", ".", "..") for x in re.split(r"[\\/]", v))
 
 
-def items(v, label, errors, allow_empty=True):
+def items(v, label, errors, allow_empty=True, twice=False):
     if not isinstance(v, list) or (not allow_empty and not v):
         errors.append(label + " must be a list" + (" with at least one item." if not allow_empty else "."))
         return []
     if not all(text(x) for x in v):
         errors.append(label + " must contain only non-empty texts.")
         return [x for x in v if text(x)]
-    if len(v) != len(set(v)):
+    if not twice and len(v) != len(set(v)):
         errors.append(label + " contains the same item twice.")
     return v
 
@@ -177,12 +177,12 @@ def validate(short):
             errors.append(label + ": 'title' must be a non-empty text.")
         types = [k for k in ("task", "ask", "run") if k in s]
         if len(types) != 1:
-            errors.append(label + ": give exactly one of task, ask or run.")
+            errors.append(label + ": give exactly one of task, ask, run or check.")
         for k in ("task", "ask"):
             if k in s and not text(s[k]):
                 errors.append(label + ": '%s' must be a non-empty text." % k)
         if "run" in s:
-            items(s["run"], label + " 'run'", errors, False)
+            items(s["run"], label + " 'run'", errors, False, True)
         if "task" in s:
             who = s.get("agent")
             if who is None and len(agents) == 1:
@@ -370,6 +370,8 @@ def build(short):
     for k, v in (("with", {n: x for n, x in extra.items() if x}), ("sessions", sessions), ("asks", asks)):
         if v:
             sd["policies"][k] = v
+    if short.get("checks"):
+        sd["policies"]["checks"] = short["checks"]
     if short.get("mcp"):
         sd["policies"]["mcp"] = short["mcp"]
     words = {s["step"]: says(s) for s in steps if "ask" not in s and (s["step"] in asked or s.get("says") or s.get("back")) and says(s)}
@@ -484,6 +486,7 @@ def make(path, checker):
         errors, warnings = checker(sd, stage)
         if errors:
             raise BadPlan("The generated plan is refused:\n- " + "\n- ".join(errors))
+        warnings = [*warnings, *library.unused_checks(short, project_of(path))]
     prompt_dir.mkdir(exist_ok=True)
     for n, content in prompts.items():
         (prompt_dir / (n + ".md")).write_text(content, encoding="utf-8", newline="\n")

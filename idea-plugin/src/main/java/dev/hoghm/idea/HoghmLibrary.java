@@ -23,6 +23,7 @@ final class HoghmLibrary extends JPanel {
         void play(Model.Demo demo);
         void real(Model.Demo demo);
         void use(Model.LibraryEntry example);
+        void get(String project);
         void open(String file);
         void ask(String helper);
     }
@@ -175,6 +176,7 @@ final class HoghmLibrary extends JPanel {
         for(Model.Demo d:demos) model.addElement(new Row("Demos",d,null));
         Map<String,List<Model.LibraryEntry>> groups=new LinkedHashMap<>();
         groups.put("examples",new ArrayList<>());
+        groups.put("projects",new ArrayList<>());
         for(Model.LibraryEntry e:entries) groups.computeIfAbsent(e.group(),x->new ArrayList<>()).add(e);
         for(var g:groups.entrySet()) {
             if(g.getValue().isEmpty()) continue;
@@ -193,6 +195,8 @@ final class HoghmLibrary extends JPanel {
             case "examples" -> "Examples";
             case "pages" -> "Pages";
             case "rules" -> "Rules";
+            case "checks" -> "Checks";
+            case "projects" -> "Hoghm with your code";
             case "skills" -> "Skills";
             default -> "Packages";
         };
@@ -251,6 +255,11 @@ final class HoghmLibrary extends JPanel {
             JButton use=Ui.primary("Use this example","hoghm.library.use","Copies it into your project and opens a Main chat that knows it. You see the plan before anything starts");
             use.addActionListener(e->actions.use(x));
             buttons.add(use);
+        }
+        if("projects".equals(x.group())) {
+            JButton get=Ui.primary("Get it and open it","hoghm.library.get","Gets the project from GitHub and opens it in a window of its own");
+            get.addActionListener(e->actions.get(x.name()));
+            buttons.add(get);
         }
         if(x.file()!=null) {
             JButton file=Ui.button("Open","hoghm.library.open","Shows its file in the editor");

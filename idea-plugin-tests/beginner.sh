@@ -5,7 +5,7 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 IDEW=${HOGHM_IDE:?}; IDE=$(wslpath -u "$IDEW"); WJ=${HOGHM_WRAP:-env}; PYW=${HOGHM_PYW:?}; GROK=${GROK:?}
-AIR=${AIR:-off}; PROBE=${PROBE:-off}  # AIR=on: with JetBrains Air and the helper hands/, everything in this test's own user folder. PROBE=on: only opens the IDEA, without Grok
+AIR=${AIR:-off}; PROBE=${PROBE:-off}; DEMO=${DEMO:-}  # DEMO=structure: one of ../demo-projects is open, and the wish is to play it; AIR=on: with JetBrains Air and the helper hands/, everything in this test's own user folder. PROBE=on: only opens the IDEA, without Grok
 ZIP=$1; MIN=${2:-30}; STAMP=$(date +%Y%m%d-%H%M%S); MCP=off
 FLOWW=$(wslpath -w "$(cd .. && pwd)")
 WTEMP=$(cd /mnt/c && cmd.exe /c 'echo %TEMP%' | tr -d '\r'); ENVW="$WTEMP\\hoghm-win-$STAMP"; ENV=$(wslpath -u "$ENVW"); F=${ENVW//\\//}
@@ -23,7 +23,7 @@ if [ "$AIR" = on ]; then  # the folders as on a real PC, because Hoghm looks for
   cp -r "${AGENTS:?a copy of the acp-agents folder with codex-acp}/." "$SYSTEM/acp-agents/"
   printf '<application>\n  <component name="AcpAgentSettings">\n    <option name="agent_auth"><map><entry key="acp.registry.codex-acp" value="MANAGED_EXTERNALLY" /></map></option>\n  </component>\n</application>\n' > "$ENV/config/options/acpAgents.xml"  # Codex uses its own sign-in, as in the user's Air
 fi
-echo "My first project." > "$ENV/proj/first/README.md"
+if [ -n "$DEMO" ]; then cp -r "../demo-projects/$DEMO/." "$ENV/proj/first/"; else echo "My first project." > "$ENV/proj/first/README.md"; fi
 WATCH="$UHOME/AppData/Roaming/JetBrains/$PRODUCT"
 snapshot() { find "$WATCH" -maxdepth 2 -printf '%P|%s|%T@\n' 2>/dev/null | sort; }
 snapshot > "$ENV/before.txt"
@@ -63,6 +63,15 @@ Use it to build and run a small workflow with two agents: the first writes a hai
 Your eyes and hands are the program panel.py in this folder (python panel.py look). Find out yourself how the plugin works, from what it shows and says. Use only panel.py, one plain call per command (no loops or scripts: they are refused and end the test); don't look for other files on this PC. If something needs a person, say what and go on as well as you can.
 
 At the end write a short honest report: what you did, whether the workflow ran, where you were unsure or stuck, what you understood wrongly at first, and what would have helped a beginner.
+WISH
+[ -z "$DEMO" ] || cat > "$ENV/grok/wish.txt" <<'WISH'
+IntelliJ IDEA is open on this PC with a small Java project, and the plugin "Hoghm" was just installed in it. You have never used it. The project is a demo of this plugin.
+
+Play the demo in the Hoghm window to its end. Find out what was wrong in the Java code, how this was found, and how it was corrected.
+
+Your eyes and hands are the program panel.py in this folder (python panel.py look). Find out yourself how the plugin works, from what it shows and says. Use only panel.py, one plain call per command (no loops or scripts: they are refused and end the test); don't look for other files on this PC.
+
+At the end write a short honest report: what the demo showed, in your own words; what exactly was wrong in the code and who found it; what you would use this for in your own project and how you would switch it on there; where you were unsure or stuck; which words you didn't understand.
 WISH
 if [ "$AIR" = on ]; then
   cp beginner_hands.py "$ENV/grok/desk/idea.py"; rm "$ENV/grok/desk/panel.py" "$ENV/grok/desk/panel.json"

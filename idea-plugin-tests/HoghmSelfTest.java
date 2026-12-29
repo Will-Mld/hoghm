@@ -1421,7 +1421,8 @@ public final class HoghmSelfTest implements ApplicationStarter {
     }
     private String editors() { return ask(() -> { StringBuilder b = new StringBuilder(); for (var f : FileEditorManager.getInstance(project).getOpenFiles()) b.append(f.getClass().getSimpleName()).append(' ').append(f.getName()).append("; "); return b.toString(); }); }
     /** The row of a caller in the list, or 0. */
-    private int row(String name) { for (int i = 1; i < 30; i++) if (shown("hoghm.concerned.place." + i) && text2("hoghm.concerned.place." + i).equals(name)) return i; return 0; }
+    private int row(String name) { for (int i = 1; i < 30; i++) if (shown("hoghm.show.place." + i) && text2("hoghm.show.place." + i).equals(name)) return i; return 0; }
+    private int row2(String name) { for (int i = 1; i < 30; i++) { int n = i; if (Boolean.TRUE.equals(ask(() -> named("hoghm.show.row." + n) instanceof Container c && words(c).contains(name)))) return i; } return 0; }
     private Path playDemo(Path dir) throws Exception {
         if (project == null || project.isDisposed() || !Path.of(project.getBasePath()).equals(dir)) { newPanel(open(dir)); watchComparisons(); }
         check("a demo project offers itself", waitFor(40, () -> shown("hoghm.demo.here")), text("hoghm.notice.text"));
@@ -1437,37 +1438,49 @@ public final class HoghmSelfTest implements ApplicationStarter {
     }
     /** Without this the rest makes no sense. */
     private void must(String name, boolean ok, String detail) { check(name, ok, detail); if (!ok) throw new IllegalStateException(name); }
+    private static final String OPEN = "Refund.amount uses Tariff.price, but was not changed. Does it still fit?";
     private void structure(Path dir) throws Exception {
         Path run = playDemo(dir);
         click("hoghm.tab.workflows");
         must("the list of IDEA is there while the agent works", waitFor(90, () -> row("Refund.amount") > 0), text("hoghm.turn.text") + " " + text("hoghm.status.text"));
         shot("d1-structure-works");
-        must("a place that nobody has looked at stops the run", waitFor(120, () -> text("hoghm.turn.text").equals("Nobody has looked at Refund.amount yet") && on("hoghm.failed.again")), status(run) + ": " + text("hoghm.turn.text"));
+        must("a place that was left out stops the run", waitFor(120, () -> text("hoghm.turn.text").equals(OPEN) && on("hoghm.failed.again")), status(run) + ": " + text("hoghm.turn.text"));
         shot("d2-structure-open", new int[][]{{1400, 340}, {1000, 760}, {300, 900}});
         int refund = row("Refund.amount");
-        check("it stands on top, and the others are looked at", refund == 1 && text("hoghm.concerned.state.1").equals("nobody has looked at it") && text("hoghm.concerned.state.2").startsWith("changed: ") && text("hoghm.concerned.state.3").startsWith("changed: ") && named("hoghm.concerned.place.4") == null, text("hoghm.concerned"));
-        click("hoghm.concerned.place.1");
+        int letter = row("Refund.letter"), invoice = row("Invoice.total");
+        check("the open place stands before the others, its user is below it", refund > 0 && letter == refund + 1 && invoice > letter && text("hoghm.show.note." + refund).equals("not changed") && text("hoghm.show.note." + invoice).startsWith("changed too"), text("hoghm.show"));
+        check("what the letter returned under the debugger", text("hoghm.show").contains("Refund.letter returned") && text("hoghm.show").contains("589 euros"), text("hoghm.show"));
+        check("the demo says what to look at", text("hoghm.show.look").contains("Send back"), text("hoghm.show.look"));
+        click("hoghm.show.place." + refund + "");
         Path file = Files.walk(dir.resolve("modules")).filter(x -> x.endsWith("Refund.java")).findFirst().orElseThrow();
         int line = 1; for (String l : Files.readAllLines(file)) { if (l.contains("Tariff.price(") ) break; line++; }
         int at = line;
         check("a click opens the editor at that line (" + at + ")", waitFor(20, () -> opened("Refund.java", at)), editors());
-        click("hoghm.concerned.change.2");
+        click("hoghm.show.compare." + invoice);
         check("Show the change: IDEA's comparison, before on the left and now on the right", waitFor(20, () -> sides().get(0).equals("Invoice.java")) && !sides().get(1).equals(sides().get(2)) && sides().get(2).contains("Tariff.price"), sides().toString());
+
+        // the debugger of IDEA stops in the letter
+        click("hoghm.show.stop." + letter);
+        var debugger = com.intellij.xdebugger.XDebuggerManager.getInstance(project);
+        check("Stop there in the debugger: IDEA stands at the line of the letter", waitFor(120, () -> ask(() -> java.util.Arrays.stream(debugger.getDebugSessions()).anyMatch(s -> s.isPaused() && s.getCurrentPosition() != null && s.getCurrentPosition().getFile().getName().equals("Refund.java")))), text("hoghm.status.text") + " " + ask(() -> debugger.getDebugSessions().length));
+        line("INFO stopped at line " + ask(() -> { for (var s : debugger.getDebugSessions()) if (s.getCurrentPosition() != null) return s.getCurrentPosition().getLine() + 1; return 0; }));
+        edt(() -> { for (var s : debugger.getDebugSessions()) s.resume(); return null; });
+        check("after Resume the tests end", waitFor(60, () -> ask(() -> debugger.getDebugSessions().length) == 0), null);
 
         // the user corrects it in the editor, without saving, and checks again
         String code = Files.readString(file);
-        click("hoghm.concerned.place.1");
+        click("hoghm.show.place." + refund + "");
         waitFor(20, () -> opened("Refund.java", at));
-        edt(() -> { var d = FileEditorManager.getInstance(project).getSelectedTextEditor().getDocument(); com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project, () -> d.setText(d.getText().replace("Tariff.price(", "1 * Tariff.price("))); return null; });
+        edt(() -> { var d = FileEditorManager.getInstance(project).getSelectedTextEditor().getDocument(); com.intellij.openapi.command.WriteCommandAction.runWriteCommandAction(project, () -> d.setText(d.getText().replace(" euros.", " cents."))); return null; });
         check("the text is not on the disk yet", Files.readString(file).equals(code), null);
         click("hoghm.retry");
         check("a correction in the editor counts, also unsaved: the run is done", waitFor(90, () -> "DONE".equals(status(run))), status(run) + ": " + text("hoghm.turn.text"));
-        check("the list is still there, and all is green", waitFor(20, () -> text("hoghm.turn.text").startsWith("Every place that uses Tariff.price")) && !text("hoghm.concerned").contains("nobody"), text("hoghm.turn.text") + " " + text("hoghm.concerned"));
+        check("the list is still there, and all is green", waitFor(20, () -> text("hoghm.turn.text").startsWith("Every place that uses Tariff.price")) && !text("hoghm.show").contains("not changed"), text("hoghm.turn.text") + " " + text("hoghm.show"));
         shot("d3-structure-green", new int[][]{{1400, 340}, {1000, 760}, {300, 900}});
 
         Path second = playDemo(dir);
-        check("play again begins with the first state", !Files.readString(file).contains("1 * Tariff"), null);
-        waitFor(120, () -> !second.equals(run) && on("hoghm.failed.again") && text("hoghm.turn.text").equals("Nobody has looked at Refund.amount yet"));
+        check("play again begins with the first state", !Files.readString(file).contains(" cents."), null);
+        waitFor(120, () -> !second.equals(run) && on("hoghm.failed.again") && text("hoghm.turn.text").equals(OPEN));
         click("hoghm.failed.again");
         check("Send back without own words: the agent gets the open place, and all is green", waitFor(120, () -> text("hoghm.turn.text").startsWith("Every place that uses Tariff.price")), status(second) + ": " + text("hoghm.turn.text"));
         check("the letter was corrected by the agent", !Files.readString(file).equals(code), null);
@@ -1476,12 +1489,16 @@ public final class HoghmSelfTest implements ApplicationStarter {
     private void takeover(Path dir) throws Exception {
         Path run = playDemo(dir);
         click("hoghm.tab.workflows");
-        must("after two tries it is the user's turn", waitFor(180, () -> text("hoghm.turn.text").equals("What counts for a parcel of exactly 30 kg?")), status(run) + ": " + text("hoghm.turn.text"));
+        var early = new java.util.concurrent.atomic.AtomicBoolean();
+        must("after two tries it is the user's turn", waitFor(180, () -> { String now = text("hoghm.turn.text"); if (now.startsWith("What counts") && !on("hoghm.failed.again") && "RUNNING".equals(status(run))) early.set(true); return now.equals("What counts for a parcel of exactly 30 kg?") && on("hoghm.failed.again"); }), status(run) + ": " + text("hoghm.turn.text"));
         shot("d4-takeover", new int[][]{{1400, 340}, {1000, 760}, {300, 900}});
-        check("both tries are there with what failed", shown("hoghm.concerned.try.1") && shown("hoghm.concerned.try.2") && !text("hoghm.concerned.failed.1").equals(text("hoghm.concerned.failed.2")), text("hoghm.concerned.tries"));
-        click("hoghm.concerned.try.2");
-        check("a try opens as IDEA's comparison", waitFor(20, () -> sides().get(0).contains("try 2")) && !sides().get(1).equals(sides().get(2)), sides().toString());
-        click("hoghm.concerned.way.1");
+        int first = row2("Try 1"), other = row2("Try 2");
+        check("both tries are there with what failed", first > 0 && other > first && text("hoghm.show").split("FAILED ", -1).length == 3, text("hoghm.show"));
+        check("the places are only listed, none is red", !text("hoghm.show").contains("not changed"), text("hoghm.show"));
+        check("the question comes only when the user can answer it", !early.get(), null);
+        click("hoghm.show.compare." + other);
+        check("a try opens as IDEA's comparison", waitFor(20, () -> sides().get(0).contains("Try 2")) && !sides().get(1).equals(sides().get(2)), sides().toString());
+        click("hoghm.show.choice.1");
         check("a way fills the field", waitFor(5, () -> !text("hoghm.answer").isBlank()), text("hoghm.answer"));
         click("hoghm.failed.again");
         check("with the decision the tests pass, and the run is done", waitFor(120, () -> !shown("hoghm.failed.again") && "DONE".equals(status(run))), status(run) + ": " + text("hoghm.turn.text"));
@@ -1598,7 +1615,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         for (long end = System.nanoTime() + seconds * PATIENCE * 1_000_000_000L; System.nanoTime() < end; Thread.sleep(200)) if (s.getAsBoolean()) return true;
         return s.getAsBoolean();
     }
-    private void check(String name, boolean ok, String detail) { if (ok) pass++; else fail++; line((ok ? "PASS " : "FAIL ") + name + (ok || detail == null ? "" : "  -- " + detail)); }
+    private void check(String name, boolean ok, String detail) { if (ok) pass++; else fail++; line((ok ? "PASS " : "FAIL ") + name + (ok || detail == null ? "" : "  -- " + detail.replace("\n", " / "))); }
     private synchronized void line(String s) {
         try { Files.writeString(results.resolve("result.txt"), s + "\n", StandardOpenOption.CREATE, StandardOpenOption.APPEND); } catch (IOException e) { System.err.println(s); }
     }

@@ -1,4 +1,4 @@
-"""The small MCP server that gives an agent the four Hoghm tools. The agent starts it; it only hands each call to the controller.
+"""The small MCP server that gives an agent the Hoghm tools. The agent starts it; it only hands each call to the controller.
 Standard library only. It knows nothing by itself: the controller checks who calls, what is allowed, and saves everything."""
 import json, os, sys, threading, time, uuid
 from multiprocessing.connection import Client
@@ -24,6 +24,11 @@ TOOLS = [
      "inputSchema": {"type": "object", "properties": {"status": {"type": "string", "enum": ["done", "failed", "blocked"]}, "text": TEXT}, "required": ["status"], "additionalProperties": False}, "annotations": NOTE},
     {"name": "flow_propose", "description": "Suggest a change of the workflow plan to Main, for example one more step or another model. It is only saved and shown; nothing changes until Main decides. Go on with the plan as it is.",
      "inputSchema": {"type": "object", "properties": {"text": TEXT}, "required": ["text"], "additionalProperties": False}, "annotations": NOTE},
+    {"name": "flow_places", "description": "Only when your task says that a check follows: which places of the project use what you have changed, and which of them are still open? Hoghm compares the files with their state before your work "
+     "and asks the IDE's index. Call it when your change stands. For each open place: change it, or say here why it can stay. A reason counts until that code changes; Main sees it with your name.",
+     "inputSchema": {"type": "object", "properties": {"fine": {"type": "array", "description": "places that you have looked at and that can stay, or a changed method that means exactly the same as before", "items": {
+         "type": "object", "properties": {"name": dict(TEXT, description="the full name from the list"), "because": dict(TEXT, description="the reason, one sentence")}, "required": ["name", "because"], "additionalProperties": False}}},
+                     "additionalProperties": False}, "annotations": NOTE},
 ]
 
 

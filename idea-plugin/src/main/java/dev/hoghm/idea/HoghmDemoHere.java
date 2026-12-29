@@ -1,5 +1,6 @@
 package dev.hoghm.idea;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -27,6 +28,12 @@ final class HoghmDemoHere {
     }
 
     boolean there() { return demo!=null; }
+    /** What to look at when this step shows something; when: "waits" or "done". */
+    List<String> look(String step,boolean waits) {
+        List<String> out=new ArrayList<>();
+        if(demo!=null && demo.get("look") instanceof JsonObject o && o.get(step+(waits?" waits":" done")) instanceof JsonArray a) for(JsonElement e:a) out.add(e.getAsString());
+        return out;
+    }
     String about() { return demo.get("about").getAsString(); }
 
     /** Puts the demo's own folders back to the beginning, and starts its plan with test agents. */

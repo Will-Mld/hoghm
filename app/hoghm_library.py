@@ -8,6 +8,8 @@ import hoghm_bus as bus
 import hoghm_home
 import hoghm_package as package
 import hoghm_parts as parts
+import hoghm_places as places
+import hoghm_projects as projects
 
 INSTRUCTION_FILES = ("AGENTS.md", "AGENT.md", "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md")
 
@@ -17,7 +19,7 @@ class BadCard(Exception):
 
 
 def card(kind, name, project=None):
-    """The card of an agent or of a tool server, or None. kind: agents or servers."""
+    """The card of an agent or of a tool server, or None. kind: agents, servers or checks."""
     if not re.fullmatch(r"[A-Za-z][\w.\-]*", str(name)):
         return None
     for home in parts.homes(project):
@@ -27,7 +29,7 @@ def card(kind, name, project=None):
                 x = json.loads(f.read_text(encoding="utf-8"))
             except (OSError, ValueError, UnicodeError) as e:
                 raise BadCard("The card %s can't be read: %s" % (f, e))
-            if not isinstance(x, dict) or not isinstance(x.get("agent" if kind == "agents" else "server", {}), dict):
+            if not isinstance(x, dict) or not isinstance(x.get({"agents": "agent", "checks": "finds"}.get(kind, "server"), {}), dict):
                 raise BadCard("The card %s is not usable." % f)
             return x
     return None
@@ -37,10 +39,59 @@ def names(kind, project=None):
     """All names of a kind, with the place of the one that counts. An example is a workspace (hoghm_work.py), or only a short.json as up to version 0.5."""
     found = {}
     for home in parts.homes(project):
-        for f in sorted((home / kind).glob("*.json")) if kind in ("agents", "servers", "packages") else sorted((home / kind).glob("*/SKILL.md")) if kind == "skills" else \
+        for f in sorted((home / kind).glob("*.json")) if kind in ("agents", "servers", "packages", "checks") else sorted((home / kind).glob("*/SKILL.md")) if kind == "skills" else \
                 [d / x for d in sorted((home / kind).glob("*")) for x in ("workspace.json", "short.json") if (d / x).is_file()] if kind == "examples" else sorted((home / kind).glob("*.md")):
-            found.setdefault(f.stem if kind in ("agents", "servers", "pages", "rules", "packages") else f.parent.name, f)
+            found.setdefault(f.stem if kind in ("agents", "servers", "pages", "rules", "packages", "checks") else f.parent.name, f)
     return found
+
+
+def with_checks(short, project):
+    """A step that names a check of the Library becomes a command, and the plan remembers the check with the steps that it is about. Returns what is wrong."""
+    if "checks" in short:
+        return ["Unknown plan field 'checks'. A check is a step: \"check\": NAME, \"of\": [tasks]."]
+    steps, wrong = [s for s in short["steps"] if isinstance(s, dict)] if isinstance(short.get("steps"), list) else [], []
+    for s in steps:
+        if "check" not in s:
+            wrong += ["Step '%s': only a check can have '%s'." % (s.get("step"), k) for k in ("of", "watch") if k in s]
+            continue
+        n, label = s.get("step"), "Step '%s'" % s.get("step")
+        x, of, seen = card("checks", s["check"], project), s.get("of"), s.get("watch", [])
+        if not x:
+            wrong.append("%s: the Library has no check '%s'. It has: %s." % (label, s["check"], ", ".join(names("checks", project)) or "none"))
+        elif places.bad_card(x):
+            wrong.append("The check '%s' of the Library is not usable: %s." % (s["check"], places.bad_card(x)))
+        elif not isinstance(of, list) or not of or not all(any(t.get("step") == o and "task" in t for t in steps) for o in of):
+            wrong.append("%s: 'of' must name the tasks whose changes are checked." % label)
+        elif any(k in s for k in ("task", "ask", "run")):
+            wrong.append("%s: give exactly one of task, ask, run or check." % label)
+        elif not isinstance(seen, list) or not all(isinstance(v, str) and v for v in seen):
+            wrong.append("%s: 'watch' must be the command that runs the tests." % label)
+        else:
+            short.setdefault("checks", {})[n] = {"name": s["check"], "card": x, "of": of}
+            s["run"] = ["{python}", "{hoghm}/hoghm_places.py", "check", "--out", "{out}", "--step", n] + (["--", *seen] if seen else [])
+            for k in ("check", "of", "watch"):
+                s.pop(k, None)
+    named = {x["name"] for x in short.get("checks", {}).values()}
+    for n in names("checks", project):
+        if (card("checks", n, project) or {}).get("always") and n not in named and any("task" in s for s in steps):
+            wrong.append("This project always wants the check '%s'. Add a step: {\"step\": ..., \"title\": ..., \"after\": [...], \"check\": \"%s\", \"of\": [the tasks that change files]}." % (n, n))
+    return wrong
+
+
+def unused_checks(short, project):
+    """Notes for the maker of a plan: checks of the Library that fit the files of this project, but aren't in the plan."""
+    if not project or not any("task" in s for s in short["steps"]):
+        return []
+    out, named = [], {x["name"] for x in short.get("checks", {}).values()}
+    for n in names("checks", project):
+        x = card("checks", n, project) or {}
+        try:
+            fits = n not in named and not places.bad_card(x) and places.any_source(project, x.get("files") or [])
+        except OSError:
+            fits = False
+        if fits:
+            out.append("The Library has the check '%s', and this plan doesn't use it. %s Add it (page 'checks'), or tell the user why it isn't needed." % (n, x.get("when", "")))
+    return out
 
 
 def with_cards(short, project=None):
@@ -48,7 +99,8 @@ def with_cards(short, project=None):
     if not isinstance(short, dict):
         return short
     short = json.loads(json.dumps(short))
-    agents, wrong = short.get("agents") if isinstance(short.get("agents"), dict) else {}, []
+    wrong = with_checks(short, project)
+    agents = short.get("agents") if isinstance(short.get("agents"), dict) else {}
     for key, cfg in agents.items():
         if not isinstance(cfg, dict) or "card" not in cfg:
             continue
@@ -83,9 +135,9 @@ def about(kind, path):
     """One line about an entry."""
     if kind == "packages":
         return package.one_line(path)
-    if kind in ("agents", "servers"):
+    if kind in ("agents", "servers", "checks"):
         x = json.loads(path.read_text(encoding="utf-8"))
-        return x.get("about", "") + ("" if kind == "agents" or x.get("server") else " NOT SET UP on this PC yet.")
+        return x.get("about", "") + ("" if kind != "servers" or x.get("server") else " NOT SET UP on this PC yet.")
     if kind == "skills":
         return parts.about(path.parent)
     if kind == "examples" and path.name == "workspace.json":
@@ -104,7 +156,7 @@ def about_it(kind, path):
 
 def contents(project=None):
     return {kind: [{"name": n, "about": about_it(kind, f), "path": str(f if kind != "examples" else f.parent)} for n, f in names(kind, project).items()]
-            for kind in ("pages", "rules", "examples", "agents", "servers", "skills", "packages")}
+            for kind in ("pages", "rules", "checks", "examples", "agents", "servers", "skills", "packages")}
 
 
 def shelf(project=None):
@@ -128,6 +180,7 @@ def shelf(project=None):
                 a = c.get("agent") or {}
                 x.update(onCall=bool(c.get("onCall")), agent=" ".join(str(a[k]) for k in ("agent", "model", "effort") if a.get(k)), session=c.get("session"), rules=str(rules) if rules.is_file() else None)
             out[kind].append(x)
+    out["projects"] = [{k: x.get(k) for k in ("name", "title", "about", "needs")} for x in projects.known()]
     states = helpers.states(project) if project else {}
     for x in out["agents"]:
         x["state"] = states.get(x["name"], "asleep") if x["onCall"] else None
@@ -136,7 +189,7 @@ def shelf(project=None):
 
 def page(name, project=None):
     """The text of an entry, or None."""
-    for kind in ("pages", "rules", "examples", "agents", "servers", "skills", "packages"):
+    for kind in ("pages", "rules", "checks", "examples", "agents", "servers", "skills", "packages"):
         f = names(kind, project).get(name)
         if not f:
             continue

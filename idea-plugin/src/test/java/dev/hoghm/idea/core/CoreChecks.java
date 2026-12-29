@@ -348,22 +348,19 @@ public final class CoreChecks {
             h.close();
         }
     }
-    private static void concern() {
-        Concern c=Concern.read("""
-            {"project":"/p","name":"a.b.Tariff.price","file":"T.java","line":3,"targetChanged":true,"checked":true,"changedFiles":["U.java"],
-             "callers":[{"name":"a.b.Page.show","file":"P.java","line":1,"test":false,"state":"changed","why":"changed: Page.show","usedBy":[{"name":"a.b.Up.x","file":"U.java"}]},
-              {"name":"a.b.Refund.amount","file":"R.java","line":5,"test":false,"state":"open","why":null,"usedBy":[]},{"name":"a.b.T.t","file":"X.java","line":5,"test":true,"state":"open"}]}""");
-        ok(c.places().size()==2 && c.places().getFirst().name().endsWith("Refund.amount"),"what nobody has looked at stands first, without tests");
-        ok(c.headline().equals("Nobody has looked at Refund.amount yet") && c.words().contains("Refund.amount") && c.words().contains("Tariff.price"),"the headline and the words name the place");
-        ok("U.java".equals(c.changedFile(c.places().get(1))) && c.changedFile(c.places().getFirst())==null,"a change in the user of a result is found");
-        Concern t=Concern.read("{\"done\":true,\"tries\":[{\"number\":1},{\"number\":2}]}");
-        ok(!t.stuck() && t.headline().equals("It works now, after 2 failed tries"),"tries that ended well");
-        ok(!c.stuck() && Concern.read("{}").places().isEmpty(),"an empty list is no error");
+    private static void show() {
+        Show s=Show.read("""
+            {"title":"T","waits":true,"words":"w","blocks":[{"text":"a","kind":"hint"},{"choices":["x","y"]},7,
+             {"row":{"mood":"bad","text":"R","file":"a/R.java","line":5,"in":1,"stop":"a.R.m","say":{"id":"a.R.m","label":"L","ask":"A"},"compare":[{"file":"a/R.java","left":"p/R.java"}]}}]}""");
+        ok(s.waits() && s.blocks().size()==3 && s.blocks().get(1).choices().size()==2,"what a step shows is read; a wrong block is left out");
+        Show.Row r=s.blocks().get(2).row();
+        ok(r.line()==5 && r.stop().equals("a.R.m") && r.say().id().equals("a.R.m") && s.blocks().get(2).in()==1 && r.compare().getFirst().rightName().equals("Now"),"a row leads to a place and to a comparison");
+        ok(Show.read("{}").blocks().isEmpty() && !Show.read("{}").waits(),"an empty one is no error");
     }
     public static void main(String[] args) throws Exception {
         systems();
         Path temp=Files.createTempDirectory("hoghm-core-");
-        try { concern(); parsing(); panel021(); consoleChecks(); panel030(temp); panel040(); panel060(); runner(temp); boolean skipDemo=Boolean.getBoolean("hoghm.skipDemo");if(!skipDemo)demo(temp); System.out.println("PASS all " + checks + " checks"+(skipDemo?" (scripted demo skipped)":"")); }
+        try { show(); parsing(); panel021(); consoleChecks(); panel030(temp); panel040(); panel060(); runner(temp); boolean skipDemo=Boolean.getBoolean("hoghm.skipDemo");if(!skipDemo)demo(temp); System.out.println("PASS all " + checks + " checks"+(skipDemo?" (scripted demo skipped)":"")); }
         finally { try(var s=Files.walk(temp)) { for(Path p:s.sorted(Comparator.reverseOrder()).toList()) Files.deleteIfExists(p); } }
     }
 }

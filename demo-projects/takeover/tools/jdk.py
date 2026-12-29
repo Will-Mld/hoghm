@@ -20,7 +20,7 @@ def home():
     sys.exit("This demo needs a Java compiler, and none was found. Install a JDK, or set JAVA_HOME.")
 
 
-SMALL = ["-Xmx256m", "-XX:+UseSerialGC"]  # these programs are tiny
+SMALL = ["-Xmx96m", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-XX:ReservedCodeCacheSize=24m", "-XX:CompressedClassSpaceSize=32m"]  # these programs are tiny
 
 
 def java(name="java"):

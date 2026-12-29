@@ -31,6 +31,12 @@ Agents can change project files. Keep your project in Git.</p>
 <p><a href="https://github.com/Will-Mld/hoghm/blob/main/README.md">Documentation</a> | <a href="https://github.com/Will-Mld/hoghm">Source code</a> | <a href="https://github.com/Will-Mld/hoghm/issues">Questions and problems</a></p>
   ]]></description>
   <change-notes><![CDATA[
+<p><b>0.9.1</b></p>
+<ul>
+  <li><b>Hoghm with your code:</b> a check in the Library asks IDEA's index which places a change concerns. Each must be changed too, or somebody says why it can stay. Agents get the list while they work; what is left comes to you. For Java projects; checks of your own can look at anything.</li>
+  <li>If a place is left, Hoghm can run your tests under the debugger and show what this place returned. One button stops there in IDEA's debugger.</li>
+  <li>Any step can show lists, comparisons and choices in the panel.</li>
+</ul>
 <p><b>0.9.0</b></p>
 <ul>
   <li>Who is concerned: a plan can ask IDEA who uses a method that changes. The panel lists these places, and the ones that nobody has looked at stop the workflow. A click opens the editor there, or shows the change. Java projects, for now.</li>

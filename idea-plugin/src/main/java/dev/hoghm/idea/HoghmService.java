@@ -40,7 +40,7 @@ public final class HoghmService implements Disposable {
     private final Object listLock=new Object();
     private final java.util.concurrent.atomic.AtomicInteger starting=new java.util.concurrent.atomic.AtomicInteger();
     private final Map<String,Long> beginning=new ConcurrentHashMap<>();  // the run -> since when it is on its way
-    private final Map<String,Concern> concerns=new ConcurrentHashMap<>();
+    private final Map<String,Map<String,Show>> drawn=new ConcurrentHashMap<>();
     private final IndexAnswers answers;
     private String wanted;
     private long lastList;
@@ -93,18 +93,37 @@ public final class HoghmService implements Disposable {
         if(disposed || project.isDisposed()) return; Snapshot state=snapshot();
         show(()->{ if(!disposed && !project.isDisposed()) for(var l:listeners) l.accept(state); });
     }
-    /** The places that this run concerns, or null. */
-    Concern concern(String run) { return run==null?null:concerns.get(run); }
-    private void readConcern(String run) {
-        Path path=Path.of(run,"concerned.json");
+    /** What the steps of this run show, by step; the newest last. */
+    Map<String,Show> shows(String run) { return run==null?Map.of():drawn.getOrDefault(run,Map.of()); }
+    private void readShows(String run) {
+        List<Path> files=new ArrayList<>();
+        for(String[] x:new String[][]{{"show","*.json"},{"out","*.show.json"}}) {
+            Path folder=Path.of(run,x[0]);
+            if(!Files.isDirectory(folder)) continue;
+            try(DirectoryStream<Path> found=Files.newDirectoryStream(folder,x[1])) { for(Path f:found) files.add(f); }
+            catch(java.io.IOException | DirectoryIteratorException e) { return; }
+        }
+        if(files.isEmpty()) return;
         try {
-            if(!Files.isRegularFile(path)) return;
-            String stamp=Files.getLastModifiedTime(path)+"|"+Files.size(path);
-            if(stamp.equals(stamps.get(path.toString()))) return;
-            concerns.put(run,Concern.read(Files.readString(path)));
-            stamps.put(path.toString(),stamp);
+            Map<Path,Long> age=new HashMap<>();
+            StringBuilder stamp=new StringBuilder();
+            for(Path f:files) {
+                age.put(f,Files.getLastModifiedTime(f).toMillis());
+                stamp.append(f.getFileName()).append('|').append(age.get(f)).append('|').append(Files.size(f)).append(';');
+            }
+            String key=run+"|show";
+            if(stamp.toString().equals(stamps.get(key))) return;
+            files.sort(Comparator.comparing(age::get));
+            Map<String,Show> read=new LinkedHashMap<>();
+            for(Path f:files) {
+                String step=f.getFileName().toString().replaceFirst("(\\.show)?\\.json$","");
+                read.remove(step);
+                if(Files.size(f)<1_000_000) read.put(step,Show.read(Files.readString(f)));
+            }
+            drawn.put(run,Collections.unmodifiableMap(read));
+            stamps.put(key,stamp.toString());
             deliver();
-        } catch(java.io.IOException | RuntimeException ignored) { /* just being replaced: the next look reads it */ }
+        } catch(java.io.IOException | RuntimeException ignored) { /* just being replaced, or wrongly written: the next look reads it again */ }
     }
     private void tick() {
         try {
@@ -119,7 +138,7 @@ public final class HoghmService implements Disposable {
                 if(run.runDir()==null || deleting.contains(run.runDir()) || (!visible && !"alive".equals(run.controller()) && !Objects.equals(selected,run.runDir()))) continue;
                 if(!"alive".equals(run.controller()) && !Objects.equals(selected,run.runDir()) && stamps.containsKey(run.runDir())) continue;
                 if("alive".equals(run.controller()) || owned.contains(run.runDir())) answers.look(Path.of(run.runDir()),workers);
-                readConcern(run.runDir());
+                readShows(run.runDir());
                 try {
                     Path path=Path.of(run.runDir(),"view.json");
                     var attrs=Files.readAttributes(path,java.nio.file.attribute.BasicFileAttributes.class);

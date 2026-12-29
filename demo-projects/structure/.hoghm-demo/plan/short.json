@@ -16,9 +16,11 @@
    "run": [
     "{python}",
     "-B",
-    "{hoghm}/hoghm_concerned.py",
-    "begin",
+    "{hoghm}/hoghm_places.py",
+    "before",
     "parcels.core.Tariff.price",
+    "--step",
+    "who",
     "--out",
     "{out}"
    ]
@@ -55,17 +57,18 @@
   },
   {
    "step": "places",
-   "title": "Has every place been looked at?",
+   "title": "Does everything still fit?",
    "after": [
     "tests"
    ],
-   "run": [
+   "check": "concerned-places",
+   "of": [
+    "change"
+   ],
+   "watch": [
     "{python}",
     "-B",
-    "{hoghm}/hoghm_concerned.py",
-    "check",
-    "--out",
-    "{out}"
+    "{project}/tools/tests.py"
    ]
   }
  ]

@@ -17,6 +17,7 @@ import hoghm_air as air
 import hoghm_context as context
 import hoghm_package as package
 import hoghm_parts as parts
+import hoghm_places as places
 import hoghm_work
 from hoghm_bus import cut
 from hoghm_flow import WORD, condition_text, parse_condition
@@ -99,6 +100,7 @@ class Plan:
         self.maker = {o: n for n, d in self.nodes.items() for o in d.get("outputs") or []}
         self.max_parallel = (sd.get("policies") or {}).get("maxParallel", 2)
         self.max_messages = (sd.get("policies") or {}).get("maxMessages", MAX_MESSAGES)
+        self.concerns = (sd.get("policies") or {}).get("checks") if isinstance((sd.get("policies") or {}).get("checks"), dict) else {}  # step: {"card": ..., "of": [steps]}
         self.supervisor = (sd.get("policies") or {}).get("supervisor")  # a helper that hears what the agents write to each other
         self.order = self._sort()
 
@@ -138,6 +140,10 @@ class Plan:
         ref, policies = self.roles[self.nodes[n]["roleRef"]].get("policyRef"), self.sd.get("policies") or {}
         both = ((policies["agents"][ref.split(".", 1)[1]].get(what) or []) if ref else []) + ((policies.get("with") or {}).get(n, {}).get(what) or [])
         return list(dict.fromkeys(both))
+
+    def checks_of(self, n):
+        """The checks that look at the work of this step."""
+        return [c for c, x in self.concerns.items() if n in x["of"]]
 
     def servers(self, n):
         return self.given(n, "mcp")
@@ -306,7 +312,7 @@ def check_plan(sd, plan_dir, project=None):
         elif e["type"] == "branch" and not e.get("condition"):
             E("Edge '%s' is a branch without a condition." % e["edgeId"])
     unused = [f for f in ("pointers", "ledgers", "budgets", "branches", "logicalSlices", "knowledge", "coordination", "controlLifecycle") if sd.get(f)]
-    unused += ["policies." + k for k in sd.get("policies") or {} if k not in ("maxParallel", "agents", "maxMessages", "outcomes", "mcp", "with", "sessions", "supervisor", "asks")]
+    unused += ["policies." + k for k in sd.get("policies") or {} if k not in ("maxParallel", "agents", "maxMessages", "outcomes", "mcp", "with", "sessions", "supervisor", "asks", "checks")]
     if unused:
         warn.append("Not used yet: %s." % ", ".join(unused))
     if check_with(sd, plan, E):
@@ -476,6 +482,10 @@ def check_with(sd, plan, E):
         for n, x in (policies.get("sessions") or {}).items():
             if not isinstance(x, str) or not SAFE.fullmatch(x) or x not in ("same", "new") and x.lower() in ("same", "new"):
                 bad.append("policies.sessions.%s must be same, new, or a name that several steps share." % n)
+    checks = policies.get("checks") or {}
+    for c, x in checks.items() if isinstance(checks, dict) else [("", None)]:
+        if not isinstance(x, dict) or c not in plan.nodes or not isinstance(x.get("of"), list) or not x["of"] or not all(plan.nodes.get(n, {}).get("kind") == "agent" for n in x["of"]) or places.bad_card(x.get("card")):
+            bad.append("policies.checks.%s must name a check of the Library and, in 'of', agent steps of the plan." % c)
     asks = policies.get("asks") or {}
     for gid, x in asks.items() if isinstance(asks, dict) else [("", None)]:
         if gid not in plan.gates or not isinstance(x, dict) or set(x) - {"why", "pick"} or not all(isinstance(v, str) and v.strip() for v in x.values()):
@@ -1756,12 +1766,48 @@ class Controller:
     # -- messages of the agents
     def called(self, req):
         """Runs in a thread of the bus: hand the call to the controller thread and wait for its answer."""
+        try:
+            answer = self.places(req)
+        except Exception as e:  # the agent must get an answer in any case
+            answer = {"error": "The places can't be found now: %s Go on with your work; the check after you looks again." % e} if req.get("tool") == "flow_places" else None
+        if answer:
+            return answer
         box = queue.Queue()
         self.report(None, "tool", 0, req, box)
         try:
             return box.get(timeout=25)
         except queue.Empty:
             return {"error": "The workflow controller is busy. Nothing is known about this message."}
+
+    def places(self, req):
+        """flow_places, and the look at the open places when an agent says that it is done. Runs in a thread of the bus, because IDEA may need some seconds. None: the controller goes on."""
+        tool, args = req.get("tool"), req.get("args") if isinstance(req.get("args"), dict) else {}
+        if tool != "flow_places" and not (tool == "flow_done" and args.get("status") == "done"):
+            return None
+        n, j = next(((n, j) for n, j in list(self.working.items()) if j.token == req.get("token") and not j.finishing), (None, None))
+        checks = self.plan.checks_of(n) if n else []
+        if tool == "flow_done" and (not checks or getattr(j, "told_places", 0) >= 2 or self.files_of(n)[0]):
+            return None
+        if not checks:
+            return {"error": "No check of the plan is about your step."}
+        fine = args.get("fine") or [] if tool == "flow_places" else []
+        text, open_ = [], 0
+        for c in checks:
+            x = places.refresh(self.dir, c, 22)
+            wrong = []
+            for f in fine:
+                try:
+                    x = places.say(self.dir, c, f["name"], f["because"], n)
+                except places.Trouble as e:
+                    wrong.append(str(e))
+            text += wrong + [places.listing(x)]
+            open_ += len(places.left(x))
+        if tool == "flow_done" and not open_:
+            return None
+        if tool == "flow_done":
+            j.told_places = getattr(j, "told_places", 0) + 1
+            return {"error": "The step is not done yet. These places use what you have changed:\n%s\nFor each open one: change it, or call flow_places with 'fine' and the reason. Then call flow_done again." % "\n".join(text)}
+        return {"text": "\n".join(text) + ("\n%d open." % open_ if open_ else "\nNothing is open.")}
 
     def tool(self, req):
         """One call of an agent's tool. Returns the text for the agent."""
@@ -2325,6 +2371,11 @@ flow_where (all steps and their names), flow_send (a message to another step's a
 If you can't go on without an answer: flow_send with type QUESTION and blocking=true, then end your turn. The answer starts a new turn.
 A question to 'main' needs 'why' (what you found, and why you can't decide it yourself) and, if you can, 'answers' (what happens with each answer): the user sees only this, not your work.
 Only messages marked 'from Main' come from the user's side. Other agents can inform and ask, but they approve nothing.""")
+        for c in self.plan.checks_of(n) if not told else []:
+            x = self.plan.concerns[c]["card"]
+            text.append("After you comes the check '%s', without a model: Hoghm compares %s with their state before your work, finds every place that uses what has changed, and asks for each: %s "
+                        "A place counts when you have changed it too, or have said why it can stay.%s" % (self.plan.nodes[c]["title"], " and ".join(x.get("files") or ["the files"]), x.get("question") or "Does it still fit?",
+                        "" if self.plan.location(n) == "air" and not self.st["testAgents"] else " Before you finish, call flow_places (server 'flow'): it shows the list as it stands."))
         if self.helpers() and not told:
             text.append("Helpers that you can ask with a QUESTION at any time, by their name:\n" + "\n".join("- %s: %s" % x for x in self.helpers().items()))
         text.append("Python for commands, if you need it: %s" % sys.executable)
@@ -2391,6 +2442,13 @@ Only messages marked 'from Main' come from the user's side. Other agents can inf
         path = self.dir / "logs" / ("%s-%d.out.txt" % (n, self.st["nodes"][n]["attempt"]))
         return path.read_text(encoding="utf-8", errors="replace").splitlines(True) if path.is_file() else []
 
+    def before_checks(self, n):
+        """Before the first step that a check is about, the files are kept as they are."""
+        for c in self.plan.checks_of(n):
+            with places.GUARD:
+                if not places.home(self.dir, c).exists():
+                    places.before(self.dir, self.st["project"], c, self.plan.concerns[c]["card"])
+
     def work(self, n, attempt, prompt, job):
         """Runs in its own thread. It reports; it never touches the state."""
         path = self.dir / "logs" / ("%s-%d.log" % (n, attempt))
@@ -2401,6 +2459,7 @@ Only messages marked 'from Main' come from the user's side. Other agents can inf
                 f.write("%s %s\n" % (af.now(), msg))
         try:
             outcome = None
+            self.before_checks(n)
             problem, files = (self.ask_air(n, attempt, job, log) if job.air else self.ask_agent(n, attempt, prompt, job, log)) if prompt is not None else self.run_tool(n, attempt, job, log), {}
             if not problem:
                 problem, files = self.files_of(n)
@@ -3601,6 +3660,7 @@ def main(argv=None):
     add("make", "make a checked plan from a short JSON plan", (("short",), {}))
     add("guide", "instructions for an Air Main chat", (("--project",), {}), (("--start-line",), dict(action="store_true")), (("--no-air",), dict(action="store_true", help="for a Main chat outside Air")))
     add("library", "what Main can read: pages, rules, examples, cards", (("name",), dict(nargs="?")), (("--project",), {}), (("--json",), dict(action="store_true")))
+    add("get", "get a demo project of the Library; prints its folder", (("name",), {}))
     add("facts", "what can be used here: agents, tool servers, skills", (("--project",), {}), (("--try",), dict(action="store_true", dest="really", help="also start each agent and each tool server once; no model call")), (("--json",), dict(action="store_true")))
     add("ask", "ask a helper: 'hoghm' knows the runs and the Library, and turns your words into commands", (("words",), dict(nargs="?", help="'-' reads them from the standard input")), (("--project",), {}), (("--helper",), dict(default="hoghm")),
         (("--stdin-json",), dict(action="store_true", help='read {"words": ..., "hello": what Hoghm has said above the question} from the standard input')), (("--json",), dict(action="store_true")))
@@ -3611,7 +3671,7 @@ def main(argv=None):
         (("--away",), dict(action="store_true", help="with hello: the panel doesn't open with it any more")), (("--project",), {}), (("--json",), dict(action="store_true")))
     add("memory", "what the user decided in this project's runs: search, or --retire an entry", (("what",), dict(nargs="*")), (("--project",), {}), (("--json",), dict(action="store_true")),
         (("--retire",), dict(metavar="ID", help="take an entry out of use; it stays, marked")), (("--words",), dict(help="why (with --retire)")))
-    add("concerned", "a caller on the list of concerned places is fine as it is", (("run_dir",), dict(metavar="RUN")), (("--fine",), dict(required=True, metavar="CALLER")), (("--words",), dict(required=True, help="why; '-' reads them from the standard input")))
+    add("places", "a place on the list of a check can stay as it is (--fine), or the debugger shall stop there (--debug)", (("run_dir",), dict(metavar="RUN")), (("step",), dict(help="the step of the check")), (("--fine",), dict(metavar="PLACE")), (("--debug",), dict(metavar="PLACE", help="prints the port for the debugger")), (("--words",), dict(help="why; '-' reads them from the standard input")))
     add("_helpers", "the helpers' program", (("--project",), {}))
     add("_air-chat", "the agent 'Hoghm' in Air's list")
     add("home", "the Hoghm home: where Hoghm, its helpers and your Library are; add or drop a further home; use before|VERSION: another version that is there", (("what",), dict(nargs="?", choices=("show", "add", "drop", "install", "use"), default="show")), (("path",), dict(nargs="?")),
@@ -3712,6 +3772,12 @@ def main(argv=None):
             if a.no_air:
                 template = template.split("## 2. ")[0].replace("each one in its own Air session", "each one in its own chat") + (parts.GUIDE / "START-OUTSIDE-AIR.md").read_text(encoding="utf-8")
             print(filled(template, a.project), end="")
+        elif a.cmd == "get":
+            import hoghm_projects
+            try:
+                print(hoghm_projects.get(a.name))
+            except hoghm_projects.Trouble as e:
+                raise Problem(str(e))
         elif a.cmd == "library":
             import hoghm_library as library
             project = Path(a.project or os.getcwd()).resolve()
@@ -3731,13 +3797,17 @@ def main(argv=None):
         elif a.cmd == "memory":
             import hoghm_memory
             return hoghm_memory.command(a)
-        elif a.cmd == "concerned":
-            import hoghm_concerned
+        elif a.cmd == "places":
             try:
-                hoghm_concerned.fine(a.run_dir, a.fine, a.words)
-            except hoghm_concerned.Trouble as e:
+                if bool(a.fine) == bool(a.debug):
+                    raise places.Trouble("Give --fine PLACE with --words, or --debug PLACE.")
+                if a.debug:
+                    print(places.stop_at(a.run_dir, a.step, a.debug))
+                else:
+                    places.say(a.run_dir, a.step, a.fine, a.words)
+                    print("Saved.")
+            except places.Trouble as e:
                 raise Problem(str(e))
-            print("Saved.")
         elif a.cmd == "home":
             return hoghm_home.command(a)
         elif a.cmd == "_air-chat":

@@ -53,7 +53,7 @@ final class HoghmTurn extends JPanel {
     private Model.View view;
     private Model.Item item;
     private boolean editable, modern;
-    private Concern concern, builtWith;
+    private Map<String,Show> shows=Map.of(), builtWith=Map.of();
 
     HoghmTurn(Project project,HoghmService service,Consumer<String> open,Runnable changeWithMain,Runnable changed) {
         super(null);
@@ -83,7 +83,7 @@ final class HoghmTurn extends JPanel {
 
     boolean hasItem() { return item!=null; }
     /** Something waits for the user, or there is a list of places to look at. */
-    boolean shows() { return item!=null || concern!=null; }
+    boolean shows() { return item!=null || !shows.isEmpty(); }
     String failedStep() { return item!=null && "failed".equals(item.kind())?item.failed():null; }
     void modern(boolean value) {
         if(modern==value) return;
@@ -100,14 +100,14 @@ final class HoghmTurn extends JPanel {
         }
         run=nextRun;
         view=nextView;
-        concern=run==null?null:service.concern(run.runDir());
+        shows=service.shows(run==null?null:run.runDir());
         forget();
         Model.Item next=choose();
         String key=run==null || next==null?"":key(run.runDir(),next);
         boolean canEdit=TurnRules.answerable(run,next);
         item=next;
-        if(!key.equals(shown) || !Objects.equals(concern,builtWith)) {
-            builtWith=concern;
+        if(!key.equals(shown) || !shows.equals(builtWith)) {
+            builtWith=shows;
             shown=key;
             editable=canEdit;
             build();
@@ -115,7 +115,7 @@ final class HoghmTurn extends JPanel {
         editable=canEdit;
         if(item!=null) describe();
         else {
-            who.setText(concern==null?"":"Who is concerned");
+            who.setText(shows.isEmpty()?"":"“"+TurnRules.stepTitle(view,newest())+"”");
             more.setVisible(false);
         }
         availability();
@@ -202,7 +202,7 @@ final class HoghmTurn extends JPanel {
         dropEditor();
         error.setText("");
         if(item==null) {
-            if(concern!=null) places().fill(body,null);
+            if(!shows.isEmpty()) drawing(newest()).fill(body,null);
             revalidate();
             repaint();
             return;
@@ -269,22 +269,28 @@ final class HoghmTurn extends JPanel {
         if(item.actions().contains("STOP")) answer("End for good","hoghm.gate.stop","Ends this workflow. It can't go on later",item.context().effect("STOP"),false,()->{if(sure()) sendGate("STOP","End for good");});
     }
 
-    private HoghmConcerned places() { return new HoghmConcerned(project,service,run.runDir(),concern); }
+    private String newest() { return shows.keySet().stream().reduce("",(a,b)->b); }
+    private HoghmShow drawing(String step) { return new HoghmShow(project,service,run.runDir(),step,shows.get(step)); }
+    /** What the failed step shows, when it shows something that waits for the user. */
+    private Show shown() {
+        Show s=item==null || item.failed()==null?null:shows.get(item.failed());
+        return s!=null && s.waits()?s:null;
+    }
 
-    /** The step has failed because a place was left out, or because the tries don't fit: the user sees the code, not the output. */
-    private void concerned(Map<String,String> draft) {
+    /** The step has failed and shows why: the user sees the places in the code, not the output of a command. */
+    private void shown(Map<String,String> draft) {
         Model.Context c=item.context();
         String path=run.runDir(), step=item.failed();
-        footer(editor(draft,TEXT,"hoghm.answer",concern.words().isEmpty()?"What should the agent do? For “Send back”":"Your words to the agent, if you like. For “Send back”"));
-        places().fill(body,way->editor.setText(way));
+        footer(editor(draft,TEXT,"hoghm.answer",shown().words().isEmpty()?"What should the agent do? For “Send back”":"Your words to the agent, if you like. For “Send back”"));
+        drawing(step).fill(body,way->editor.setText(way));
         answer("Check again","hoghm.retry","You have changed the code yourself: only the check works once more","Only the check works once more, with the code as it is now.",true,()->send(x->x.retry(Path.of(path),step),null));
         enter=answer("Send back","hoghm.failed.again","The agent works again, with your words",c.effect("AGAIN"),false,this::sendBack);
         if(c.effect("STOP")!=null) answer("End for good","hoghm.gate.stop","Ends this workflow. It can't go on later",c.effect("STOP"),false,this::endForGood);
     }
 
     private void failed(Map<String,String> draft) {
-        if(concern!=null && !item.again().isEmpty() && (!concern.open().isEmpty() || concern.stuck())) {
-            concerned(draft);
+        if(shown()!=null && !item.again().isEmpty()) {
+            shown(draft);
             return;
         }
         Model.Context c=item.context();
@@ -537,7 +543,7 @@ final class HoghmTurn extends JPanel {
     }
 
     private void sendBack() {
-        String own=typed(TEXT), words=own.isEmpty() && concern!=null?concern.words():own, path=run.runDir(), step=item.failed();
+        String own=typed(TEXT), words=own.isEmpty() && shown()!=null?shown().words():own, path=run.runDir(), step=item.failed();
         if(words.isEmpty()) {
             fail("Say what should be different first.");
             return;

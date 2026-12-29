@@ -137,7 +137,7 @@ def agent_command(kind):
     return [exe] + args if exe else None
 
 
-OUR_TOOL = re.compile(r"(mcp__flow__|([\w .:/()\-]*[ .:/(\-])?)flow_(where|send|done|propose)([ .:/()\-][\w .:/()\-]*)?")
+OUR_TOOL = re.compile(r"(mcp__flow__|([\w .:/()\-]*[ .:/(\-])?)flow_(where|send|done|propose|places)([ .:/()\-][\w .:/()\-]*)?")
 
 
 def named_tool(call):
@@ -153,9 +153,9 @@ def named_tool(call):
 
 
 def is_our_tool(call):
-    """Some agents ask before each tool. Only our four tools are allowed here; a command that just mentions one of them is not."""
+    """Some agents ask before each tool. Only our own tools are allowed here; a command that just mentions one of them is not."""
     if named_tool(call):
-        return named_tool(call)[0] == "flow" and named_tool(call)[1] in ("flow_where", "flow_send", "flow_done", "flow_propose")
+        return named_tool(call)[0] == "flow" and named_tool(call)[1] in ("flow_where", "flow_send", "flow_done", "flow_propose", "flow_places")
     return call.get("kind") in (None, "other", "read", "think") and bool(OUR_TOOL.fullmatch(str(call.get("title") or ""))) and not call.get("locations")
 
 
