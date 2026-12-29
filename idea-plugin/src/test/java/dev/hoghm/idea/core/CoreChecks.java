@@ -204,6 +204,8 @@ public final class CoreChecks {
         ok(Parser.runs("[{\"hidden\":true}]").getFirst().hidden() && !Dashboard.visible(new Model.Run("h","h","hidden","RUNNING","running","alive",null,null,0,null,false,true,null)),"hidden run and dashboard exclusion");
         var library=Parser.library(sample("library.json"));var doctor=Parser.doctor(sample("doctor.json"));
         ok(library.stream().anyMatch(x->"hoghm".equals(x.name()) && x.onCall() && "asleep".equals(x.state())) && doctor.stream().anyMatch(x->x.ok()==null && x.fix()!=null),"library and doctor samples");
+        for(String group:List.of("agents","servers","examples","checks","pages","rules","skills","projects","new-one")) ok(Parser.library("{\""+group+"\":[{\"name\":\"x\"}]}").size()==1,"the Library shows the group "+group);
+        ok(library.stream().anyMatch(x->"projects".equals(x.group()) && "structure".equals(x.name())) && library.stream().anyMatch(x->"checks".equals(x.group())),"library sample: a check and a project to get");
         var v=Parser.view("{\"air\":{\"agent\":\"codex\"},\"steps\":[{\"card\":\"writer\",\"bad\":true}]}");
         ok("codex".equals(v.air().agent()) && v.steps().getFirst().bad() && "writer".equals(v.steps().getFirst().card()),"air agent and step fields");
         ok("p".equals(Parser.consoleHistory("[{\"projectDir\":\"p\"}]").getFirst().projectDir()),"console project path");

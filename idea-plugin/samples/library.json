@@ -179,5 +179,22 @@
    "source": "hoghm"
   }
  ],
- "packages": []
+ "packages": [],
+ "checks": [
+  {
+   "name": "concerned-places",
+   "about": "A method or field changes: was every place that uses it changed too, or has somebody said why it can stay? IDEA's index finds the places; no model.",
+   "path": "C:/Users/you/hoghm/app/library/checks/concerned-places.json",
+   "file": "C:/Users/you/hoghm/app/library/checks/concerned-places.json",
+   "source": "hoghm"
+  }
+ ],
+ "projects": [
+  {
+   "name": "structure",
+   "title": "A price changes: who was left out?",
+   "about": "A small Java project about parcels. A price changes from euros to cents, and all tests stay green. IDEA's index still finds a letter that promises 589 euros, the debugger shows it, and you decide.\n\n**What you see:** a check with the places that a change concerns, how a place opens in the editor, and how your answer goes back to the agent.\n\nHoghm gets this project from GitHub (about 38 KB), puts it into your Hoghm home and opens it in a window of its own.",
+   "needs": "IntelliJ IDEA with its Java support. No account: the agent is played."
+  }
+ ]
 }

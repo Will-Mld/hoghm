@@ -650,7 +650,7 @@ public final class HoghmSelfTest implements ApplicationStarter {
         click("hoghm.tab.library");
         JList<?> list = (JList<?>) named("hoghm.library.list");
         edt(() -> { layRows(list); return null; });
-        check("Library: agents, examples, pages and rules are listed", waitFor(30, () -> ask(() -> list.getModel().getSize() > 14)) && ask(() -> entries(list).containsAll(List.of("Agents", "hoghm", "reviewer", "Examples", "Pages", "Rules"))), ask(() -> entries(list).toString()));
+        check("Library: agents, examples, pages and rules are listed", waitFor(30, () -> ask(() -> list.getModel().getSize() > 14)) && ask(() -> entries(list).containsAll(List.of("Agents", "hoghm", "reviewer", "Examples", "Pages", "Rules", "Checks", "concerned-places", "Hoghm with your code"))), ask(() -> entries(list).toString()));
         choose(list, "reviewer");
         check("Library: a worker's card can't be asked", text("hoghm.library.details").contains("from " + env.resolve("projects").resolve("team home Ա")) && !shown("hoghm.library.ask") && on("hoghm.library.open"), text("hoghm.library.details"));
         shot("d1-library", new int[][]{{1400, 340}, {300, 700}});

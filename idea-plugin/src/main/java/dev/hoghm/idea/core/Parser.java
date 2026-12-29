@@ -6,8 +6,10 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 /** Parsing is independent of the IDE; a missing or half-written file is retryable. */
@@ -193,7 +195,9 @@ public final class Parser {
     public static Model.HelperChat helperChat(String text) {JsonObject o=obj(parse(text));return new Model.HelperChat(safeString(o,"session"),safeString(o,"agent"),b(o,"listed"));}
     public static List<Model.LibraryEntry> library(String text) {
         JsonObject o=obj(parse(text));List<Model.LibraryEntry> out=new ArrayList<>();
-        for(String group:List.of("agents","servers","examples","pages","rules","skills","packages")) {
+        Set<String> groups=new LinkedHashSet<>(List.of("agents","servers","examples","checks","pages","rules","skills","packages"));
+        groups.addAll(o.keySet());  // a group that is new in Hoghm is shown, too
+        for(String group:groups) {
             JsonElement a=o.get(group);if(a==null || !a.isJsonArray())continue;
             for(JsonElement e:a.getAsJsonArray())if(e.isJsonObject()) {JsonObject x=e.getAsJsonObject();out.add(new Model.LibraryEntry(group,safeString(x,"name"),safeString(x,"about"),safeString(x,"file"),safeString(x,"source"),safeString(x,"agent"),b(x,"onCall"),safeString(x,"rules"),safeString(x,"state"),
                 safeString(x,"title"),safeString(x,"needs"),safeString(x,"workspace")));}

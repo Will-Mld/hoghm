@@ -3,6 +3,7 @@
 ## 0.9.2
 The first public version with the checks of 0.9.0 and 0.9.1.
 - The Library's group "Hoghm with your code" has a demo: a price changes from euros to cents, and one place is left out. Hoghm gets the project (about 30 KB) from this repository when you open it, checks it against a known checksum, and opens it in a window of its own.
+- The Library lists checks. Before, the panel left them out.
 - "Stop there in the debugger" saves the open files in a way that IDEA allows. Before, IDEA could report an error, although the debugger worked.
 - JetBrains Air has Workflows of its own. Where both could be meant, we call ours h-workflows.
 
