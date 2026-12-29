@@ -1,5 +1,11 @@
 # What is new in Hoghm
 
+## 0.9.2
+The first public version with the checks of 0.9.0 and 0.9.1.
+- The Library's group "Hoghm with your code" has a demo: a price changes from euros to cents, and one place is left out. Hoghm gets the project (about 30 KB) from this repository when you open it, checks it against a known checksum, and opens it in a window of its own.
+- "Stop there in the debugger" saves the open files in a way that IDEA allows. Before, IDEA could report an error, although the debugger worked.
+- JetBrains Air has Workflows of its own. Where both could be meant, we call ours h-workflows.
+
 ## 0.9.1
 A trial.
 - Checks are a part of the Library now (`checks/NAME.json`, page `checks`). A step names one: `"check": "concerned-places", "of": ["change"]`. Hoghm keeps the files before the work and finds by itself which methods and fields have changed; no names in the plan. What finds the places is IDEA's index or any program. `make` says when a check fits the project but isn't in the plan, and refuses a plan without a check that the project always wants.

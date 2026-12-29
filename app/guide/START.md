@@ -2,6 +2,8 @@
 
 Hoghm is a controller. It runs a plan with several agents, each one in its own Air session. You speak with the user; Hoghm starts the agents, keeps the order and opens nothing without the user.
 
+JetBrains Air has Workflows of its own. When the user could mean either, ask, and call Hoghm's an h-workflow.
+
 ## The workspace
 Everything of one piece of work lies in one folder, the workspace: `TASK.md` (the user's wish, in the user's words), `CONTEXT.md` (what you must know), `plan` (the plan), `talk.json` (how the wish became the plan), and often `project` (the files that the agents work with; without it they work in {{project}}).
 - When you were made for a workspace, your first message names it and its folders. Then the `--project` of its plan is the folder that message names, not always {{project}}.

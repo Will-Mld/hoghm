@@ -1,5 +1,7 @@
 package dev.hoghm.idea;
 
+import com.intellij.openapi.application.ModalityState;
+import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.debugger.ui.breakpoints.JavaLineBreakpointType;
 import com.intellij.execution.*;
 import com.intellij.execution.executors.DefaultDebugExecutor;
@@ -23,8 +25,10 @@ final class JavaStopper implements Stopper {
         FileDocumentManager.getInstance().saveAllDocuments();
         service.command(c->c.placeDebug(run,step,place),"",Duration.ofMinutes(10),(failure,said)->{
             if(failure!=null) { service.showError(failure); return; }
-            try { connect(said.trim(),file,line); }
-            catch(RuntimeException e) { service.showError("The debugger can't start: "+e.getMessage()); }
+            ApplicationManager.getApplication().invokeLater(()->{
+                try { if(!project.isDisposed()) connect(said.trim(),file,line); }
+                catch(RuntimeException e) { service.showError("The debugger can't start: "+e.getMessage()); }
+            },ModalityState.nonModal());
         });
     }
 

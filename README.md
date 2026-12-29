@@ -23,7 +23,10 @@ python app/hoghm.py guide --project FOLDER --no-air     what an agent reads befo
 python app/hoghm.py make short.json                     the full plan from a short one, checked
 python app/hoghm.py run plan.scenario.json --project FOLDER
 ```
-The workflow waits for your approval. In the terminal, use `python app/hoghm.py approve RUN --words yes` with the run shown. In scripts, add `--start-now` to the `run` command to start right away. [Command guide](HOGHM.md) All three demos can be played without an account. In the panel, choose **Play it** in **Library**.
+The workflow waits for your approval. In the terminal, use `python app/hoghm.py approve RUN --words yes` with the run shown. In scripts, add `--start-now` to the `run` command to start right away. [Command guide](HOGHM.md) All demos can be played without an account. In the panel, choose **Play it** in **Library**.
+
+## All tests are green. Is the change finished?
+In a Java project, a plan can ask IDEA's index which places a change concerns. Each of them must be changed too, or somebody says why it can stay. What was left out goes back to the agent or comes to you, with what the tests got from it under the debugger. Say "check that every place still fits" when you describe the work, or play the demo: **Library**, "Hoghm with your code". Tried in IntelliJ IDEA on Windows so far.
 
 ## Tried on real work
 Hoghm built, tested and deployed a ticket sale on Apache Ignite: three servers, one of them stopped in the middle of the sale. When a check failed after the test deployment, the workflow put the previous build and data back, had the code repaired and went on. We also interrupted the deployment at eight different points; after one correction of the deployment step, the workflow went on correctly each time. The plan is in the Library as "Ticket sale on Apache Ignite".
@@ -31,7 +34,8 @@ Hoghm built, tested and deployed a ticket sale on Apache Ignite: three servers, 
 ## Good to know
 - Agents can change files of the project. Keep it in Git.
 - Use the panel and the Hoghm program from the same release. When answering a workflow question from the terminal, use `answer --round` with the round shown by `where`. The default is round 1.
-- Hoghm comes with three demos and a Library: five examples and five ready agents. Each example is a workspace, with a wish, a plan and the files it needs: `workspace open NAME --project FOLDER` copies it into your project. Your own go into the `library` of the Hoghm home or into the project's `.hoghm/library`.
+- JetBrains Air has Workflows of its own. Where both could be meant, we call Hoghm's **h-workflows**.
+- Hoghm comes with three demos, a fourth one that it gets from GitHub when you open it, and a Library: five examples and five ready agents. Each example is a workspace, with a wish, a plan and the files it needs: `workspace open NAME --project FOLDER` copies it into your project. Your own go into the `library` of the Hoghm home or into the project's `.hoghm/library`.
 - The panel and the terminal program work on Windows, Linux and macOS. In IDEA, Linux and macOS are a beta: real agents in Air were not tried there yet. Projects in WSL don't work in the panel yet. To open a workspace chat in Air, set up JetBrains Air with Codex.
 - What leaves your computer, and what doesn't: [PRIVACY.md](PRIVACY.md). Other people's work in the ZIP: [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 

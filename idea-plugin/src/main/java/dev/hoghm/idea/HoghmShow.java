@@ -158,7 +158,7 @@ final class HoghmShow {
         ApplicationManager.getApplication().executeOnPooledThread(()->{
             VirtualFile f=path!=null && Files.isRegularFile(path)?LocalFileSystem.getInstance().refreshAndFindFileByNioFile(path):null;
             if(f==null) service.showError("This file is not there: "+Objects.toString(path,"it lies outside the project"));
-            else ApplicationManager.getApplication().invokeLater(()->{if(!project.isDisposed()) then.accept(f);});
+            else ApplicationManager.getApplication().invokeLater(()->{if(!project.isDisposed()) then.accept(f);},com.intellij.openapi.application.ModalityState.nonModal());  // the action may save files: IDEA allows that only here
         });
     }
 }

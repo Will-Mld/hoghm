@@ -2,10 +2,10 @@
  {
   "name": "structure",
   "title": "A price changes: who was left out?",
-  "about": "A small Java project about parcels. A price changes from euros to cents, and all tests stay green. IDEA's index still finds a letter that promises 589 euros, the debugger shows it, and you decide.\n\n**What you see:** a check with the places that a change concerns, how a place opens in the editor, and how your answer goes back to the agent.\n\nHoghm gets this project from GitHub (about 40 KB), puts it into your Hoghm home and opens it in a window of its own.",
+  "about": "A small Java project about parcels. A price changes from euros to cents, and all tests stay green. IDEA's index still finds a letter that promises 589 euros, the debugger shows it, and you decide.\n\n**What you see:** a check with the places that a change concerns, how a place opens in the editor, and how your answer goes back to the agent.\n\nHoghm gets this project from GitHub (about 38 KB), puts it into your Hoghm home and opens it in a window of its own.",
   "needs": "IntelliJ IDEA with its Java support. No account: the agent is played.",
-  "url": "https://github.com/Will-Mld/hoghm-demos/releases/download/v1/structure.zip",
-  "sha256": "",
-  "published": false
+  "url": "https://raw.githubusercontent.com/Will-Mld/hoghm/main/demo-projects/packed/structure-1.zip",
+  "sha256": "1c11de7957f59a34615bbe287fdabed820f4549839ed6e5d1b9b53ee9525356b",
+  "published": true
  }
 ]

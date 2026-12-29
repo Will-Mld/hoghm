@@ -12,12 +12,13 @@ everything that happens is saved at once. After a crash or a restart a run goes 
 <p><b>What it is good for:</b> code review by two different models, build, test and repair loops, comparing two solutions, finding the cause of a problem before
 planning the change, and deployment to a test system with your approval.</p>
 <ul>
-  <li><b>Begin with an example:</b> Hoghm speaks first and offers three demos and five examples. Play a demo without an account, or open an example as a workspace. With Air and Codex set up, the workspace can open with a chat that knows its task and plan.</li>
+  <li><b>Begin with an example:</b> Hoghm speaks first and offers four demos and five examples. Play a demo without an account, or open an example as a workspace. With Air and Codex set up, the workspace can open with a chat that knows its task and plan.</li>
   <li><b>Look before it starts:</b> every new workflow waits until you have seen its steps, what you decide on the way and which accounts it uses.</li>
   <li><b>See it:</b> the plan as a picture, with the state of every step, the messages between the agents and the open questions.</li>
   <li><b>Decide:</b> a run stops where the plan asks you. Go on, send the work back with your words, or stop.</li>
   <li><b>Loops and conditions:</b> work, check, repair, as often as you allow; steps that run only when they are needed.</li>
   <li><b>Agents talk:</b> they ask each other and you, through Hoghm, and you can read every word.</li>
+  <li><b>Is the change finished?</b> In Java projects, a check asks IDEA's index which places a change concerns. What was left out goes back to the agent or comes to you, and the debugger can stop right there.</li>
   <li><b>Exact commands:</b> build, check or deploy without an agent. The plan can bring in an agent when a check fails.</li>
   <li><b>Ask Hoghm:</b> a built-in helper answers "Why does it wait?" and carries out your commands, the delicate ones only after your yes.</li>
   <li><b>Share:</b> give someone a plan, a finished run with its results, or a workspace as one file.</li>
@@ -25,21 +26,18 @@ planning the change, and deployment to a test system with your approval.</p>
 <p><b>How to begin your own workflow.</b> Say in Hoghm's chat what you want to get done, and Hoghm makes the plan. Or describe the work to an agent in JetBrains Air, and it writes the plan there. Either way, you see the plan before any workflow steps start.</p>
 <p><b>Requirements.</b> The panel needs a JetBrains IDE at version 2026.2 or newer and a project on this computer (not in WSL). It works on Windows, Linux and macOS; Linux and macOS are new and still a beta. On Windows the plugin brings its own Python. On Linux and macOS it uses yours: Python 3.10 or newer. To run agent steps, install and sign in to an agent program such as the Codex CLI or Claude Code. Set up JetBrains Air with Codex to open workspace chats there. Agent work counts against your own plans with their providers.</p>
 <p><b>Privacy.</b> Hoghm has no telemetry. Your agents send tasks, messages and files they read to their providers under your account.
-In Air, this includes workflow questions and your replies, with the round number. Opening a workspace chat can send the task, plan, context and paths to the Codex provider before you start the workflow. The panel's welcome message is generated locally. Hoghm contacts tool servers named in your plan to check that they are available.
+In Air, this includes workflow questions and your replies, with the round number. Opening a workspace chat can send the task, plan, context and paths to the Codex provider before you start the workflow. The panel's welcome message is generated locally. The demo with a Java project is downloaded from GitHub when you open it. Hoghm contacts tool servers named in your plan to check that they are available.
 Agents and commands can send data to the services they use. Runs, messages and results are stored on your computer. If you allow programs on this PC to use the panel (Settings, off by default), the panel listens on this computer only, and only for a key that it writes into your Hoghm home.
 Agents can change project files. Keep your project in Git.</p>
 <p><a href="https://github.com/Will-Mld/hoghm/blob/main/README.md">Documentation</a> | <a href="https://github.com/Will-Mld/hoghm">Source code</a> | <a href="https://github.com/Will-Mld/hoghm/issues">Questions and problems</a></p>
   ]]></description>
   <change-notes><![CDATA[
-<p><b>0.9.1</b></p>
+<p><b>0.9.2</b></p>
 <ul>
-  <li><b>Hoghm with your code:</b> a check in the Library asks IDEA's index which places a change concerns. Each must be changed too, or somebody says why it can stay. Agents get the list while they work; what is left comes to you. For Java projects; checks of your own can look at anything.</li>
+  <li><b>All tests are green. Is the change finished?</b> A new check asks IDEA's index which places a change concerns. Each must be changed too, or somebody says why it can stay. Agents get the list while they work; what is left comes to you. For Java projects; checks of your own can look at anything.</li>
   <li>If a place is left, Hoghm can run your tests under the debugger and show what this place returned. One button stops there in IDEA's debugger.</li>
+  <li>Try it: Library, "Hoghm with your code". The demo needs IntelliJ IDEA with Java, but no account.</li>
   <li>Any step can show lists, comparisons and choices in the panel.</li>
-</ul>
-<p><b>0.9.0</b></p>
-<ul>
-  <li>Who is concerned: a plan can ask IDEA who uses a method that changes. The panel lists these places, and the ones that nobody has looked at stop the workflow. A click opens the editor there, or shows the change. Java projects, for now.</li>
   <li>When an agent fails again and again, you see its tries, compare them in IDEA, and decide.</li>
 </ul>
 <p><b>0.8.0</b></p>

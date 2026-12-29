@@ -61,6 +61,15 @@ class Projects(unittest.TestCase):
         for x in json.loads(projects.LIST.read_text(encoding="utf-8")):
             self.assertTrue(not x["published"] or len(x["sha256"]) == 64, x["name"])
 
+    def test_the_packed_demo_is_the_one_in_the_repository(self):
+        top = Path(__file__).resolve().parent.parent
+        sys.path.insert(0, str(top / "tools" / "release"))
+        import demos
+        for x in json.loads(projects.LIST.read_text(encoding="utf-8")):
+            packed = top / "demo-projects" / "packed" / x["url"].rsplit("/", 1)[1]
+            self.assertEqual(hashlib.sha256(packed.read_bytes()).hexdigest(), x["sha256"])
+            self.assertEqual(demos.pack(x["name"]), packed.read_bytes(), "the folder has changed: pack it with the next number")
+
 
 if __name__ == "__main__":
     unittest.main()
